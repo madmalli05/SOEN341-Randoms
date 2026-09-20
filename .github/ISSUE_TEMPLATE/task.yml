@@ -1,0 +1,27 @@
+name: Task
+description: Add a technical, documentation, or planning task
+title: "[TASK] "
+labels:
+  - documentation
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Required outcome
+    validations:
+      required: true
+  - type: input
+    id: parent
+    attributes:
+      label: Parent user story or deliverable
+      placeholder: "#N"
+  - type: textarea
+    id: completion
+    attributes:
+      label: Completion checks
+      value: |
+        - [ ] Work completed
+        - [ ] Validation recorded
+        - [ ] Documentation updated
+    validations:
+      required: true

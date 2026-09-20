@@ -1,0 +1,65 @@
+name: User story
+description: Add a traceable product requirement
+title: "[US] "
+labels:
+  - enhancement
+body:
+  - type: dropdown
+    id: provenance
+    attributes:
+      label: Source
+      options:
+        - Specification-derived
+        - AI-generated
+        - Team-generated
+        - Team-modified
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      description: "Use: As a [user], I want [goal], so that [benefit]."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] Given ..., when ..., then ...
+        - [ ] Given ..., when ..., then ...
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Task breakdown
+      value: |
+        - [ ] Design
+        - [ ] Implement
+        - [ ] Test
+        - [ ] Document
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - High
+        - Medium
+        - Low
+    validations:
+      required: true
+  - type: input
+    id: estimate
+    attributes:
+      label: Estimate
+      description: Team-approved story points or hours
+      placeholder: TBD
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation plan
+      description: Tests, reviews, or demonstrations that will prove completion
+    validations:
+      required: true
