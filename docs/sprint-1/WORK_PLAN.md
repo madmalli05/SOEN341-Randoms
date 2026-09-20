@@ -1,6 +1,6 @@
 # Sprint 1 Work Plan
 
-This table summarizes repository Issues. Fill assignments, dates, estimates, and statuses after the team planning meeting.
+This table summarizes the real repository Issues. The team must fill assignments, target dates, estimates in the Issues, and current statuses during Sprint planning.
 
 | Issue | Title | Type | Responsible member | Target date | Priority | Status |
 |---|---|---|---|---|---|---|
@@ -16,10 +16,27 @@ This table summarizes repository Issues. Fill assignments, dates, estimates, and
 | #10 | US-10 View an application dashboard | User Story | TBD | TBD | Medium | Backlog |
 | #11 | US-11 Receive deadline reminders | User Story | TBD | TBD | Low | Backlog |
 | #12 | US-12 Review applicants | User Story | TBD | TBD | Medium | Backlog |
-| #13 | US-13 Receive AI job matches | User Story | TBD | TBD | Low | Backlog |
-| #14 | US-14 Receive AI resume feedback | User Story | TBD | TBD | Low | Backlog |
+| #13 | US-13 Receive AI-assisted job matches | User Story | TBD | TBD | Low | Backlog |
+| #14 | US-14 Receive AI-assisted resume feedback | User Story | TBD | TBD | Low | Backlog |
 | #15 | US-15 Record interview activity | User Story | TBD | TBD | Low | Backlog |
+| #16 | TASK-01 Confirm team roster and repository access | Task | TBD | TBD | High | Backlog |
+| #17 | TASK-02 Conduct and document independent team brainstorming | Task | TBD | TBD | High | Backlog |
+| #18 | TASK-03 Review and approve the final user-story backlog | Task | TBD | TBD | High | Backlog |
+| #19 | TASK-04 Configure the Project board and complete planning | Task | TBD | TBD | High | Backlog |
+| #20 | TASK-05 Select the technology stack and initialize the application | Task | TBD | TBD | High | Backlog |
+| #21 | TASK-06 Maintain AI logs and export Sprint 1 PDFs | Task | TBD | TBD | High | Backlog |
+| #22 | TASK-07 Maintain minutes and contribution evidence | Task | TBD | TBD | Medium | Backlog |
+| #23 | TASK-08 Add continuous-integration checks | Task | TBD | TBD | Medium | Backlog |
+| #24 | TASK-09 Prepare the demo and final submission document | Task | TBD | TBD | High | Backlog |
+| #25 | TASK-10 Verify instructor and TA repository access | Task | TBD | TBD | High | Backlog |
 
-## Compliance and setup work still requiring Issues
+## Required planning update
 
-Create and schedule separate task Issues for the project board, stack selection, meeting minutes, PDF AI logs, final submission document, and demo preparation.
+During the planning meeting, the team must:
+
+1. Confirm capacity and Sprint dates.
+2. Assign each committed item.
+3. Add a target date and team-approved estimate.
+4. Move Items to the appropriate Project-board column.
+5. Select the exact two features for the Sprint 1 demonstration.
+6. Update this table whenever an Issue's plan changes.
