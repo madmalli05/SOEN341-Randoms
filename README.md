@@ -37,7 +37,7 @@ The detailed scope and story provenance are maintained in [Features and Scope](d
 | Member | GitHub username | Initial Sprint 1 role |
 |---|---|---|
 | Ahmad Malli | `madmalli05` | Repository coordinator |
-| TBD | TBD | TBD |
+| Maliheh Sharafi | `MalihehSharafi` | Requirements & Planning Coordinator |
 | TBD | TBD | TBD |
 | TBD | TBD | TBD |
 
@@ -45,17 +45,17 @@ The team must replace every `TBD` after membership and responsibilities are conf
 
 ## Technology stack
 
-The team has not approved a final stack. Record the decision in [Decision Log](docs/decisions/DECISION_LOG.md) before implementation begins.
-
 | Layer | Selected technology |
 |---|---|
-| Frontend | TBD |
-| Backend | TBD |
-| Database | TBD |
-| Authentication | TBD |
-| Testing | TBD |
-| CI/CD | GitHub Actions, workflow TBD |
-| Generative AI integration | TBD |
+| Frontend | React + TypeScript |
+| Backend | Node.js + Express |
+| Database | PostgreSQL + Prisma |
+| Authentication | TBD (JWT under consideration) |
+| Testing | Jest, React Testing Library, Supertest |
+| CI/CD | GitHub + GitHub Actions|
+| Generative AI integration | Gemini API |
+
+Deployment, storage, and cloud services will be evaluated and selected during later sprints.
 
 ## Repository map
 
@@ -84,7 +84,7 @@ The team has not approved a final stack. Record the decision in [Decision Log](d
 - [ ] Team-generated brainstorming session completed
 - [ ] Final 15 stories approved by the team
 - [ ] Stories assigned, estimated, prioritized, and scheduled
-- [ ] Technology stack approved
+- [x] Technology stack approved
 - [ ] Two basic features implemented and demonstrated
 - [ ] Each member's Sprint 1 AI log exported as PDF
 - [ ] Final Sprint 1 submission document assembled

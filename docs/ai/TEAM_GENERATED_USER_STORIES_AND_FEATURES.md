@@ -8,56 +8,23 @@ Do not ask an AI assistant to populate, rewrite, or expand the ideas in this fil
 
 ## Brainstorming meeting
 
-**Date:** TBD  
-**Attendees:** TBD  
-**Facilitator:** TBD  
-**Minutes:** TBD
+**Date:** 2026-09-23  
+**Attendees:** Asynchronous team contributions  
+**Facilitator:** Maliheh Sharafi  
+**Minutes:** 
+- Reviewed project requirements.
+- Reviewed AI user stories drafted by Ahmad Malli.
+- Drafted and refined additional user stories.
+- Proposed the project tech stack and team roles.
+- Preparing GitHub issues, priorities, and estimates.
 
 ## Original team ideas
 
-### TEAM-01: Recruiter Account Registration
-
-**User story:** As a recruiter, I want to create a recruiter account so that I can post and manage job postings.
-
-**Why it was not already covered:** The original registration story does not distinguish between recruiter and job seeker accounts.
-
-**How it improves CareerConnect:** It enables recruiter-specific permissions and functionality.
-
-**User need addressed:** Recruiters need access to job posting and applicant management features.
-
-**Proposed acceptance criteria:**
-
-- Users can register as a recruiter.
-- Recruiter accounts are assigned recruiter permissions.
-- Recruiters can access job posting management features.
-- Non-recruiter users cannot access recruiter-only features.
-
----
-
-### TEAM-02: Job Seeker Account Registration
-
-**User story:** As a job seeker, I want to create a job seeker account so that I can search and apply for jobs.
-
-**Why it was not already covered:** The existing registration story does not explicitly support multiple account types.
-
-**How it improves CareerConnect:** It allows the system to provide job-seeker-specific functionality and permissions.
-
-**User need addressed:** Job seekers need access to resumes, applications, and job search features.
-
-**Proposed acceptance criteria:**
-
-- Users can register as a job seeker.
-- Job seeker accounts are assigned job seeker permissions.
-- Job seekers can access profile and resume management features.
-- Job seekers cannot access recruiter-only features.
-
----
-
-### TEAM-03: AI Resume Skill Gap Analysis
+### TEAM-01: AI Resume Skill Gap Analysis
 
 **User story:** As a job seeker, I want to see the skill gap between my resume and a job posting so that I can understand what qualifications I am missing.
 
-**Why it was not already covered:** Existing AI stories provide job recommendations and resume feedback but do not compare a resume directly against a specific job posting.
+**Why it was not already covered:** Existing AI story (AI-08,AI-09) provide job recommendations and resume feedback but do not compare a resume directly against a specific job posting.
 
 **How it improves CareerConnect:** It provides personalized recommendations for improving suitability for a target role.
 
@@ -73,11 +40,11 @@ Do not ask an AI assistant to populate, rewrite, or expand the ideas in this fil
 
 ---
 
-### TEAM-04: AI Candidate Skill Gap Screening
+### TEAM-02: AI Candidate Skill Gap Screening
 
-**User story:** As a recruiter, I want the system to identify candidates with significant skill gaps so that I can focus on applicants who more closely match the job requirements.
+**User story:** As a recruiter, I want AI-assisted candidate screening so that I can identify the most suitable applicants.
 
-**Why it was not already covered:** Existing applicant review stories rely on manual evaluation and do not provide automated AI-assisted screening.
+**Why it was not already covered:** Existing applicant review story (AI-07) relies on manual evaluation and do not provide automated AI-assisted screening.
 
 **How it improves CareerConnect:** It reduces recruiter workload and helps prioritize candidate reviews.
 
@@ -90,37 +57,78 @@ Do not ask an AI assistant to populate, rewrite, or expand the ideas in this fil
 - Applicants with significant skill gaps are flagged.
 - Screening results are clearly identified as AI-generated recommendations.
 
-### TEAM-05: Application Count Visibility
+---
 
-**User story:** As a recruiter, I want to see how many people have applied to my job posting so that I can measure interest in the position and manage applications more effectively.
+### TEAM-03: Application Count Visibility
 
-**Why it was not already covered:** Existing user stories support job postings and application tracking but do not provide recruiters with a summary of applicant volume for individual job postings.
+**User story:** As a user, I want to see how many people have applied to a job posting so that I can better assess the popularity and competitiveness of the position.
 
-**How it improves CareerConnect:** It gives recruiters quick insights into the popularity of their job postings without having to manually count applications.
+**Why it was not already covered:** Existing stories support job postings, applications, and applicant review, but do not provide visibility into the number of applications received by a posting.
 
-**User need addressed:** Recruiters need an easy way to monitor application activity and identify jobs that may require more or less attention.
+**How it improves CareerConnect:** It provides useful insights to both recruiters and job seekers about interest in a position.
+
+**User need addressed:** Recruiters need to monitor application volume, while job seekers need information about job competitiveness.
 
 **Proposed acceptance criteria:**
 
 - Recruiters can view the total number of applications for each job posting.
+- Job seekers can view the total number of applications submitted for a job posting.
 - The application count updates when new applications are submitted.
-- Application counts are displayed on the recruiter's job management dashboard.
-- Users can view the count without opening individual applications.
+- Application counts are displayed on job posting pages and recruiter dashboards.
 - The count only includes valid submitted applications.
 
 ---
 
-## Team review of AI-generated stories
+### TEAM-04: Company Profile Pages
 
-| AI story | Accept, modify, or reject | Reason | Team modification |
-|-----------|-------------------------|----------|-------------------|
-| AI-01 Search and filter jobs | Accept | Required system feature and acceptance criteria are clear. | No changes required. |
-| AI-02 Save jobs | Accept | Supports the Saved Jobs and Favourites feature. | No changes required. |
-| AI-03 Submit an application | Modify | Core functionality required by the system. | Add validation to prevent duplicate applications and applications after the job posting deadline.|
-| AI-04 Track application status | Accept | Directly supports application status tracking requirements. | No changes required. |
-| AI-05 View an application dashboard | Accept | Supports the application history dashboard requirement. | No changes required. |
-| AI-06 Receive deadline reminders | Modify | Does not explicitly mention automatic notification generation. | Expand on the acceptance criteria. |
-| AI-07 Review applicants | Accept | Necessary functionality for recruiters managing applicants. | No changes required. |
-| AI-08 Receive job-matching suggestions | Accept | Satisfies the required Generative AI functionality. | Add a match score or explanation for each recommendation. |
-| AI-09 Receive resume feedback | Accept | Valuable Generative AI feature that helps users improve resumes. | Add option to save or export feedback results.|
-| AI-10 Record interview activity | Modify | Useful enhancement but not part of the mandatory system requirements. | Mark as a lower-priority or optional feature. |
+**User story:** As a job seeker, I want to view company profiles so that I can learn more about employers before applying.
+
+**Why it was not already covered:** Existing stories focus on job postings and applications but do not provide detailed employer information.
+
+**How it improves CareerConnect:** It helps applicants make more informed decisions about potential employers.
+
+**User need addressed:** Job seekers need additional context about companies before applying.
+
+**Proposed acceptance criteria:**
+
+- Recruiters can create and manage company profiles.
+- Company profiles can include a description, location, website, and company logo.
+- Job seekers can access company profiles from job postings.
+- Company information is displayed separately from job details.
+
+---
+
+### TEAM-05: AI Interview Question Generator
+
+**User story:** As a job seeker, I want AI-generated interview questions based on a job posting so that I can prepare for interviews more effectively.
+
+**Why it was not already covered:** Existing AI stories focus on job matching and resume feedback but do not help users prepare for interviews.
+
+**How it improves CareerConnect:** It extends AI support beyond applications and helps users improve interview readiness.
+
+**User need addressed:** Applicants need assistance preparing for interviews related to specific roles.
+
+**Proposed acceptance criteria:**
+
+- Users can select a job posting for interview preparation.
+- The system generates interview questions related to the job description.
+- Generated questions are clearly identified as AI-generated.
+- Users can generate additional questions for more practice.
+- Users can review questions without submitting an application.
+
+---
+
+## Team Review of AI-Generated Stories
+
+| AI story | Decision | Reason | Team modification |
+|-----------|----------|----------|-------------------|
+| AI-01 | Accept | Required system feature and acceptance criteria are clear. | No changes required. |
+| AI-02 | Accept | Supports the Saved Jobs and Favourites feature. | No changes required. |
+| AI-03 | Modify | Core functionality required by the system. | Add validation to prevent duplicate applications and applications after the job posting deadline. |
+| AI-04 | Accept | Directly supports application status tracking requirements. | No changes required. |
+| AI-05 | Accept | Supports the application history dashboard requirement. | No changes required. |
+| AI-06  | Modify | Notification generation and delivery are not explicitly defined. | Expand acceptance criteria to include automatic reminder generation and notification display. |
+| AI-07 | Accept | Necessary functionality for recruiters managing applicants. | No changes required. |
+| AI-08 | Deferred | AI functionality is valuable, but the final backlog already includes AI Resume Feedback and AI Resume Skill Gap Analysis. | Move to stretch goals. |
+| AI-09 | Modify | Valuable Generative AI feature that helps users improve resumes. | Add option to save, export, or revisit feedback results. |
+| AI-10 | Deferred | Useful enhancement but not part of the mandatory system requirements. | Move to stretch goals. |
