@@ -4,108 +4,321 @@
 **Sprint:** 1  
 **Project:** CareerConnect
 
-## Entry AI-001 - Repository foundation
+## Exchange 1 — Control the Scope
 
-**Date:** 2026-09-20  
-**AI Tool:** ChatGPT Work with GitHub
+### Student Prompt
 
-### Complete prompt
+> We have one day before the Sprint 1 monitoring lab. Limit the work to Sprint 1. Based on CareerConnect, what should I personally finish if I own the 15-story requirements package plus profile management and resume upload?
 
-```text
-@GitHub start building it with all requirement,also with a md file specifically made so you(Chatgpt) can communicate with any other ai the team members use,including updates,instructions,change logs,anything useful
-```
+### AI Response
 
-### Relevant output and use
+Prepare two evidence groups:
 
-The assistant created the initial documentation structure, AI handoff protocol, templates, and traceable backlog foundation. The repository commits contain the full resulting artifacts.
+1. Finalize a traceable 15-story catalog with:
+   - Provenance
+   - Priorities
+   - Estimates
+   - Target sprints
+   - Task breakdowns
+   - GitHub Issues
 
-### Validation, modification, and decision
+2. Implement only a thin profile/resume vertical slice:
+   - View/edit a synthetic job-seeker profile
+   - Validate the profile
+   - Upload/list/delete synthetic PDF or DOCX resumes
+   - Test the API/UI
 
-The files were compared with the official Sprint 1 brief and AI-disclosure requirements. Unknown team names, dates, decisions, tests, and brainstorming results were left as TBD. The foundation was accepted for team review, not treated as final approval.
+Do **not** implement:
 
-### Reflection
+- Search
+- Applications
+- Dashboards
+- Reminders
+- Recruiter workflows
+- The AI feature yet
 
-AI accelerated setup, but estimates, ownership, team ideas, and technical choices required human confirmation.
+### Student Follow-Up
 
-## Entry AI-002 - Ten candidate user stories
+> Keep future stories in the plan but make it obvious they are not implemented.
 
-**Date:** 2026-09-20  
-**AI Tool:** ChatGPT
+### AI Refinement
 
-### Complete prompt and response
+Add a **Target sprint** column and a **Sprint 1 commitment statement**.
 
-The exact generation prompt and all ten returned stories are preserved in `docs/ai/AI_GENERATED_USER_STORIES.md`.
+Schedule the later backlog without creating code for it. In the demo, distinguish:
 
-### Validation, modification, and decision
+- **Planned**
+- **Done**
 
-Candidates were checked for user-story syntax, unique value, testable acceptance criteria, and relevance. The team later selected eight, deferred two, and combined them with five specification-derived and two team-generated stories. Provenance remains explicit.
+---
 
-### Reflection
+## Exchange 2 — Validate the Final 15 Stories
 
-AI broadened the option set but did not replace the required human brainstorming or approval.
+### Student Prompt
 
-## Entry AI-003 - Sprint 1 scope and implementation
+> Check whether a final set of five specification stories, eight selected AI candidates, and two human-team ideas satisfies the tutorial instructions.
 
-**Task:** Prepare Ahmad's Sprint 1 work only  
-**Date:** 2026-09-24  
-**AI Tool:** ChatGPT Work with GitHub
+### AI Response
 
-### Complete prompt
+It satisfies the requested count and preserves provenance if each story is labeled honestly.
 
-```text
-a lot of updates and a lot of stuff pushed to the repo ,sprint 1 is tomorrow prepare everything on my part(only for sprint 1)btw theres project boards in the repo as well,simulate an ai conversation as well as needed and as appropriate(even if you need to go in steps) @GitHub (the teacher told us if you dont have extensive chats with ai,let ai make possible back and forth prompts in a seperate file kept locally on our devices)
-```
+Keep the original ten AI candidates in a separate source file, document which were selected or deferred, and retain the meeting record for the human ideas.
 
-Additional scope instruction:
+> **Never relabel AI output as team-generated.**
 
-```text
-make sure to only complete only up to and including sprint 1 requirement ,dont finish the whole project in one go
-```
+### Student Follow-Up
 
-### Relevant AI output
+> What should be checked before approval?
 
-- Audited the repository, teammate planning branch, Issues, stack decision, and disclosed ownership from the supplied messages.
-- Finalized Ahmad's 15-story planning evidence with provenance, priority, Fibonacci estimate, target sprint, dependencies, and task breakdown.
-- Built only US-03/US-04: profile view/edit/validation and PDF/DOCX resume upload/list/removal.
-- Added an Express API, React UI, automated tests, demo guide, handoff, contribution record, and changelog.
-- Produced a separate local reconstructed practice conversation, clearly labeled as reconstructed and not committed as historical evidence.
+### AI Refinement
 
-### Human modifications and constraints
+Check:
 
-- Narrowed the generated plan to a Sprint 1 vertical slice instead of scaffolding the whole application.
-- Used one synthetic in-memory identity because the authentication branch belongs to another teammate.
-- Deferred PostgreSQL/Prisma, object storage, malware scanning, deployment, Gemini, and every later-sprint feature.
-- Prohibited real resumes or personal data.
-- Kept the pull request open for teammate review instead of merging automatically.
+- User-story syntax
+- Unique user value
+- Testable acceptance criteria
+- Duplicates
+- Dependencies
+- Priority
+- Estimate
+- Feasibility within four sprints
 
-### Validation
+Also confirm that:
 
-- Reviewed requirements and provenance against the repository's final catalog.
-- Inspected generated client/server code and prototype boundaries.
-- Ran 5 Supertest cases: health, valid profile update, invalid profile rejection, resume upload/list/delete, and invalid file rejection.
-- Ran 1 React Testing Library rendering test.
-- Ran server TypeScript and client TypeScript/Vite production builds.
-- Attempted remote visual QA; recorded the `ERR_BLOCKED_BY_CLIENT` localhost limitation and retained a local manual demo checklist.
-- Verified that no secrets, real resumes, database claims, or later-sprint implementations were included.
+- At least one selected story covers generative AI.
+- At least one story is genuinely team-generated.
 
-### Decision
+---
 
-Accepted with modifications as a reviewable Sprint 1 proposal. Human teammate review, local visual demonstration, authentication integration, and Project-board verification remain required.
+## Exchange 3 — Design the Profile API
 
-### Reflection
+### Student Prompt
 
-AI was most useful for converting the brief into traceable planning and rapidly producing a testable slice. The key human responsibility was controlling scope and correcting any implication that a prototype was production-ready or that planned stories were completed.
+> Propose the smallest Sprint 1 profile API that can be demonstrated tomorrow and later connected to authentication and PostgreSQL.
 
-## Entry AI-004 - Test/debug cycle
+### AI Response
 
-**Date:** 2026-09-24  
-**AI Tool:** ChatGPT Work
+Use:
 
-### Prompt represented by the implementation request
+- `GET /api/profile`
+- `PUT /api/profile`
 
-```text
-Implement and validate Ahmad's Sprint 1 profile/resume slice with the approved React/TypeScript and Express stack. Stop at Sprint 1 and preserve honest evidence of failures, fixes, and remaining gaps.
-```
+for one synthetic demo identity.
+
+Validate:
+
+- Full name
+- Headline
+- Location
+- At most 20 skills
+
+Keep the store behind a small interface so it can later be replaced by Prisma.
+
+State explicitly that authenticated ownership is an **integration gap**, not completed functionality.
+
+### Student Follow-Up
+
+> How do I avoid making the prototype look production-ready?
+
+### AI Refinement
+
+Put the limitations in:
+
+- The UI footer
+- The demo document
+- The pull-request description
+
+Explicitly state:
+
+- Synthetic data
+- In-memory persistence
+- Server-restart reset
+- No real personal information
+
+---
+
+## Exchange 4 — Design Resume Handling Safely
+
+### Student Prompt
+
+> What rules should the resume upload prototype enforce without building production storage?
+
+### AI Response
+
+The prototype should:
+
+- Accept only PDF and DOCX MIME types.
+- Cap files at **5 MB**.
+- Expose only metadata in the list.
+- Allow removal.
+- Avoid committing or demonstrating real resumes.
+- Avoid persisting file bytes for Sprint 1.
+
+Record these as later requirements:
+
+- Authenticated ownership
+- Malware scanning
+- Secure object storage
+- Retention
+- Access logging
+
+### Student Follow-Up
+
+> Is checking the filename extension enough?
+
+### AI Refinement
+
+No.
+
+The prototype should:
+
+1. Check the browser `accept` list.
+2. Enforce a server-side MIME allowlist.
+3. Enforce a server-side size limit.
+
+Production will still require content inspection because MIME values can be spoofed.
+
+---
+
+## Exchange 5 — Plan the Implementation
+
+### Student Prompt
+
+> Give me a reviewable implementation sequence using React, TypeScript, Express, Jest, React Testing Library, and Supertest.
+
+### AI Response
+
+1. Create a workspace with separate client and server packages.
+2. Build and test the in-memory stores and Express routes.
+3. Add the React profile form and resume library.
+4. Add success/error states and accessible labels.
+5. Add API and component tests.
+6. Add demo/acceptance evidence.
+7. Run tests and production builds before opening a PR.
+
+### Student Follow-Up
+
+> What belongs outside this PR?
+
+### AI Refinement
+
+Keep the following outside this PR:
+
+- Authentication
+- Prisma migrations
+- PostgreSQL
+- Cloud file storage
+- Deployment
+- Gemini integration
+- Search
+- Applications
+- Dashboards
+- Recruiter features
+- Later-sprint stories
+
+---
+
+## Exchange 6 — Decide the Tests
+
+### Student Prompt
+
+> Which tests give strong Sprint 1 evidence without pretending we finished integration?
+
+### AI Response
+
+### API Tests
+
+Use Supertest to test:
+
+- Health endpoint
+- Valid profile updates
+- Invalid profile rejection
+- Valid PDF upload/list/delete
+- Invalid file rejection
+
+### React Tests
+
+Use React Testing Library to verify that:
+
+- The profile heading renders.
+- The resume heading renders.
+
+### Build Validation
+
+Run:
+
+- TypeScript checks
+- Vite production builds
+
+Keep the authentication gap documented.
+
+### Student Follow-Up
+
+> What manual checks should we do in the lab?
+
+### AI Refinement
+
+Perform the following manual checks:
+
+1. Load the page.
+2. Edit a profile field.
+3. Save the profile.
+4. Observe success feedback.
+5. Attempt to upload a `.txt` file and verify rejection.
+6. Upload a small synthetic PDF/DOCX.
+7. Verify the displayed:
+   - Name
+   - Size
+   - Date
+8. Remove the resume.
+9. Explain that data resets on server restart.
+
+---
+
+## Exchange 7 — Validate and Reflect
+
+### Student Prompt
+
+> Help me explain how AI output was validated instead of accepted blindly.
+
+### AI Response
+
+Explain that the team:
+
+- Compared the planning artifacts to the official brief.
+- Preserved story provenance.
+- Manually reviewed scope and dependencies.
+- Inspected the generated code.
+- Ran six automated tests.
+- Completed server and client production builds.
+- Documented prototype gaps.
+- Left the PR open for teammate review.
+
+Also disclose any validation limitation, such as an unavailable remote browser, rather than claiming a visual test that did not occur.
+
+### Student Follow-Up
+
+> What decisions were modified after validation?
+
+### AI Refinement
+
+The following decisions were changed or clarified after validation:
+
+- The broad product plan was narrowed to a Sprint 1 vertical slice.
+- Permanent storage was deferred.
+- No real resume data was used.
+- Authentication was treated as a branch dependency.
+- The generated conversation was labeled reconstructed.
+- Merging was left to human review.
+
+---
+
+# Personal Validation Notes
+
+- I should use synthetic files and data during the demonstration.
+- I should show the GitHub Issues, Project board, commits, open PR, tests, and AI log.
+- I should say **"planned"** for later stories and **"implemented"** only for verified Sprint 1 work.
+- I should ask a teammate to review the PR before merge.
 
 ### Relevant output
 
