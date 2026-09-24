@@ -2,101 +2,83 @@
 
 CareerConnect is a web-based job-search and application-tracking platform for SOEN 341 (Fall 2026). It is being developed through four Agile sprints using GitHub-based planning, collaboration, review, testing, and continuous integration.
 
-## Identified problem
+## Sprint 1 status
 
-Job seekers often spread resumes, saved postings, application records, deadlines, and interview notes across unrelated tools. This makes it difficult to understand the current state of a job search. Recruiters also need a clear way to publish opportunities and review applicants.
+Sprint 1 establishes the backlog and demonstrates two small vertical slices. This branch contains Ahmad Malli's assigned US-03/US-04 profile and resume prototype; it does not implement the whole product.
 
-## Proposed solution
+Implemented here:
 
-CareerConnect will centralize the job-search workflow. Job seekers will be able to maintain a profile and resumes, discover opportunities, submit and track applications, and receive useful reminders. Recruiters will be able to manage postings and applicants. The final product will include at least one meaningful generative-AI feature and one additional original feature proposed by the team.
+- Edit and validate a synthetic job-seeker profile
+- Upload, list, and remove synthetic PDF/DOCX resume metadata
+- Server-side MIME and 5 MB upload checks
+- Supertest and React Testing Library coverage
+- Reproducible demo and acceptance-evidence document
 
-## Primary users
+Explicitly deferred: production authentication integration, PostgreSQL/Prisma persistence, secure object storage, deployment, search, applications, dashboards, recruiter workflows, notifications, and Gemini functionality.
 
-- Job seekers
-- Recruiters
+## Identified problem and proposed solution
 
-## Initial feature scope
-
-- Account registration and authentication
-- Profile management
-- Resume upload and management
-- Recruiter job-posting management
-- Job search and filtering
-- Application submission
-- Application-status tracking
-- Application-history dashboard
-- Deadline notifications and reminders
-- Saved jobs and favourites
-- At least one generative-AI feature
-- At least one additional original team feature
-
-The detailed scope and story provenance are maintained in [Features and Scope](docs/sprint-1/FEATURES_AND_SCOPE.md) and [User Story Catalog](docs/sprint-1/USER_STORY_CATALOG.md).
-
-## Team
-
-| Member | GitHub username | Initial Sprint 1 role |
-|---|---|---|
-| Ahmad Malli | `madmalli05` | Repository coordinator |
-| Haroune Youcef | `haroune213` | Registration and auth |
-| TBD | TBD | TBD |
-| TBD | TBD | TBD |
-
-The team must replace every `TBD` after membership and responsibilities are confirmed.
+Job seekers often spread resumes, saved postings, application records, deadlines, and interview notes across unrelated tools. CareerConnect will centralize that workflow for job seekers and recruiters while adding one meaningful generative-AI feature and one original team feature in later sprints.
 
 ## Technology stack
 
-The team has not approved a final stack. Record the decision in [Decision Log](docs/decisions/DECISION_LOG.md) before implementation begins.
-
 | Layer | Selected technology |
 |---|---|
-| Frontend | TBD |
-| Backend | TBD |
-| Database | TBD |
-| Authentication | Haroune |
-| Testing | TBD |
-| CI/CD | GitHub Actions, workflow TBD |
-| Generative AI integration | TBD |
+| Frontend | React + TypeScript + Vite |
+| Backend | Node.js + Express |
+| Database | PostgreSQL + Prisma (later integration) |
+| Authentication | Team authentication branch; integration pending |
+| Testing | Jest, React Testing Library, Supertest |
+| CI/CD | GitHub + GitHub Actions |
+| Generative AI | Gemini API (later sprint) |
 
-## Repository map
+## Run the Sprint 1 prototype
 
-- `.github/`: issue and pull-request templates
-- `AI_Log/`: per-member AI-use records and PDF submission sources
-- `docs/ai/`: AI-generated and team-generated requirements kept separate
-- `docs/contributions/`: detailed individual-contribution records
-- `docs/decisions/`: decision history
-- `docs/meetings/`: meeting-minutes instructions and templates
-- `docs/process/`: team workflow, review rules, and readiness/completion definitions
-- `docs/risks/`: Sprint 1 risk register
-- `docs/sprint-1/`: Sprint 1 scope, backlog, planning, and work plan
-- `src/`: application code
-- `tests/`: automated tests
+Requires Node.js 20 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The API runs at http://localhost:3001.
+
+```bash
+npm test
+npm run build
+```
+
+Do not use real resumes or personal information. Prototype data resets when the server restarts.
 
 ## Sprint 1 deliverables
 
-- [x] Repository initialized
-- [x] Documentation structure created
-- [x] AI-collaboration protocol created
-- [x] Team process and review rules drafted
-- [x] Sprint planning and work-plan templates created
-- [x] Initial 15 user-story issues created
-- [ ] All team members added and permissions verified
-- [ ] GitHub Project board configured
-- [ ] Team-generated brainstorming session completed
-- [ ] Final 15 stories approved by the team
-- [ ] Stories assigned, estimated, prioritized, and scheduled
-- [ ] Technology stack approved
-- [ ] Two basic features implemented and demonstrated
-- [ ] Each member's Sprint 1 AI log exported as PDF
-- [ ] Final Sprint 1 submission document assembled
+- [x] Repository and documentation structure
+- [x] AI collaboration and disclosure protocol
+- [x] Team process and review rules
+- [x] Initial Issues and work-plan structure
+- [x] Final 15-story catalog with separated provenance
+- [x] Technology stack recorded
+- [x] Ahmad's US-03/US-04 prototype and automated checks proposed in a PR
+- [ ] All team members and GitHub usernames confirmed
+- [ ] Team verifies the existing GitHub Project fields/cards
+- [ ] Team approves estimates, priorities, owners, and final stories
+- [ ] Registration/login branch integrated and end-to-end authentication checked
+- [ ] Second team feature branch demonstrated
+- [ ] Each member exports their own Sprint 1 AI log as PDF
+- [ ] Team assembles and submits the final Sprint 1 document
 
-## Setup
+## Repository map
 
-Setup instructions will be added after the team approves the technology stack and application scaffold. Until then, do not invent commands or dependencies.
+- `client/`: React Sprint 1 prototype
+- `server/`: Express Sprint 1 API and tests
+- `AI_Log/`: per-member AI-use records
+- `docs/ai/`: separated AI-generated and team-generated requirement sources
+- `docs/contributions/`: individual contribution evidence
+- `docs/decisions/`: decision history
+- `docs/meetings/`: meeting minutes
+- `docs/process/`: workflow and definitions of ready/done
+- `docs/risks/`: risk register
+- `docs/sprint-1/`: Sprint 1 planning and demo evidence
 
-## Working agreements
+See [Ahmad's demo guide](docs/sprint-1/AHMAD_PROFILE_RESUME_DEMO.md), [User story planning](docs/sprint-1/USER_STORY_PLANNING.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [AI collaboration](AI_COLLABORATION.md).
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md), [Team Process](docs/process/TEAM_PROCESS.md), and [AI Collaboration](AI_COLLABORATION.md) before contributing. Every AI-assisted activity must also follow [AI Log Instructions](AI_Log/README.md).
-
-## Repository
-
-https://github.com/madmalli05/SOEN341-Randoms
