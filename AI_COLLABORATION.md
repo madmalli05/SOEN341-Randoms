@@ -1,105 +1,69 @@
 # AI Collaboration and Project Handoff
 
-This is the first file every AI assistant and human contributor should read. Its purpose is to let ChatGPT, Claude, Copilot, Cursor, or another assistant continue the work without losing context or confusing AI output with team decisions.
+Read this file before another human or AI assistant continues the project.
 
-## Project identity
+## Project state
 
-- Course: SOEN 341, Fall 2026
-- Product: CareerConnect
-- Repository: https://github.com/madmalli05/SOEN341-Randoms
-- Primary users: job seekers and recruiters
+- Course/product: SOEN 341 Fall 2026 / CareerConnect
 - Current sprint: Sprint 1
-- Repository owner/coordinator: Ahmad Malli
-- Project status: foundation and planning
-- Approved technology stack: not yet decided
+- Repository: https://github.com/madmalli05/SOEN341-Randoms
+- Approved stack: React + TypeScript, Node.js + Express, PostgreSQL + Prisma, Jest/RTL/Supertest, GitHub Actions, Gemini API later
+- Ahmad's current branch scope: US-03 profile management and US-04 resume upload/management
+- Status: code, automated tests, build, planning, and demo evidence complete for review; authentication integration and human visual demo remain pending
 
 ## Source-of-truth order
 
-When information conflicts, use this order:
-
-1. Official course and project instructions
-2. Decisions approved by the team and recorded in docs/decisions/DECISION_LOG.md
+1. Official course/project instructions
+2. Team-approved decisions and meeting minutes
 3. Current GitHub Issues and accepted pull requests
-4. Sprint documents under docs/sprint-1/
-5. This handoff file
+4. Sprint documents
+5. This handoff
 6. AI chat history
 
 Never treat an unapproved AI suggestion as a team decision.
 
 ## Non-negotiable rules
 
-- Log every material AI interaction in the responsible member's AI log.
-- Include the full prompt and relevant response, or a stable conversation link.
-- Record validation, decision, reflection, and responsible person.
-- Keep AI-generated requirements separate from team-generated requirements.
-- Do not write in docs/ai/TEAM_GENERATED_USER_STORIES_AND_FEATURES.md on behalf of the team.
-- Do not invent team members, deadlines, decisions, credentials, test results, or completed work.
-- Do not expose secrets, personal data, tokens, or private resume contents.
-- Link work to an Issue and use a pull request for review once development starts.
-- Update documentation in the same change as the code or decision it describes.
+- Log material AI use with the full prompt, relevant output, modifications, validation, decision, and reflection.
+- Preserve requirement provenance: specification-derived, AI-generated, team-generated, or team-modified.
+- Never relabel AI-generated text as human brainstorming.
+- Do not invent decisions, approvals, test results, dates, contributors, or board state.
+- Do not commit secrets, real resumes, or personal data.
+- Keep later-sprint implementation out of Sprint 1 changes.
+- Link work to an Issue and use a pull request for review.
+- Update documentation and tests with behavior changes.
 
-## Current repository state
+## Current technical contract
 
-The repository contains the Sprint 1 documentation structure, issue templates, workflow rules, an initial AI-generated set of 10 candidate stories, five specification-derived base stories, and an initial set of 15 GitHub Issues. The team still needs to approve the final backlog, add original team-generated ideas, assign members, select the technology stack, configure a GitHub Project board, and implement two basic features.
+- `GET /api/health`: prototype health response
+- `GET /api/profile`: synthetic demo profile
+- `PUT /api/profile`: validated profile update
+- `GET /api/resumes`: in-memory resume metadata
+- `POST /api/resumes`: PDF/DOCX upload, maximum 5 MB
+- `DELETE /api/resumes/:id`: removes a metadata record
 
-## Reserved provenance categories
+The current stores are intentionally in memory. Do not silently describe them as PostgreSQL or production storage. Authentication ownership, Prisma persistence, secure object storage, malware scanning, retention, and access logging are later integration work.
 
-- SPECIFICATION-DERIVED: taken directly from the official CareerConnect brief.
-- AI-GENERATED: suggested by an AI assistant and logged.
-- TEAM-GENERATED: created by the human team during a documented brainstorming meeting.
-- TEAM-MODIFIED: originated elsewhere but substantially changed and approved by the team.
+## Validation snapshot
 
-Never relabel AI-generated content as TEAM-GENERATED.
-
-## Required update protocol for every AI session
-
-Before work:
-
-1. Read this file, README.md, CHANGELOG.md, and the relevant Issue.
-2. Read the latest entries in the decision log and meeting minutes.
-3. Check the current branch and open pull requests.
-4. Identify unresolved TBD fields that affect the task.
-
-After work:
-
-1. Update the responsible member's AI log.
-2. Update CHANGELOG.md when repository content changed.
-3. Update the contribution log.
-4. Update this file if project status, decisions, interfaces, or next steps changed.
-5. Reference the Issue and summarize validation performed.
-6. Leave unresolved questions explicitly marked as TBD.
-
-## Handoff entry template
-
-Copy this section to the end of the Session Handoffs table when a meaningful AI-assisted change is completed.
-
-| Date (UTC) | Assistant/tool | Human operator | Issue/PR | What changed | Validation | Next action |
-|---|---|---|---|---|---|---|
-| YYYY-MM-DD | Tool/model | Name | #N | Concise description | Tests/review performed | Concrete next step |
+- Server: 5 Supertest tests passed
+- Client: 1 React Testing Library test passed
+- Server TypeScript build: passed
+- Client TypeScript/Vite production build: passed
+- Cloud visual QA: blocked because the remote browser cannot access workspace localhost; perform the manual flow in the demo guide on a team laptop
 
 ## Session handoffs
 
-| Date (UTC) | Assistant/tool | Human operator | Issue/PR | What changed | Validation | Next action |
+| Date (UTC) | Assistant/tool | Human operator | Issue/PR | Change | Validation | Next action |
 |---|---|---|---|---|---|---|
-| 2026-09-20 | ChatGPT Work with GitHub | Ahmad Malli | Repository setup | Created the Sprint 1 repository foundation, traceability documents, and initial backlog structure | Compared against the official Sprint 1 specification and course AI-disclosure requirements | Team reviews the files, supplies membership and dates, and completes human brainstorming |
+| 2026-09-20 | ChatGPT Work with GitHub | Ahmad Malli | Repository setup | Created Sprint 1 repository foundation and initial backlog | Compared with the project brief and AI-disclosure rules | Team reviewed/extended planning |
+| 2026-09-24 | ChatGPT Work with GitHub | Ahmad Malli | US-03, US-04 | Built the profile/resume prototype and finalized Ahmad's story-planning evidence | 6 tests and both production builds passed | Teammate reviews PR; team performs local visual/demo check and integrates authentication |
 
-## Open decisions
+## Next safe actions
 
-- Final team roster and GitHub usernames
-- Sprint 1 start and end dates
-- Technology stack
-- Architecture and deployment approach
-- Required generative-AI feature
-- Additional original team feature
-- Story ownership and estimates
-- GitHub Project workflow columns
+1. Review the open PR; do not merge without teammate review.
+2. Run the manual flow in `docs/sprint-1/AHMAD_PROFILE_RESUME_DEMO.md`.
+3. Integrate the team authentication branch without expanding into later-sprint features.
+4. Verify the existing GitHub Project cards and fields manually; no duplicate board was created.
+5. Export every member's own AI log and complete the team submission.
 
-## Immediate next steps
-
-1. Add all team members and verify access.
-2. Conduct and document a no-AI team brainstorming meeting.
-3. Approve or replace the initial 15 candidate stories.
-4. Assign, estimate, prioritize, and schedule the Sprint 1 work.
-5. Select the implementation stack.
-6. Implement and demonstrate two basic features.
-7. Export every member's Sprint 1 AI log as PDF.
