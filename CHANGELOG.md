@@ -2,6 +2,23 @@
 
 All meaningful repository changes are recorded here. Dates use UTC.
 
+## 2026-09-24
+
+### Added
+
+- Ahmad Malli's Sprint 1 profile-management and resume-upload vertical slice for US-03 and US-04
+- Express validation/upload endpoints and in-memory prototype stores
+- Responsive React profile and resume interface
+- Five server tests and one client rendering test
+- Ahmad demo script, acceptance evidence, story estimates, priorities, sprint targets, and task breakdowns
+- AI log entries covering scope control, implementation, modification, and validation
+
+### Clarified
+
+- Later-sprint features, persistent storage, authentication integration, deployment, and generative AI are not implemented by this change
+- Visual QA must be repeated locally because the remote browser could not access workspace localhost
+- The existing GitHub Project must be verified manually; no duplicate Project was created
+
 ## 2026-09-20
 
 ### Added
@@ -9,21 +26,5 @@ All meaningful repository changes are recorded here. Dates use UTC.
 - Initial CareerConnect README and repository structure
 - AI collaboration and cross-assistant handoff protocol
 - Contribution, decision, meeting, risk, process, and Sprint 1 documents
-- GitHub issue and pull-request templates
-- Per-member AI-log instructions and Ahmad Malli's first Sprint 1 log entries
-- Exact prompt and response for ten AI-generated candidate user stories
-- Five specification-derived base stories
-- Fifteen traceable user-story Issues with acceptance criteria, task breakdowns, priorities, dependencies, and validation plans
-- Ten compliance and setup task Issues covering the remaining Sprint 1 work
-- Source and test directory placeholders
-- Work plan linked to Issues #1 through #25
+- GitHub templates, AI logs, ten AI-generated candidates, five specification-derived base stories, 15 story Issues, and ten setup/compliance Issues
 
-### Still required
-
-- Human team brainstorming and genuinely team-generated stories
-- Team review and approval of the final set of at least 15 stories
-- Confirmed roster, dates, assignments, estimates, and technology stack
-- GitHub Project board configuration
-- Application implementation, automated tests, and CI
-- Demonstration of two basic features
-- Sprint 1 PDF AI logs and final submission document
