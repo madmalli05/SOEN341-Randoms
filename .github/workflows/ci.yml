@@ -1,0 +1,52 @@
+# Continuous integration for CareerConnect (Issue #23, TASK-08)
+# Runs on every pull request and on every push to main.
+# Installs dependencies, runs all client + server tests, and builds both apps.
+# Until the application scaffold (root package.json) is merged, the job passes
+# with a notice so documentation-only PRs are not blocked.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    name: Test and build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Detect application workspace
+        id: app
+        run: |
+          if [ -f package.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No root package.json yet; skipping install, test and build."
+          fi
+
+      - name: Set up Node.js
+        if: steps.app.outputs.present == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.app.outputs.present == 'true'
+        run: npm ci
+
+      - name: Run tests (server + client)
+        if: steps.app.outputs.present == 'true'
+        run: npm test
+        env:
+          CI: true
+
+      - name: Build (server + client)
+        if: steps.app.outputs.present == 'true'
+        run: npm run build
