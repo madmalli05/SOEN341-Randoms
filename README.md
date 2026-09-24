@@ -37,7 +37,7 @@ The detailed scope and story provenance are maintained in [Features and Scope](d
 | Member | GitHub username | Initial Sprint 1 role |
 |---|---|---|
 | Ahmad Malli | `madmalli05` | Repository coordinator |
-| TBD | TBD | TBD |
+| Haroune Youcef | `haroune213` | Registration and auth |
 | TBD | TBD | TBD |
 | TBD | TBD | TBD |
 
@@ -52,7 +52,7 @@ The team has not approved a final stack. Record the decision in [Decision Log](d
 | Frontend | TBD |
 | Backend | TBD |
 | Database | TBD |
-| Authentication | TBD |
+| Authentication | Haroune |
 | Testing | TBD |
 | CI/CD | GitHub Actions, workflow TBD |
 | Generative AI integration | TBD |
