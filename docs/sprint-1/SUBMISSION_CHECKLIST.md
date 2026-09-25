@@ -10,9 +10,9 @@
 
 ## README and requirements
 
-- [ ] Problem and proposed solution are clear.
+- [x] Problem and proposed solution are clear.
 - [ ] Team members and technologies are current.
-- [ ] Setup instructions work from a clean environment.
+- [x] Setup instructions work from a clean environment.
 - [ ] At least 15 approved user-story Issues exist.
 - [ ] Story provenance is clear.
 - [ ] Tasks, labels, owners, priorities, estimates, and dates are present.
@@ -47,4 +47,4 @@
 - [ ] Cover page includes project title and all members.
 - [ ] README is copied into the document.
 - [ ] Working GitHub link is included in the README section.
-- [ ] Document is professionally formatted. 
+- [ ] Document is professionally formatted.
