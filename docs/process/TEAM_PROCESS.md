@@ -15,7 +15,7 @@
 11. Merge after the Definition of Done is satisfied.
 12. Demonstrate the result and close the Issue.
 
-## Proposed project-board columns
+## Project-board columns
 
 - Backlog
 - Ready
@@ -23,7 +23,7 @@
 - In Review
 - Done
 
-The team must configure the GitHub Project board manually and record the board link here: TBD.
+The GitHub Project board has been configured and linked to the repository.
 
 ## Branch and review strategy
 
@@ -37,15 +37,17 @@ The team must configure the GitHub Project board manually and record the board l
 
 ## Roles
 
-Roles may rotate. Record the current Sprint 1 assignment after team approval.
+Roles may rotate as needed during the project. Current Sprint 1 responsibilities are:
 
 | Responsibility | Member |
 |---|---|
-| Sprint coordinator | TBD |
-| Repository/review coordinator | Ahmad Malli, provisional |
-| Requirements and documentation | TBD |
-| Testing and quality | TBD |
-| Demonstration coordinator | TBD |
+| Sprint coordinator | Tudor Mafteuta |
+| Repository/review coordinator | David Ungureanu |
+| Requirements and planning coordinator | Maliheh Sharafi |
+| Testing and quality | David Ungureanu |
+| Demonstration coordinator | David Ungureanu |
+| Registration/Login development | Haroune Youcef |
+| Profile Management/Resume Upload development | Ahmad Malli |
 
 ## Communication
 
