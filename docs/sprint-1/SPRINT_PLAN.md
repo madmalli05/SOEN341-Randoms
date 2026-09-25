@@ -6,29 +6,27 @@ Establish a disciplined team workflow and deliver two demonstrable CareerConnect
 
 ## Dates
 
-**Start:** TBD  
-**End:** TBD  
-**Review/demo:** TBD
+**Start:** September 17, 2026  
+**End:** September 28, 2026  
+**Review/demo:** September 28, 2026
 
 ## Proposed committed product work
 
 - Registration and authentication
-- Profile management or resume upload
-
-Final commitment depends on team approval, capacity, and technology selection.
+- Profile management and resume upload
 
 ## Planning checklist
 
-- [ ] Confirm roster and access
-- [ ] Set sprint dates
+- [x] Confirm roster and access
+- [x] Set sprint dates
 - [ ] Complete independent team brainstorming
 - [ ] Review AI-generated stories
 - [ ] Approve the final 15 or more stories
 - [ ] Assign priorities and estimates
 - [ ] Break committed stories into tasks
 - [ ] Assign owners and target dates
-- [ ] Configure the GitHub Project board
-- [ ] Choose the technology stack
+- [x] Configure the GitHub Project board
+- [x] Choose the technology stack
 - [ ] Implement two basic features
 - [ ] Test, review, and demonstrate
 - [ ] Complete logs and submission document
@@ -37,12 +35,15 @@ Final commitment depends on team approval, capacity, and technology selection.
 
 | Member | Available hours | Constraints | Planned work |
 |---|---:|---|---|
-| Ahmad Malli | TBD | TBD | Repository coordination, final scope TBD |
-| TBD | TBD | TBD | TBD |
-| TBD | TBD | TBD | TBD |
-| TBD | TBD | TBD | TBD |
+| Ahmad Malli | TBD | Works Monday-Friday 9-5 | Profile Management/Resume Upload |
+| Maliheh Sharafi | TBD | TBD | Requirements & Planning Coordinator |
+| Haroune Youcef | TBD | Lab schedule may affect availability | Registration/Login |
+| Tudor Mafteuta | TBD | TBD | Sprint Coordinator: Project board, sprint planning documents, risks, workflow rules, and meeting minutes |
+| David Ungureanu | TBD | Availability affected by previously scheduled evening events | Repository/Review Coordinator & QA Lead |
+| Amal Farhane | TBD | TBD | TBD |
+| Soudabeh Zabihi-Torbati | TBD | TBD | TBD |
 
-Do not assign work until each member confirms availability.
+Capacity and responsibilities will be updated as members confirm their availability and the two new members are assigned Sprint 1 work.
 
 ## Estimation
 
