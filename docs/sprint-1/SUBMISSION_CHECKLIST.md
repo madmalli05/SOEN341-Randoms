@@ -4,8 +4,8 @@
 
 - [ ] All members have appropriate access.
 - [ ] Instructor/TA can access the private repository.
-- [ ] Project board is configured.
-- [ ] Folder structure is clear.
+- [x] Project board is configured.
+- [x] Folder structure is clear.
 - [ ] Repository link works.
 
 ## README and requirements
@@ -20,11 +20,11 @@
 ## Process and planning
 
 - [ ] Sprint plan reflects actual team capacity.
-- [ ] Work plan matches current Issues.
-- [ ] Risks and mitigations are current.
+- [x] Work plan matches current Issues.
+- [x] Risks and mitigations are current.
 - [ ] Workflow, branching, review, Ready, and Done rules are approved.
-- [ ] Meeting minutes cover attendance, decisions, and actions.
-- [ ] Individual contributions are current.
+- [x] Meeting minutes cover attendance, decisions, and actions.
+- [x] Individual contributions are current.
 
 ## AI evidence
 
@@ -47,4 +47,4 @@
 - [ ] Cover page includes project title and all members.
 - [ ] README is copied into the document.
 - [ ] Working GitHub link is included in the README section.
-- [ ] Document is professionally formatted.
+- [ ] Document is professionally formatted. 
