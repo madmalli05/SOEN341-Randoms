@@ -4,10 +4,10 @@ This table summarizes the real repository Issues. The team must fill assignments
 
 | Issue | Title | Type | Responsible member | Target date | Priority | Status |
 |---|---|---|---|---|---|---|
-| #1 | US-01 Register an account | User Story | TBD | TBD | High | Backlog |
-| #2 | US-02 Sign in and sign out | User Story | TBD | TBD | High | Backlog |
-| #3 | US-03 Manage a user profile | User Story | TBD | TBD | High | Backlog |
-| #4 | US-04 Upload and manage resumes | User Story | TBD | TBD | High | Backlog |
+| #1 | US-01 Register an account | User Story | Haroune Youcef | TBD | High | Backlog |
+| #2 | US-02 Sign in and sign out | User Story | Haroune Youcef | TBD | High | Backlog |
+| #3 | US-03 Manage a user profile | User Story | Ahmad Malli | TBD | High | Backlog |
+| #4 | US-04 Upload and manage resumes | User Story | Ahmad Malli | TBD | High | Backlog |
 | #5 | US-05 Manage job postings | User Story | TBD | TBD | Medium | Backlog |
 | #6 | US-06 Search and filter jobs | User Story | TBD | TBD | Medium | Backlog |
 | #7 | US-07 Save jobs | User Story | TBD | TBD | Medium | Backlog |
@@ -21,11 +21,11 @@ This table summarizes the real repository Issues. The team must fill assignments
 | #15 | US-15 Record interview activity | User Story | TBD | TBD | Low | Backlog |
 | #16 | TASK-01 Confirm team roster and repository access | Task | TBD | TBD | High | Backlog |
 | #17 | TASK-02 Conduct and document independent team brainstorming | Task | TBD | TBD | High | Backlog |
-| #18 | TASK-03 Review and approve the final user-story backlog | Task | TBD | TBD | High | Backlog |
-| #19 | TASK-04 Configure the Project board and complete planning | Task | TBD | TBD | High | Backlog |
+| #18 | TASK-03 Review and approve the final user-story backlog | Task | Maliheh Sharafi | TBD | High | Backlog |
+| #19 | TASK-04 Configure the Project board and complete planning | Task | Tudor Mafteuta | TBD | High | In Progress |
 | #20 | TASK-05 Select the technology stack and initialize the application | Task | TBD | TBD | High | Backlog |
 | #21 | TASK-06 Maintain AI logs and export Sprint 1 PDFs | Task | TBD | TBD | High | Backlog |
-| #22 | TASK-07 Maintain minutes and contribution evidence | Task | TBD | TBD | Medium | Backlog |
+| #22 | TASK-07 Maintain minutes and contribution evidence | Task | Tudor Mafteuta | TBD | Medium | Backlog |
 | #23 | TASK-08 Add continuous-integration checks | Task | TBD | TBD | Medium | Backlog |
 | #24 | TASK-09 Prepare the demo and final submission document | Task | TBD | TBD | High | Backlog |
 | #25 | TASK-10 Verify instructor and TA repository access | Task | TBD | TBD | High | Backlog |
