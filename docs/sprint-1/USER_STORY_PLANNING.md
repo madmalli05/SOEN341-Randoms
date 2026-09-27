@@ -1,8 +1,8 @@
 # Sprint 1 User Story Planning
 
-**Prepared by:** Ahmad Malli (existing planning draft)
-**Planning date:** 2026-09-24 (existing draft date)
-**Reconciliation updated:** 2026-09-27
+**Prepared by:** Ahmad Malli (existing planning draft)  
+**Planning date:** 2026-09-24 (existing draft date)  
+**Reconciliation updated:** 2026-09-27  
 **Scope:** proposed four-sprint product backlog; Sprint 1 implementation remains limited to US-01 through US-04.
 
 ## Estimation method
@@ -46,19 +46,10 @@ Sprint 1 work remains the account-access and profile/resume vertical slice: US-0
 - US-13 requires privacy review and evaluation criteria before an external AI API is enabled.
 - A story is complete only when its acceptance criteria pass, automated tests are green, documentation is updated, and another team member reviews the pull request.
 
-## Unresolved decisions
-
-- Team approval of the selected 15-story baseline, priorities, story points, ownership, and target sprints is not documented as complete.
-- D-003 records AI Resume Feedback as the preferred generative-AI feature, but full-team confirmation is pending.
-- D-004 lists TEAM-01, TEAM-02, and TEAM-05 as options for the additional original feature; it does not list TEAM-04. D-004 is provisional. TEAM-01 appears in the proposed backlog and is independently documented as team-generated; whether TEAM-04 is also an approved selected story needs team confirmation.
-- The issue bodies and Project fields for #1-#15 need direct review when authenticated access is available.
-- The official Sprint 1 brief itself was not present in the repository checkout; local statements attributed to it remain repository-recorded claims, not independently verified against the brief.
 
 ## Human review checklist
 
-- [ ] Team confirms priorities and story-point estimates.
-- [ ] Team resolves D-003/D-004 and approves the proposed 15-story baseline.
-- [ ] GitHub issue bodies and Project fields match the approved plan without changing assignees or status.
-- [ ] Each story has a named owner before its target sprint begins.
-- [ ] Deferred candidates remain outside the selected 15.
-
+- [x] Record the confirmed D-003 and D-004 selections in the decision log.
+- [ ] Refine and approve priorities, estimates, target sprints, task breakdowns, owners, and dates.
+- [x] Compare issue bodies and Project fields with the approved plan without changing assignees or completion status as part of requirements corrections.
+- [ ] Keep deferred candidates outside the selected 15 unless the team records a change.

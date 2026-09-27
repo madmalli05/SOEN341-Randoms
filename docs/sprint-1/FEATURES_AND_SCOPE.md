@@ -1,9 +1,8 @@
 # Sprint 1 Features and Scope
 
-## Product scope
+## Full-product scope
 
-CareerConnect supports job seekers and recruiters throughout job discovery and application tracking.
- The proposed full-product backlog contains 15 mapped stories in [the user-story catalog](USER_STORY_CATALOG.md), including specification-derived, AI-generated, and independently team-generated requirements. 
+CareerConnect supports job seekers and recruiters throughout job discovery and application tracking. The documented product backlog maps 15 stories to specification-derived, AI-generated, and independently team-generated sources in the [user-story catalog](USER_STORY_CATALOG.md). Those 15 stories are not all Sprint 1 implementation scope.
 
 The source materials identify these product capabilities:
 
@@ -12,15 +11,16 @@ The source materials identify these product capabilities:
 - Recruiter job-posting management
 - Job search, saved jobs, and application submission
 - Application status, history dashboard, and deadline reminders
-- At least one generative-AI capability (AI resume feedback is preferred in provisional D-003)
-- An original team feature (TEAM-01 is independently documented; selection details remain subject to provisional D-004)
+- At least one generative-AI capability (D-003 selects AI-assisted resume feedback)
+- An original team feature (D-004 selects independently brainstormed TEAM-01 AI Resume Skill Gap Analysis)
 
-The selected-story mapping is described in [User Story Planning](USER_STORY_PLANNING.md). AI job matching, interview activity, candidate screening, application counts, and interview question generation remain deferred candidates, not implicit scope additions.
+Planning values, issue-body verification limits, and Sprint 1 approval status are described in [User Story Planning](USER_STORY_PLANNING.md). AI job matching, interview activity, candidate screening, application counts, and interview question generation remain deferred candidates, not implicit scope additions.
 
 ## Sprint 1 scope
 
-The planned implementation slice is US-01 through US-04: 
-| Source ID | User story | Issue |
+The Sprint Plan and meeting minutes identify two implementation areas: account access (US-01 and US-02) and job-seeker profile/resume management (US-03 and US-04).
+
+| Backlog ID | User story | Issue |
 |---|---|---|
 | US-01 | As a new user, I want to register an account so that I can access CareerConnect. | #1 |
 | US-02 | As a registered user, I want to sign in and out so that I can securely access my account. | #2 |
