@@ -21,8 +21,8 @@ Establish a disciplined team workflow and deliver two demonstrable CareerConnect
 - [x] Set sprint dates
 - [ ] Complete independent team brainstorming
 - [ ] Review AI-generated stories
-- [ ] Approve the final 15 or more stories
-- [ ] Assign priorities and estimates
+- [x] Approve the final 15 or more stories
+- [x] Assign priorities and estimates
 - [ ] Break committed stories into tasks
 - [ ] Assign owners and target dates
 - [x] Configure the GitHub Project board
@@ -36,7 +36,7 @@ Establish a disciplined team workflow and deliver two demonstrable CareerConnect
 | Member | Available hours | Constraints | Planned work |
 |---|---:|---|---|
 | Ahmad Malli | TBD | Works Monday-Friday 9-5 | Profile Management/Resume Upload |
-| Maliheh Sharafi | TBD | TBD | Requirements & Planning Coordinator |
+| Maliheh Sharafi | TBD | Mon/Thu full schedule | Requirements & Planning Coordinator |
 | Haroune Youcef | TBD | Lab schedule may affect availability | Registration/Login |
 | Tudor Mafteuta | TBD | TBD | Sprint Coordinator: Project board, sprint planning documents, risks, workflow rules, and meeting minutes |
 | David Ungureanu | TBD | Availability affected by previously scheduled evening events | Repository/Review Coordinator & QA Lead |
