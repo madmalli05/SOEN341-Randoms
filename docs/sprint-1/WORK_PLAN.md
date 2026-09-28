@@ -36,12 +36,14 @@ The GitHub Project uses the status vocabulary `Todo`, `In Progress`, and `Done`.
 
 Known assignments are recorded only where supported by existing team records or repository evidence. Unconfirmed assignments and target dates remain `TBD`.
 
+Amal Farhane and Soudabeh Zabihi-Torbati joined after the initial Sprint 1 task distribution. The team decided not to assign them Sprint 1 tasks.
+
 A `Done` Project status records the current Project state. Completion should still be supported by the Issue's required acceptance criteria, validation, documentation, and review evidence where applicable.
 
 ## Remaining planning work
 
-1. Confirm remaining unassigned Sprint 1 responsibilities.
-2. Record target dates only when they are supported by an Issue, team decision, or other repository evidence.
+1. Confirm remaining Sprint 1 responsibilities for the existing assigned work.
+2. Record target dates only when supported by an Issue, team decision, or other repository evidence.
 3. Record estimates from the corresponding Issues rather than inventing estimates.
 4. Keep the Work Plan synchronized with the GitHub Project.
 5. Record remaining validation requirements accurately before marking work complete.
