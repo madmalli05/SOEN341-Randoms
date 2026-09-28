@@ -2,7 +2,7 @@
 
 **Owner:** David Ungureanu (Testing and quality / Review coordinator)
 **Related Issues:** #23 (TASK-08 Add continuous-integration checks), #24 (TASK-09 Demo)
-**Status:** Draft for team approval
+**Status:** Updated 2026-09-27 to match `main` at `3ca5ff3`; pending team review
 
 ## 1. Purpose
 
@@ -27,10 +27,12 @@ npm test        # server tests, then client tests
 npm run build   # server compile, then client type check + build
 ```
 
+Since the application scaffold was merged, CI runs install, tests and build in full. Before that, it skipped those steps with a notice because `main` had no root `package.json`.
+
 ## 3. Rules
 
-1. `main` is protected: changes arrive only through pull requests.
-2. The **Test and build** CI check must pass before merge.
+1. Changes reach `main` through pull requests (team rule in CONTRIBUTING.md). Branch protection that would enforce this technically has **not been verified** as of 2026-09-27.
+2. The **Test and build** CI check must pass before merge. This is a team rule; GitHub only enforces it if branch protection is enabled (not verified).
 3. At least **one approving review** from a teammate other than the author.
 4. New backend routes get at least one success test and one failure test.
 5. New UI components get at least one render or interaction test.
@@ -52,7 +54,7 @@ A story that lacks testable criteria does not meet the [Definition of Ready](DEF
 
 ### US-01 Register an account / US-02 Sign in and sign out (#1, #2)
 
-Branch pending. Minimum automated checks expected in the PR:
+Status on `main` at `3ca5ff3`: **not implemented** (no registration, login or logout routes or UI). Issues #1 and #2 remain open. Minimum automated checks expected in the PR that adds them:
 
 - [ ] Register with valid details → account created
 - [ ] Register with an email already in use → rejected
@@ -64,7 +66,7 @@ Branch pending. Minimum automated checks expected in the PR:
 
 ### US-03 Manage a user profile / US-04 Upload and manage resumes (#3, #4)
 
-Branch: `feature/sprint-1-ahmad-profile-resume`. Existing automated coverage (verified locally: 6 tests passing, build succeeds):
+Merged into `main`. Automated coverage at `3ca5ff3`, including the regression tests added in `server/test/resume-upload-limits.test.ts` (14 tests in total: 13 server, 1 client):
 
 | Criterion | Test |
 |---|---|
@@ -74,12 +76,21 @@ Branch: `feature/sprint-1-ahmad-profile-resume`. Existing automated coverage (ve
 | PDF upload, listing and deletion | uploads, lists, and deletes a PDF resume |
 | Unsupported file types rejected | rejects unsupported file types |
 | Profile and resume sections render | `client/src/App.test.tsx` |
+| DOCX resumes are accepted | `server/test/resume-upload-limits.test.ts` – accepts a DOCX resume |
+| A file of exactly 5 MB is accepted | accepts a PDF of exactly 5 MB |
+| Files over 5 MB are rejected (413) and not listed | rejects a PDF larger than 5 MB and does not list it |
+| Upload without a file is rejected (400) | rejects an upload with no file |
+| Deleting an unknown resume returns 404 | returns 404 when deleting an unknown resume |
+| Whitespace-only name and over-long headline are rejected | rejects a whitespace-only full name; rejects a headline longer than 120 characters |
+| A rejected update leaves the saved profile unchanged | keeps the previous profile when an update is rejected |
 
-Suggested additions (not blocking Sprint 1):
+Suggested additions:
 
-- [ ] Reject a file larger than 5 MB
-- [ ] Accept a DOCX file
+- [x] Reject a file larger than 5 MB (added 2026-09-27)
+- [x] Accept a DOCX file (added 2026-09-27)
 - [ ] Frontend shows the error message for a rejected upload
+
+Manual browser verification of these stories is recorded in [Final Demo Verification](../sprint-1/FINAL_DEMO_VERIFICATION.md). Amal's independent checks are in [AMAL_MANUAL_ACCEPTANCE.md](../sprint-1/AMAL_MANUAL_ACCEPTANCE.md).
 
 ## 6. Evidence collected each sprint
 
