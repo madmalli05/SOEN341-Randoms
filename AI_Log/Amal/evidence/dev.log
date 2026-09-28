@@ -1,0 +1,48 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> careerconnect@0.1.0 dev
+> concurrently "npm run dev --workspace server" "npm run dev --workspace client"
+
+[1] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+[0] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+[1] 
+[1] > @careerconnect/client@0.1.0 dev
+[1] > vite
+[1] 
+[0] 
+[0] > @careerconnect/server@0.1.0 dev
+[0] > tsx watch src/index.ts
+[0] 
+[0] node:net:2145
+[0]       const error = new UVExceptionWithHostPort(rval, 'listen', address, port);
+[0]                     ^
+[0] 
+[0] Error: listen EPERM: operation not permitted /tmp/tsx-0/55.pipe
+[0]     at Server.setupListenHandle [as _listen2] (node:net:2145:21)
+[0]     at listenInCluster (node:net:2224:12)
+[0]     at Server.listen (node:net:2361:5)
+[0]     at file:///workspace/scratch/2f57f5490adb/careerconnect/node_modules/tsx/dist/cli.mjs:53:32174
+[0]     at new Promise (<anonymous>)
+[0]     at createIpcServer (file:///workspace/scratch/2f57f5490adb/careerconnect/node_modules/tsx/dist/cli.mjs:53:32152)
+[0]     at async file:///workspace/scratch/2f57f5490adb/careerconnect/node_modules/tsx/dist/cli.mjs:53:34061 {
+[0]   code: 'EPERM',
+[0]   errno: -1,
+[0]   syscall: 'listen',
+[0]   address: '/tmp/tsx-0/55.pipe',
+[0]   port: -1
+[0] }
+[0] 
+[0] Node.js v24.19.0
+[0] npm error Lifecycle script `dev` failed with error:
+[0] npm error code 1
+[0] npm error path /workspace/scratch/2f57f5490adb/careerconnect/server
+[0] npm error workspace @careerconnect/server@0.1.0
+[0] npm error location /workspace/scratch/2f57f5490adb/careerconnect/server
+[0] npm error command failed
+[0] npm error command sh -c tsx watch src/index.ts
+[0] npm run dev --workspace server exited with code 1
+[1] 
+[1]   VITE v7.3.6  ready in 142 ms
+[1] 
+[1]   ➜  Local:   http://localhost:5173/
+[1]   ➜  Network: use --host to expose
