@@ -14,7 +14,7 @@ On macOS, Node v24.21.0 and npm 11.19.0, at SHA `6db0f6a6c3dff1630b44e17c4d3431d
 - Recorded dev startup's tsx IPC EPERM and browser localhost ERR_BLOCKED_BY_CLIENT honestly. Executed the compiled application and ten additional HTTP/API checks successfully, including negative inputs, upload boundary sizes, metadata listing and actual server restart/reset. A repeat GET check is explicitly not browser reload evidence.
 - Produced [acceptance report](../sprint-1/AMAL_MANUAL_ACCEPTANCE.md), [AI log](../../AI_Log/Amal/Sprint_1_AI_Log.md), [matching PDF](../../AI_Log/Amal/Sprint_1_AI_Log.pdf), and [reproducible evidence](../../AI_Log/Amal/evidence/).
 - Filed [issue #31](https://github.com/madmalli05/SOEN341-Randoms/issues/31) for the confirmed Node prerequisite documentation mismatch after checking open/closed issues. This is a static documentation/package-metadata finding; no unsupported-Node execution is claimed.
-- Prepared focused branch `docs/issue-4-amal-acceptance`, based on the tested main SHA, for a documentation/evidence-only PR. The PR containing this record is the review evidence; publication details are recorded in the final handoff.
+- Published focused branch `docs/issue-4-amal-acceptance`, based on the tested main SHA, and opened [draft PR #33](https://github.com/madmalli05/SOEN341-Randoms/pull/33). Its initial evidence commit is `4a95229c7a942a5967fad495ae5b465f0a33d2d3`; this publication link is a follow-up documentation update. PR creation was confirmed on 2026-09-28 UTC; it remains unmerged and unapproved.
 
 ## Scope and remaining checks
 
