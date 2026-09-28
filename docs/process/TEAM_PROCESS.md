@@ -2,38 +2,43 @@
 
 ## Workflow
 
-1. Refine and approve the user story.
-2. Confirm it meets the Definition of Ready.
-3. Break it into tasks.
-4. Assign an owner, priority, estimate, and target date.
-5. Move it to In Progress on the project board.
-6. Create an Issue-linked branch.
-7. Implement in small commits.
-8. Add or update tests and documentation.
+1. Refine and approve the user story or task.
+2. Confirm it is sufficiently defined before implementation.
+3. Break it into tasks when necessary.
+4. Record the owner, priority, estimate, and target date when confirmed.
+5. Move the item to In Progress on the GitHub Project when work begins.
+6. Create an Issue-linked branch for implementation work.
+7. Implement in small, traceable commits.
+8. Add or update relevant tests and documentation.
 9. Open a pull request.
-10. Complete automated checks and peer review.
-11. Merge after the Definition of Done is satisfied.
-12. Demonstrate the result and close the Issue.
+10. Complete applicable automated checks and teammate review.
+11. Merge after the required validation and review are satisfied.
+12. Update the GitHub Project status and supporting records to reflect the result.
 
-## Project-board columns
+## Project-board statuses
 
-- Backlog
-- Ready
+The existing GitHub Project for CareerConnect is configured and linked to the repository:
+
+https://github.com/users/madmalli05/projects/1
+
+Current Project statuses:
+
+- Todo
 - In Progress
-- In Review
 - Done
 
-The GitHub Project board has been configured and linked to the repository.
+The Project status should reflect the current state of the work. A `Done` status should be supported by the validation and review evidence required by the corresponding Issue.
 
 ## Branch and review strategy
 
-- main must remain demonstrable.
-- Work happens on short-lived Issue-linked branches.
-- Direct feature commits to main are discouraged after the initial setup.
-- At least one teammate reviews each pull request.
-- The author does not count as the reviewer.
-- Unresolved review comments and failing checks block merge.
-- Prefer squash merging for a readable history.
+- `main` should remain demonstrable.
+- Work should be completed on short-lived, Issue-linked branches where applicable.
+- Direct feature commits to `main` are discouraged.
+- Pull requests require teammate review.
+- The author does not count as their own reviewer.
+- Unresolved review comments or failing required checks should be addressed before merge.
+- Merge strategy should follow the repository's current GitHub configuration and team practice.
+- Branch protection must not be described as enforced unless it has been verified in the repository settings.
 
 ## Roles
 
@@ -49,11 +54,15 @@ Roles may rotate as needed during the project. Current Sprint 1 responsibilities
 | Registration/Login development | Haroune Youcef |
 | Profile Management/Resume Upload development | Ahmad Malli |
 
-## Communication
+Amal Farhane and Soudabeh Zabihi-Torbati joined after the initial Sprint 1 task distribution. The team decided not to assign them Sprint 1 tasks.
 
-- Record decisions in the decision log.
-- Record meetings in docs/meetings/.
-- Use GitHub Issues for work and blockers.
-- Use pull-request comments for review.
-- Record each member's work in the contribution log.
-- Record all material AI assistance in personal AI logs.
+## Communication and records
+
+- Record confirmed decisions in the appropriate project documentation.
+- Record actual meetings in `docs/meetings/`.
+- Do not create meeting records for discussions or agreements that did not occur.
+- Use GitHub Issues and the GitHub Project to track work and status.
+- Use pull-request comments and reviews for code/documentation review.
+- Record completed contributions using verifiable repository evidence.
+- Record material AI assistance in the responsible member's personal AI log.
+- Do not record planned work as a completed contribution.
