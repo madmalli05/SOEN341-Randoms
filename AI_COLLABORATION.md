@@ -8,8 +8,9 @@ Read this file before another human or AI assistant continues the project.
 - Current sprint: Sprint 1
 - Repository: https://github.com/madmalli05/SOEN341-Randoms
 - Approved stack: React + TypeScript, Node.js + Express, PostgreSQL + Prisma, Jest/RTL/Supertest, GitHub Actions, Gemini API later
-- Ahmad's current branch scope: US-03 profile management and US-04 resume upload/management
-- Status: code, automated tests, build, planning, and demo evidence complete for review; authentication integration and human visual demo remain pending
+- Sprint 1 implementation scope includes registration/authentication and profile/resume functionality.
+- Current cleanup baseline: `main` at commit `25282da`.
+- Status: Sprint 1 implementation, planning, QA, and documentation have progressed through multiple merged pull requests. Remaining items must be determined from the current GitHub Issues, Project statuses, and required validation evidence rather than inferred from merged code alone.
 
 ## Source-of-truth order
 
@@ -61,9 +62,8 @@ The current stores are intentionally in memory. Do not silently describe them as
 
 ## Next safe actions
 
-1. Review the open PR; do not merge without teammate review.
-2. Run the manual flow in `docs/sprint-1/AHMAD_PROFILE_RESUME_DEMO.md`.
-3. Integrate the team authentication branch without expanding into later-sprint features.
-4. Verify the existing GitHub Project cards and fields manually; no duplicate board was created.
-5. Export every member's own AI log and complete the team submission.
-
+1. Reconcile remaining Sprint 1 records with the current GitHub Issues and Project.
+2. Keep `Todo`, `In Progress`, and `Done` statuses synchronized with the GitHub Project.
+3. Do not treat a merged pull request alone as proof that every Issue acceptance criterion is complete.
+4. Complete each member's required AI log and supporting contribution evidence.
+5. Perform any remaining validation required by the corresponding Issues before recording work as complete.
