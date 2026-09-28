@@ -48,3 +48,19 @@
 - [ ] README is copied into the document.
 - [ ] Working GitHub link is included in the README section.
 - [ ] Document is professionally formatted. 
+
+
+## Soudabeh Zabihi-Torbati: personal items
+
+Audited at `main` `0f5f813`; see [SOUDABEH_EVIDENCE_AUDIT.md](SOUDABEH_EVIDENCE_AUDIT.md). Items delivered by an unmerged PR stay unchecked until it is merged.
+
+- [x] Listed on the Sprint Plan roster and in Meeting 01 attendance.
+- [x] Has write access to the private repository (observed on GitHub 2026-09-27).
+- [ ] Sprint 1 role and Issue assigned. Owner: Team; Tudor Mafteuta records (#19).
+- [ ] Capacity recorded in the Sprint Plan. Owner: Soudabeh provides; Tudor Mafteuta records.
+- [ ] Name and GitHub username (`soudabehzt`) in the README roster. Owner: #16.
+- [ ] Personal AI log folder, Markdown, and matching PDF on `main`. Owner: Soudabeh (pending PR review by another member).
+- [ ] Personal contribution record on `main`. Owner: Soudabeh (pending PR review by another member).
+- [ ] Central contribution-log entry linking the merged PR. Owner: Tudor Mafteuta (#22).
+- [ ] Submission file names Soudabeh and this team's repository correctly. Owner: #24 preparer.
+- [ ] Moodle slot and deadline confirmed from Moodle. Owner: Soudabeh.
