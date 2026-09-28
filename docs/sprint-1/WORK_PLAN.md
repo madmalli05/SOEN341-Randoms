@@ -26,7 +26,7 @@ This table summarizes the current repository Issues and GitHub Project status. A
 | #20 | TASK-05 Select the technology stack and initialize the application | Task | TBD | TBD | High | Todo |
 | #21 | TASK-06 Maintain per-member AI logs and export Sprint 1 PDFs | Task | TBD | TBD | High | Todo |
 | #22 | TASK-07 Maintain meeting minutes and individual contribution evidence | Task | Tudor Mafteuta | TBD | Medium | In Progress |
-| #23 | TASK-08 Add continuous-integration checks | Task | TBD | TBD | Medium | Done |
+| #23 | TASK-08 Add continuous-integration checks | Task | David Ungureanu | TBD | Medium | Done |
 | #24 | TASK-09 Prepare the Sprint 1 demonstration and final submission document | Task | TBD | TBD | High | Todo |
 | #25 | TASK-10 Verify instructor and TA repository access | Task | TBD | TBD | High | Todo |
 
