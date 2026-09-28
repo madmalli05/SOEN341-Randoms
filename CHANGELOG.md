@@ -2,6 +2,23 @@
 
 All meaningful repository changes are recorded here. Dates use UTC.
 
+## 2026-09-27
+
+### Changed
+
+- Reconciled the Sprint 1 Work Plan with the current repository Issues and GitHub Project statuses
+- Corrected current user-story titles and priorities for US-13, US-14, and US-15
+- Updated shared planning records to preserve unsupported assignments and target dates as TBD
+- Updated the AI collaboration handoff to reference the fixed cleanup baseline at `main` commit `25282da`
+- Replaced stale handoff guidance with current Sprint 1 reconciliation and validation guidance
+
+### Clarified
+
+- GitHub Project statuses use `Todo`, `In Progress`, and `Done`
+- A `Done` Project status does not by itself establish that every Issue acceptance criterion has been satisfied
+- Unknown or unconfirmed assignments, dates, and other planning information must not be invented
+- Amal Farhane and Soudabeh Zabihi-Torbati joined after the initial Sprint 1 task distribution and were not assigned Sprint 1 tasks
+
 ## 2026-09-24
 
 ### Added
@@ -27,4 +44,3 @@ All meaningful repository changes are recorded here. Dates use UTC.
 - AI collaboration and cross-assistant handoff protocol
 - Contribution, decision, meeting, risk, process, and Sprint 1 documents
 - GitHub templates, AI logs, ten AI-generated candidates, five specification-derived base stories, 15 story Issues, and ten setup/compliance Issues
-
