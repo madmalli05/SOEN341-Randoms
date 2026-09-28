@@ -66,3 +66,21 @@ Human acceptance/peer review remains pending. This is an AI-authored record prep
 Separating supplied manual evidence from newly executed HTTP checks makes this contribution auditable despite limited browser access. An API test can establish response behavior but cannot establish that users see understandable feedback. The current prototype deliberately resets memory on restart, so losing test data is expected rather than a persistence defect. Setup documentation should specify the toolchain's actual engine range. The main remaining limitation is direct browser acceptance evidence for the new negative and reload scenarios.
 
 Responsible person: Amal. Execution/drafting assistance: ChatGPT Work/Codex. No earlier Sprint 1 contribution, time estimate, team decision, review approval, or final course submission is claimed.
+
+## Entry AI-AMAL-002 - Check newly supplied course brief
+
+Date: 2026-09-27 America/Toronto / 2026-09-28 UTC. Responsible person: Amal. Tool: ChatGPT Work/Codex, local PDF text extraction and GitHub connector.
+
+Purpose: verify the authored acceptance contribution against the official brief supplied while this same task was still active.
+
+Actual input: the user attached `SOEN341_CareerConnect_Project_Sprint1.pdf` with no additional substantive text prompt. The original task above remained the instruction; no new question is fabricated.
+
+Relevant actual AI response: "Draft PR #33 is published with the reports, evidence, and verified PDF. I'll check the Sprint 1 brief you just attached for any requirements that affect this contribution."
+
+AI-suggested content: add a course-brief cross-check to the acceptance report and disclose this additional review in the log. Keep the report focused on individual setup/acceptance evidence, not certification of the whole team's Sprint 1 deliverable.
+
+Validation: extracted all seven pages with `pdftotext -layout`. Compared pages 2-3's required personal PDF and log fields with this log, page 5's individual-contribution rubric with the personal record, and pages 2/4's demonstration and story-provenance requirements with the report's limitations. The brief requires at least two basic features and recommends authentication plus resume/profile; it does not make unavailable authentication a passed test. The ten-story generation/human brainstorming requirements were not performed or claimed as part of this scoped continuation. Regenerated the matching PDF after adding this entry and checked rendered pages.
+
+Decision: Accepted by the assistant for inclusion in the draft; human review remains pending. The attachment did not authorize editing shared planning, inventing past brainstorming, or assembling the final submission.
+
+Reflection (AI-authored for review): a late-arriving brief should be checked against completed evidence, while preserving the distinction between an individual's contribution and team-wide compliance. Related artifact: draft [PR #33](https://github.com/madmalli05/SOEN341-Randoms/pull/33). The source attachment was not modified or committed.

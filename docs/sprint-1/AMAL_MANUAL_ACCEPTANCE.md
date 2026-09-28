@@ -1,5 +1,9 @@
 # Amal - independent Sprint 1 acceptance report
 
+## Course-brief cross-check
+
+The user supplied `SOEN341_CareerConnect_Project_Sprint1.pdf` after this contribution's initial PR publication. Read all seven pages by PDF text extraction. Pages 2-3 require a personal AI-log PDF, prompt/response evidence, validation, decisions, reflection and responsible person; these are present in this contribution. Page 5 includes individual contribution evidence in the rubric. Page 2 requires a team demonstration of at least two basic features and recommends registration/login and resume/profile functionality; this report does not certify the team's demo or claim authentication is implemented. Page 4's 10 AI-generated stories and separate human brainstorming are team requirements outside this acceptance-testing ownership; no retrospective activity is invented. The final submission remains explicitly outside scope. Team/human review of AI output remains pending.
+
 ## Provenance and scope
 
 Prepared during the actual session on 2026-09-27 (America/Toronto), 2026-09-28 UTC. No hours are claimed. Responsible contributor: Amal; additional automated execution and drafting: ChatGPT Work/Codex with GitHub connector.
