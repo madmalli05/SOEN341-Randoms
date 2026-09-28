@@ -35,15 +35,17 @@ Establish a disciplined team workflow and deliver two demonstrable CareerConnect
 
 | Member | Available hours | Constraints | Planned work |
 |---|---:|---|---|
-| Ahmad Malli | TBD | Works Monday-Friday 9-5 | Profile Management/Resume Upload |
-| Maliheh Sharafi | TBD | Mon/Thu full schedule | Requirements & Planning Coordinator |
-| Haroune Youcef | TBD | Lab schedule may affect availability | Registration/Login |
-| Tudor Mafteuta | TBD | TBD | Sprint Coordinator: Project board, sprint planning documents, risks, workflow rules, and meeting minutes |
-| David Ungureanu | TBD | Availability affected by previously scheduled evening events | Repository/Review Coordinator & QA Lead |
-| Amal Farhane | TBD | TBD | TBD |
-| Soudabeh Zabihi-Torbati | TBD | TBD | TBD |
+| Ahmad Malli | Unrecorded | Works Monday-Friday 9-5 | Profile Management/Resume Upload |
+| Maliheh Sharafi | Unrecorded | Mon/Thu full schedule | Requirements & Planning Coordinator |
+| Haroune Youcef | Unrecorded | Lab schedule may affect availability | Registration/Login |
+| Tudor Mafteuta | Unrecorded | Unrecorded | Sprint Coordinator: Project board, sprint planning documents, risks, workflow rules, and meeting minutes |
+| David Ungureanu | Unrecorded | Availability affected by previously scheduled evening events | Repository/Review Coordinator & QA Lead |
+| Amal Farhane | Unrecorded | Unrecorded | No Sprint 1 task assigned |
+| Soudabeh Zabihi-Torbati | Unrecorded | Unrecorded | No Sprint 1 task assigned |
 
-Capacity and responsibilities will be updated as members confirm their availability and the two new members are assigned Sprint 1 work.
+Available hours are recorded as `Unrecorded` where no supported capacity figure is available. No capacity value should be inferred or invented.
+
+Amal Farhane and Soudabeh Zabihi-Torbati joined after the initial Sprint 1 task distribution. The team decided not to assign them Sprint 1 tasks.
 
 ## Estimation
 
@@ -57,4 +59,4 @@ Use team-approved story points after refinement. Suggested scale: 1, 2, 3, 5, 8.
 
 ## Risks
 
-See docs/risks/RISK_REGISTER.md.
+See `docs/risks/RISK_REGISTER.md`.
