@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import App from "./App";
+import { ProfilePage as App } from "./App";
 
 beforeEach(() => {
   global.fetch = jest.fn((input) => {
@@ -18,3 +18,4 @@ it("renders profile and resume sections", async () => {
   expect(screen.getByRole("heading", { name: "Resume library" })).toBeInTheDocument();
   expect(screen.getByLabelText("Resume file")).toBeInTheDocument();
 });
+

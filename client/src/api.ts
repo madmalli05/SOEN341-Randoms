@@ -20,7 +20,19 @@ const parse = async <T,>(response: Response): Promise<T> => {
   return body as T;
 };
 
+type User = { id: string; fullName: string; email: string };
 export const api = {
+  me: async (): Promise<User | null> => {
+    const response = await fetch("/api/auth/me");
+    if (response.status === 401) return null;
+    return parse<User>(response);
+  },
+  authenticate: (mode: "login" | "register", data: { fullName: string; email: string; password: string }) =>
+    fetch(`/api/auth/${mode}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }).then(response => parse<User>(response)),
+  logout: async () => {
+    const response = await fetch("/api/auth/logout", { method: "POST" });
+    if (!response.ok) throw new Error("Could not log out.");
+  },
   getProfile: () => fetch("/api/profile").then((response) => parse<Profile>(response)),
   updateProfile: (profile: Omit<Profile, "updatedAt">) =>
     fetch("/api/profile", {
@@ -41,3 +53,4 @@ export const api = {
     if (!response.ok) throw new Error("Could not remove the resume.");
   }
 };
+
