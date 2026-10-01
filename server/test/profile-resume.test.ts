@@ -1,20 +1,23 @@
 import request from "supertest";
 import { createApp } from "../src/app.js";
-import { resetDemoData } from "../src/store.js";
 
-const app = createApp();
 
-beforeEach(() => resetDemoData());
+let agent: ReturnType<typeof request.agent>;
+
+beforeEach(async () => {
+  agent = request.agent(createApp());
+  await agent.post("/api/auth/register").send({ fullName: "Demo Job Seeker", email: "demo@example.com", password: "Demo-password-123" }).expect(201);
+});
 
 describe("profile API", () => {
   it("returns the current profile", async () => {
-    const response = await request(app).get("/api/profile");
+    const response = await agent.get("/api/profile");
     expect(response.status).toBe(200);
     expect(response.body.fullName).toBe("Demo Job Seeker");
   });
 
   it("updates a valid profile", async () => {
-    const response = await request(app).put("/api/profile").send({
+    const response = await agent.put("/api/profile").send({
       fullName: "Ahmad Malli",
       headline: "Computer Engineering Student",
       location: "Montreal, QC",
@@ -25,7 +28,7 @@ describe("profile API", () => {
   });
 
   it("rejects an invalid profile", async () => {
-    const response = await request(app).put("/api/profile").send({
+    const response = await agent.put("/api/profile").send({
       fullName: "A",
       headline: "",
       location: "",
@@ -37,7 +40,7 @@ describe("profile API", () => {
 
 describe("resume API", () => {
   it("uploads, lists, and deletes a PDF resume", async () => {
-    const upload = await request(app)
+    const upload = await agent
       .post("/api/resumes")
       .attach("resume", Buffer.from("synthetic resume"), {
         filename: "demo-resume.pdf",
@@ -46,16 +49,16 @@ describe("resume API", () => {
     expect(upload.status).toBe(201);
     expect(upload.body.originalName).toBe("demo-resume.pdf");
 
-    const list = await request(app).get("/api/resumes");
+    const list = await agent.get("/api/resumes");
     expect(list.body).toHaveLength(1);
 
-    const remove = await request(app).delete(`/api/resumes/${upload.body.id}`);
+    const remove = await agent.delete(`/api/resumes/${upload.body.id}`);
     expect(remove.status).toBe(204);
-    expect((await request(app).get("/api/resumes")).body).toHaveLength(0);
+    expect((await agent.get("/api/resumes")).body).toHaveLength(0);
   });
 
   it("rejects unsupported file types", async () => {
-    const response = await request(app)
+    const response = await agent
       .post("/api/resumes")
       .attach("resume", Buffer.from("not a resume"), {
         filename: "notes.txt",
@@ -65,3 +68,4 @@ describe("resume API", () => {
     expect(response.body.error).toMatch(/PDF and DOCX/);
   });
 });
+

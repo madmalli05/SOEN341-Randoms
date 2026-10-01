@@ -1,0 +1,49 @@
+import { randomBytes, randomUUID, scrypt, timingSafeEqual, createHash } from "node:crypto";
+import { promisify } from "node:util";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+
+const derive = promisify(scrypt);
+type Account = { id: string; fullName: string; email: string; salt: string; hash: string };
+export const publicUser = ({ id, fullName, email }: Account) => ({ id, fullName, email });
+export class AuthStore {
+  private accounts: Account[] = [];
+  private sessions = new Map<string, { userId: string; expires: number }>();
+  constructor(private file: string | null = process.env.NODE_ENV === "test" ? null : resolve("data/accounts.json")) {
+    if (file && existsSync(file)) this.accounts = JSON.parse(readFileSync(file, "utf8"));
+  }
+  async register(fullName: string, email: string, password: string) {
+    const salt = randomBytes(16).toString("hex");
+    const hash = (await derive(password, salt, 64) as Buffer).toString("hex");
+    // Check after hashing too: simultaneous requests must not create duplicate accounts.
+    if (this.accounts.some(a => a.email === email)) return null;
+    const account = { id: randomUUID(), fullName, email, salt, hash };
+    const next = [...this.accounts, account];
+    if (this.file) {
+      mkdirSync(dirname(this.file), { recursive: true, mode: 0o700 });
+      writeFileSync(this.file + ".tmp", JSON.stringify(next), { mode: 0o600 });
+      renameSync(this.file + ".tmp", this.file);
+    }
+    this.accounts = next;
+    return account;
+  }
+  async login(email: string, password: string) {
+    const account = this.accounts.find(a => a.email === email);
+    const hash = await derive(password, account?.salt ?? "missing-account-dummy-salt", 64) as Buffer;
+    return account && timingSafeEqual(hash, Buffer.from(account.hash, "hex")) ? account : null;
+  }
+  session(userId: string) {
+    const now = Date.now();
+    for (const [key, session] of this.sessions) if (session.expires <= now) this.sessions.delete(key);
+    const token = randomBytes(32).toString("hex");
+    this.sessions.set(this.key(token), { userId, expires: now + 8 * 60 * 60 * 1000 });
+    return token;
+  }
+  private key(token: string) { return createHash("sha256").update(token).digest("hex"); }
+  user(token: string) {
+    const session = this.sessions.get(this.key(token));
+    if (!session || session.expires <= Date.now()) { this.logout(token); return undefined; }
+    return this.accounts.find(a => a.id === session.userId);
+  }
+  logout(token: string) { this.sessions.delete(this.key(token)); }
+}

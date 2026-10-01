@@ -24,10 +24,11 @@ const initialProfile = (): Profile => ({
   updatedAt: new Date().toISOString()
 });
 
-let profile = initialProfile();
+export const createUserStore = (fullName = "Demo Job Seeker") => {
+let profile = { ...initialProfile(), fullName };
 let resumes: ResumeRecord[] = [];
 
-export const profileStore = {
+const profileStore = {
   get: () => profile,
   update: (next: Omit<Profile, "updatedAt">): Profile => {
     profile = { ...next, updatedAt: new Date().toISOString() };
@@ -35,7 +36,7 @@ export const profileStore = {
   }
 };
 
-export const resumeStore = {
+const resumeStore = {
   list: () => [...resumes],
   add: (file: Express.Multer.File): ResumeRecord => {
     const record: ResumeRecord = {
@@ -55,7 +56,5 @@ export const resumeStore = {
   }
 };
 
-export const resetDemoData = (): void => {
-  profile = initialProfile();
-  resumes = [];
+return { profileStore, resumeStore };
 };

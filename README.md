@@ -82,3 +82,9 @@ Do not use real resumes or personal information. Prototype data resets when the 
 
 See [Ahmad's demo guide](docs/sprint-1/AHMAD_PROFILE_RESUME_DEMO.md), [User story planning](docs/sprint-1/USER_STORY_PLANNING.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [AI collaboration](AI_COLLABORATION.md).
 
+
+
+
+## Registration/login and Lab 2 demo
+
+See [the Mac startup and TA demonstration guide](docs/lab-2/RUN_AND_DEMO.md). From the repository root, run `npm ci`, then `npm run dev`, and open http://localhost:5173. Create a synthetic demo account to access your profile and resumes. Accounts persist locally; sessions, profile changes and resume metadata reset when the server restarts. Resume file contents are not retained yet.
