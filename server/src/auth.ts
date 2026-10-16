@@ -9,7 +9,7 @@ export const publicUser = ({ id, fullName, email }: Account) => ({ id, fullName,
 export class AuthStore {
   private accounts: Account[] = [];
   private sessions = new Map<string, { userId: string; expires: number }>();
-  constructor(private file: string | null = process.env.NODE_ENV === "test" ? null : resolve("data/accounts.json")) {
+  constructor(private file: string | null = process.env.NODE_ENV === "test" ? null : resolve(process.env.CAREERCONNECT_DATA_DIR ?? "data", "accounts.json")) {
     if (file && existsSync(file)) this.accounts = JSON.parse(readFileSync(file, "utf8"));
   }
   async register(fullName: string, email: string, password: string) {

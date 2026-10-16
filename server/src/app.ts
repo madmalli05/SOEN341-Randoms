@@ -4,34 +4,10 @@ import multer from "multer";
 import { z } from "zod";
 import { createUserStore } from "./store.js";
 import { AuthStore, publicUser } from "./auth.js";
+import { profileRouter } from "./routes/profile.js";
+import { resumesRouter } from "./routes/resumes.js";
 
-const MAX_RESUME_BYTES = 5 * 1024 * 1024;
-const ALLOWED_RESUME_TYPES = new Set([
-  "application/pdf",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-]);
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_RESUME_BYTES },
-  fileFilter: (_request, file, callback) => {
-    if (!ALLOWED_RESUME_TYPES.has(file.mimetype)) {
-      callback(new Error("Only PDF and DOCX resumes are accepted."));
-      return;
-    }
-    callback(null, true);
-  }
-});
-
-const profileSchema = z.object({
-  fullName: z.string().trim().min(2).max(80),
-  headline: z.string().trim().min(2).max(120),
-  location: z.string().trim().min(2).max(100),
-  skills: z.array(z.string().trim().min(1).max(40)).max(20)
-});
-
-export const createApp = (auth = new AuthStore()) => {
-  const stores = new Map<string, ReturnType<typeof createUserStore>>();
+export const createApp = (auth = new AuthStore(), dataDirectory?: string) => {
   const attempts = new Map<string, { count: number; until: number }>();
   const app = express();
   app.use(cors({ origin: "http://localhost:5173", credentials: true }));
@@ -92,46 +68,12 @@ export const createApp = (auth = new AuthStore()) => {
   app.use("/api", (req, res, next) => {
     const account = auth.user(token(req.headers.cookie));
     if (!account) { res.status(401).json({ error: "Please log in." }); return; }
-    if (!stores.has(account.id)) stores.set(account.id, createUserStore(account.fullName));
-    res.locals.stores = stores.get(account.id);
+    res.locals.stores = createUserStore(account.id, account.fullName, dataDirectory);
     next();
   });
 
-  app.get("/api/profile", (_request, response) => {
-    response.json(response.locals.stores.profileStore.get());
-  });
-
-  app.put("/api/profile", (request, response) => {
-    const parsed = profileSchema.safeParse(request.body);
-    if (!parsed.success) {
-      response.status(400).json({
-        error: "Please correct the profile fields.",
-        details: parsed.error.issues.map((issue) => issue.message)
-      });
-      return;
-    }
-    response.json(response.locals.stores.profileStore.update(parsed.data));
-  });
-
-  app.get("/api/resumes", (_request, response) => {
-    response.json(response.locals.stores.resumeStore.list());
-  });
-
-  app.post("/api/resumes", upload.single("resume"), (request, response) => {
-    if (!request.file) {
-      response.status(400).json({ error: "Choose a PDF or DOCX resume." });
-      return;
-    }
-    response.status(201).json(response.locals.stores.resumeStore.add(request.file));
-  });
-
-  app.delete("/api/resumes/:id", (request, response) => {
-    if (!response.locals.stores.resumeStore.remove(request.params.id)) {
-      response.status(404).json({ error: "Resume not found." });
-      return;
-    }
-    response.status(204).send();
-  });
+  app.use("/api/profile", profileRouter);
+  app.use("/api/resumes", resumesRouter);
 
   const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
     if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
