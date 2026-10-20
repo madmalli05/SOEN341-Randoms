@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import request from "supertest";
 import { createApp } from "../src/app.js";
+import { createUserStore } from "../src/store.js";
 import { AuthStore } from "../src/auth.js";
 
 const FIVE_MB = 5 * 1024 * 1024;
@@ -20,7 +21,7 @@ let agent: ReturnType<typeof request.agent>;
 
 beforeEach(async () => {
   dataDirectory = mkdtempSync(join(tmpdir(), "careerconnect-profile-test-"));
-  auth = new AuthStore(null);
+  auth = new AuthStore(join(dataDirectory, "accounts.json"));
   app = createApp(auth, dataDirectory);
   agent = request.agent(app);
   await agent.post("/api/auth/register").send({ fullName: "Demo Job Seeker", email: "demo@example.com", password: "Demo-password-123" }).expect(201);
@@ -40,11 +41,10 @@ describe("profile API", () => {
       fullName: "Ahmad Malli", headline: "Computer Engineering Student", location: "Montreal, QC", skills: ["TypeScript", "GitHub"]
     }).expect(200);
 
-    const login = await request(app).post("/api/auth/login").send({ email: "demo@example.com", password: "Demo-password-123" }).expect(200);
-    const cookies = login.headers["set-cookie"];
-    const cookie = Array.isArray(cookies) ? cookies.join("; ") : cookies;
-    const restartedApp = createApp(auth, dataDirectory);
-    const recovered = await request(restartedApp).get("/api/profile").set("Cookie", cookie);
+    const restartedApp = createApp(new AuthStore(join(dataDirectory, "accounts.json")), dataDirectory);
+    const restartedAgent = request.agent(restartedApp);
+    await restartedAgent.post("/api/auth/login").send({ email: "demo@example.com", password: "Demo-password-123" }).expect(200);
+    const recovered = await restartedAgent.get("/api/profile");
 
     expect(recovered.status).toBe(200);
     expect(recovered.body).toMatchObject({ fullName: "Ahmad Malli", skills: ["TypeScript", "GitHub"] });
@@ -78,6 +78,21 @@ describe("resume API", () => {
     expect(content.body).toEqual(bytes);
   });
 
+  it("views a PDF inline only for its owner and keeps downloads as attachments", async () => {
+    const uploaded = await agent.post("/api/resumes").attach("resume", Buffer.from("%PDF-1.4 synthetic"), { filename: "resume.pdf", contentType: "application/pdf" }).expect(201);
+    const url = `/api/resumes/${uploaded.body.id}/versions/${uploaded.body.currentVersionId}/content`;
+    const viewed = await agent.get(`${url}?view=1`).expect(200);
+    expect(viewed.headers["content-disposition"]).toMatch(/^inline/);
+    expect(viewed.headers["cache-control"]).toBe("private, no-store");
+    expect(viewed.headers["x-content-type-options"]).toBe("nosniff");
+    const downloaded = await agent.get(url).expect(200);
+    expect(downloaded.headers["content-disposition"]).toMatch(/^attachment/);
+    await request(app).get(`${url}?view=1`).expect(401);
+    const other = request.agent(app);
+    await other.post("/api/auth/register").send({ fullName: "Other User", email: "viewer@example.com", password: "Other-password-123" }).expect(201);
+    await other.get(`${url}?view=1`).expect(404);
+  });
+
   it("replaces a resume under the same id while keeping old immutable versions downloadable", async () => {
     const firstBytes = Buffer.from("first synthetic version");
     const secondBytes = Buffer.from("second synthetic version");
@@ -96,6 +111,9 @@ describe("resume API", () => {
   it("does not change the current resume when a replacement upload is invalid", async () => {
     const first = await agent.post("/api/resumes").attach("resume", Buffer.from("valid prior bytes"), { filename: "resume.pdf", contentType: "application/pdf" }).expect(201);
     await agent.post(`/api/resumes/${first.body.id}/versions`).attach("resume", Buffer.from("not allowed"), { filename: "notes.txt", contentType: "text/plain" }).expect(400);
+    await agent.post(`/api/resumes/${first.body.id}/versions`).attach("resume", Buffer.alloc(FIVE_MB + 1), { filename: "large.pdf", contentType: "application/pdf" }).expect(413);
+    const priorContent = await agent.get(`/api/resumes/${first.body.id}/versions/${first.body.currentVersionId}/content`).buffer(true).parse(readBytes).expect(200);
+    expect(priorContent.body).toEqual(Buffer.from("valid prior bytes"));
     const listed = await agent.get("/api/resumes").expect(200);
     expect(listed.body[0].currentVersionId).toBe(first.body.currentVersionId);
   });
@@ -109,13 +127,12 @@ describe("resume API", () => {
   it("keeps resume bytes and metadata available after restart", async () => {
     const bytes = Buffer.from("restart-safe synthetic resume");
     const uploaded = await agent.post("/api/resumes").attach("resume", bytes, { filename: "restart.pdf", contentType: "application/pdf" }).expect(201);
-    const login = await request(app).post("/api/auth/login").send({ email: "demo@example.com", password: "Demo-password-123" }).expect(200);
-    const cookies = login.headers["set-cookie"];
-    const cookie = Array.isArray(cookies) ? cookies.join("; ") : cookies;
-    const restartedApp = createApp(auth, dataDirectory);
-    const recovered = await request(restartedApp).get("/api/resumes").set("Cookie", cookie).expect(200);
+    const restartedApp = createApp(new AuthStore(join(dataDirectory, "accounts.json")), dataDirectory);
+    const restartedAgent = request.agent(restartedApp);
+    await restartedAgent.post("/api/auth/login").send({ email: "demo@example.com", password: "Demo-password-123" }).expect(200);
+    const recovered = await restartedAgent.get("/api/resumes").expect(200);
     expect(recovered.body[0].currentVersionId).toBe(uploaded.body.currentVersionId);
-    const content = await request(restartedApp).get(`/api/resumes/${uploaded.body.id}/versions/${uploaded.body.currentVersionId}/content`).set("Cookie", cookie).buffer(true).parse(readBytes);
+    const content = await restartedAgent.get(`/api/resumes/${uploaded.body.id}/versions/${uploaded.body.currentVersionId}/content`).buffer(true).parse(readBytes);
     expect(content.body).toEqual(bytes);
   });
 
@@ -139,4 +156,16 @@ describe("resume API", () => {
   it("returns 404 for an unknown resume id", async () => {
     await agent.delete("/api/resumes/does-not-exist").expect(404);
   });
+});
+
+
+it("preserves commits made after a second request constructs its store", () => {
+  const first = createUserStore("synthetic-user", "Demo User", dataDirectory);
+  const second = createUserStore("synthetic-user", "Demo User", dataDirectory);
+  const file = { originalname: "resume.pdf", mimetype: "application/pdf", size: 3, buffer: Buffer.from("pdf") } as Express.Multer.File;
+  const resume = first.resumeStore.add(file);
+  second.profileStore.update({ fullName: "Updated User", headline: "Engineer", location: "Montreal", skills: [] });
+  const recovered = createUserStore("synthetic-user", "Demo User", dataDirectory);
+  expect(recovered.resumeStore.list()[0].id).toBe(resume.id);
+  expect(recovered.profileStore.get().fullName).toBe("Updated User");
 });

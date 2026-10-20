@@ -54,6 +54,11 @@ resumesRouter.get("/:id/versions/:versionId/content", (request, response) => {
   }
   response.type(version.version.mimeType);
   response.attachment(version.version.originalName);
+  if (request.query.view === "1" && version.version.mimeType === "application/pdf") {
+    response.setHeader("Content-Disposition", String(response.getHeader("Content-Disposition")).replace(/^attachment/, "inline"));
+  }
+  response.setHeader("X-Content-Type-Options", "nosniff");
+  response.setHeader("Cache-Control", "private, no-store");
   response.send(version.content);
 });
 
@@ -64,3 +69,4 @@ resumesRouter.delete("/:id", (request, response) => {
   }
   response.status(204).send();
 });
+

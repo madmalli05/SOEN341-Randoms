@@ -50,6 +50,12 @@ export const createUserStore = (userId: string, fullName: string, dataDirectory 
     ? JSON.parse(readFileSync(statePath, "utf8")) as UserState
     : { profile: defaultProfile(fullName), resumes: [] };
 
+  // Multipart requests may construct stores before another request commits.
+  // Refresh at the synchronous mutation boundary to avoid overwriting that commit.
+  const refresh = () => {
+    if (existsSync(statePath)) state = JSON.parse(readFileSync(statePath, "utf8")) as UserState;
+  };
+
   const persist = (next: UserState) => {
     mkdirSync(userDirectory, { recursive: true, mode: 0o700 });
     const temporaryPath = `${statePath}.${randomUUID()}.tmp`;
@@ -101,6 +107,7 @@ export const createUserStore = (userId: string, fullName: string, dataDirectory 
     profileStore: {
       get: () => ({ ...state.profile, skills: [...state.profile.skills] }),
       update: (next: Omit<Profile, "updatedAt">): Profile => {
+        refresh();
         const profile = { ...next, skills: [...next.skills], updatedAt: new Date().toISOString() };
         persist({ ...state, profile });
         return { ...profile, skills: [...profile.skills] };
@@ -109,6 +116,7 @@ export const createUserStore = (userId: string, fullName: string, dataDirectory 
     resumeStore: {
       list: () => state.resumes.filter((resume) => !resume.deletedAt).map(publicRecord),
       add: (file: Express.Multer.File): ResumeRecord => {
+        refresh();
         const version = versionFrom(file);
         const id = randomUUID();
         const path = writeVersion(id, version.id, file.buffer);
@@ -122,6 +130,7 @@ export const createUserStore = (userId: string, fullName: string, dataDirectory 
         return publicRecord(record);
       },
       replace: (id: string, file: Express.Multer.File): ResumeRecord | null => {
+        refresh();
         const current = state.resumes.find((resume) => resume.id === id && !resume.deletedAt);
         if (!current) return null;
         const version = versionFrom(file);
@@ -149,6 +158,7 @@ export const createUserStore = (userId: string, fullName: string, dataDirectory 
         return { version: { ...version }, content: readFileSync(path) };
       },
       remove: (id: string): boolean => {
+        refresh();
         const current = state.resumes.find((resume) => resume.id === id && !resume.deletedAt);
         if (!current) return false;
         const updated = { ...current, deletedAt: new Date().toISOString() };
@@ -159,3 +169,4 @@ export const createUserStore = (userId: string, fullName: string, dataDirectory 
     }
   };
 };
+

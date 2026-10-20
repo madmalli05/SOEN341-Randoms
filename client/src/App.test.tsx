@@ -35,6 +35,7 @@ it("shows saved resume versions and submits replacement through the version endp
   render(<App />);
   expect(await screen.findByText("resume-v2.pdf")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute("href", "/api/resumes/resume-1/versions/version-2/content");
+  expect(screen.getByRole("link", { name: "View PDF" })).toHaveAttribute("href", "/api/resumes/resume-1/versions/version-2/content?view=1");
   expect(screen.getByText("2 saved versions")).toBeInTheDocument();
 
   const replacement = new File(["new resume"], "replacement.pdf", { type: "application/pdf" });
@@ -42,4 +43,5 @@ it("shows saved resume versions and submits replacement through the version endp
   expect(await screen.findByText(/Earlier versions remain available/)).toBeInTheDocument();
   expect(global.fetch).toHaveBeenCalledWith("/api/resumes/resume-1/versions", expect.objectContaining({ method: "POST", body: expect.any(FormData) }));
 });
+
 

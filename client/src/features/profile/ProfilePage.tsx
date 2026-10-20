@@ -130,6 +130,7 @@ export function ProfilePage() {
                   {resume.versions.length > 1 && <details><summary>{resume.versions.length} saved versions</summary>{resume.versions.map((version) => <a key={version.id} href={contentUrl(resume, version.id)}>{version.originalName} · {new Date(version.uploadedAt).toLocaleDateString()}</a>)}</details>}
                 </div>
                 <div className="resume-actions">
+                  {resume.mimeType === "application/pdf" && <a className="resume-link" href={`${contentUrl(resume, resume.currentVersionId)}?view=1`} target="_blank" rel="noopener noreferrer">View PDF</a>}
                   <a className="resume-link" href={contentUrl(resume, resume.currentVersionId)}>Download</a>
                   <label className="replace-file">Replace<input aria-label={`Replace ${resume.originalName}`} type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" disabled={busy} onChange={(event) => { void replaceResume(resume.id, event.target.files?.[0]); event.target.value = ""; }} /></label>
                   <button className="delete" type="button" disabled={busy} onClick={() => void deleteResume(resume.id)}>Remove</button>
@@ -143,3 +144,4 @@ export function ProfilePage() {
     </main>
   );
 }
+
