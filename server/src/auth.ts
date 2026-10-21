@@ -6,11 +6,20 @@ import type { createUserStore } from "./store.js";
 const derive = promisify(scrypt);
 export type UserRole = "job_seeker" | "recruiter";
 export type AuthenticatedUser = {
-  id: string; fullName: string; email: string; role: UserRole; companyName?: string;
+  id: string;
+  fullName: string;
+  email: string;
+  role: UserRole;
+  companyName?: string;
 };
 type AccountRow = {
-  id: string; email: string; fullName: string; passwordSalt: string; passwordHash: string;
-  role: UserRole; companyName: string | null;
+  id: string;
+  email: string;
+  fullName: string;
+  passwordSalt: string;
+  passwordHash: string;
+  role: UserRole;
+  companyName: string | null;
 };
 
 declare global {
@@ -24,7 +33,10 @@ declare global {
 
 const accountColumns = `id, email, "fullName", "passwordSalt", "passwordHash", role, "companyName"`;
 const publicAccount = (row: AccountRow): AuthenticatedUser => ({
-  id: row.id, email: row.email, fullName: row.fullName, role: row.role,
+  id: row.id,
+  email: row.email,
+  fullName: row.fullName,
+  role: row.role,
   ...(row.companyName ? { companyName: row.companyName } : {})
 });
 export const publicUser = (account: AuthenticatedUser) => ({ ...account });
@@ -32,20 +44,25 @@ export const publicUser = (account: AuthenticatedUser) => ({ ...account });
 export class AuthStore {
   constructor(private readonly db: Database) {}
 
-  async register(fullName: string, email: string, password: string): Promise<AuthenticatedUser | null> {
+  async register(fullName: string, email: string, password: string, role: UserRole = "job_seeker", companyName?: string): Promise<AuthenticatedUser | null> {
+    const normalizedCompanyName = companyName?.trim();
+    if (role === "recruiter" && !normalizedCompanyName) throw new Error("Recruiter accounts require a company name.");
     const salt = randomBytes(16).toString("hex");
     const hash = (await derive(password, salt, 64) as Buffer).toString("hex");
     const client = await this.db.connect();
     try {
       await client.query("BEGIN");
       const inserted = await client.query<AccountRow>(
-        `INSERT INTO "User" (id, email, "fullName", "passwordSalt", "passwordHash", role, "createdAt", "updatedAt")
-         VALUES (gen_random_uuid(), $1, $2, $3, $4, 'job_seeker', NOW(), NOW())
+        `INSERT INTO "User" (id, email, "fullName", "passwordSalt", "passwordHash", role, "companyName", "createdAt", "updatedAt")
+         VALUES (gen_random_uuid(), $1, $2, $3, $4, $5::"UserRole", $6, NOW(), NOW())
          ON CONFLICT (email) DO NOTHING RETURNING ${accountColumns}`,
-        [email, fullName, salt, hash]
+        [email, fullName, salt, hash, role, normalizedCompanyName ?? null]
       );
       const account = inserted.rows[0];
-      if (!account) { await client.query("ROLLBACK"); return null; }
+      if (!account) {
+        await client.query("ROLLBACK");
+        return null;
+      }
       await client.query(
         `INSERT INTO "Profile" (id, "userId", "fullName", headline, location, skills, "createdAt", "updatedAt")
          VALUES (gen_random_uuid(), $1, $2, '', '', ARRAY[]::text[], NOW(), NOW())`,
@@ -54,8 +71,22 @@ export class AuthStore {
       await client.query("COMMIT");
       return publicAccount(account);
     } catch (error) {
-      await client.query("ROLLBACK"); throw error;
-    } finally { client.release(); }
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async assignRoleForSeed(email: string, role: UserRole, companyName?: string): Promise<boolean> {
+    const normalizedCompanyName = companyName?.trim() || null;
+    if (role === "recruiter" && !normalizedCompanyName) return false;
+    const result = await this.db.query(
+      `UPDATE "User" SET role = $2::"UserRole", "companyName" = $3, "updatedAt" = NOW()
+       WHERE email = $1`,
+      [email.trim().toLowerCase(), role, normalizedCompanyName]
+    );
+    return Boolean(result.rowCount);
   }
 
   async login(email: string, password: string): Promise<AuthenticatedUser | null> {
@@ -83,7 +114,10 @@ export class AuthStore {
        WHERE s."tokenHash" = $1 AND s."expiresAt" > NOW()`,
       [this.key(token)]
     );
-    if (!result.rows[0]) { await this.logout(token); return undefined; }
+    if (!result.rows[0]) {
+      await this.logout(token);
+      return undefined;
+    }
     return publicAccount(result.rows[0]);
   }
 

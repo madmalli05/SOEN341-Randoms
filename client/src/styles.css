@@ -61,3 +61,7 @@ footer { color: #7a847d; font-size: .78rem; text-align: center; margin-top: 26px
 .workspace-nav button { padding: 12px 18px; background: #e1eee5; color: #1b5036; }
 .workspace-nav button[aria-current="page"] { background: #1b5036; color: white; }
 .workspace-nav button:focus-visible { outline: 3px solid #25835a; outline-offset: 3px; }
+.role-choice > span { display: flex; align-items: center; gap: 10px; color: #19211c; font-size: .9rem; }
+.role-choice input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: #1b5036; }
+.role-choice small { font-weight: 500; }
+@media (max-width: 600px) { .account-bar { justify-content: center; } }

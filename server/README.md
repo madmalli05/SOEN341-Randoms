@@ -17,9 +17,7 @@ npm run db:seed
 npm run dev
 ```
 
-The synthetic seed is repeatable. It creates `recruiter@example.com`, `jobseeker@example.com`, representative active/closed jobs and the demo-only password `Demo-password-123`. Public registration always creates `job_seeker`; clients cannot grant recruiter access. Use the seed or another controlled administrative script for recruiter accounts.
-
-Normal startup after the first run is `docker compose up -d postgres` followed by `npm run dev`. Verify `GET http://localhost:3001/api/health` and the Vite-proxied `GET http://localhost:5173/api/health`.
+The synthetic seed is repeatable. It creates `recruiter@example.com`, `jobseeker@example.com`, representative active/closed jobs and the demo-only password `Demo-password-123`. Normal startup after the first run is `docker compose up -d postgres` followed by `npm run dev`. Verify `GET http://localhost:3001/api/health` and the Vite-proxied `GET http://localhost:5173/api/health`.
 
 ## Test database and deliberate resets
 
@@ -46,9 +44,21 @@ Set `LEGACY_DATA_DIR` if the old `accounts.json` and `profile-resume/` directory
 ## Repository contracts
 
 - `AuthStore` persists users and hashed session tokens and exposes authenticated `id`, `role`, and optional `companyName`.
-- `createUserStore` keeps Ahmad's profile/resume route interface while storing metadata in PostgreSQL and bytes under `CAREERCONNECT_DATA_DIR/resume-files`.
-- `JobRepository` supplies active listing/detail with combined filters and stable `createdAt DESC, id ASC` pagination.
-- `ApplicationRepository` supplies candidate/job uniqueness and immutable `resumeVersionId` references for Soudabeh and Maliheh's routers.
+- `createUserStore` keeps the profile/resume route interface while storing metadata in PostgreSQL and bytes under `CAREERCONNECT_DATA_DIR/resume-files`.
+- `JobRepository` supplies active listing/detail, recruiter-owned posting management, combined filters and stable `createdAt DESC, id ASC` pagination.
+- `ApplicationRepository` supplies candidate/job uniqueness, immutable resume-version references, applicant summaries and transactional status history.
 - The five database status values are `Applied`, `Under Review`, `Interview`, `Offered`, and `Rejected`.
 
-Public jobs return `{ jobs, pagination: { page, limit, total, totalPages } }`. Recruiter CRUD and application workflow routes remain owned by their feature branches.
+Public jobs return `{ jobs, pagination: { page, limit, total, totalPages } }`.
+
+## Recruiter and application APIs
+
+Recruiter routes require an authenticated account with the server-side `recruiter` role. Recruiter registration requires a company name; it is stored on the account and used for each posting. Recruiter accounts are routed to the recruiter dashboard and cannot access job-seeker profile or resume-library endpoints. Existing accounts can be assigned recruiter access using:
+
+```sh
+npm run seed:recruiter --workspace server -- recruiter@example.com "Example Company"
+```
+
+The recruiter API exposes `GET/POST /api/recruiter/jobs`, `PATCH/DELETE /api/recruiter/jobs/:jobId`, and owner-only `GET /api/recruiter/jobs/:jobId/applications`. Create/edit validation is server-side, and posting ownership is checked for every mutation and applicant lookup. A posting with applications cannot be deleted; close it to preserve those records.
+
+Job seekers submit an application to `POST /api/jobs/:jobId/applications` with an owned `resumeId` and `resumeVersionId`. Duplicate applications and closed/missing postings are rejected. Candidates can list and view their own applications at `GET /api/applications` and `GET /api/applications/:applicationId`. The owning recruiter can view the same application details and update its status through `PATCH /api/applications/:applicationId/status`; status changes are persisted with history. Submitted resume content is available to a recruiter only when that exact version is linked to an application for a posting they own. Applicants' submitted resume records cannot be deleted.
