@@ -1,0 +1,21 @@
+.recruiter-dashboard { max-width: 1180px; }
+.recruiter-layout { display: grid; grid-template-columns: minmax(280px, .8fr) minmax(0, 1.2fr); gap: 22px; align-items: start; }
+.recruiter-dashboard h2 { margin: 0 0 22px; }
+.recruiter-dashboard h3 { margin: 0; font-size: 1rem; }
+.recruiter-postings { display: grid; gap: 12px; }
+.recruiter-posting, .recruiter-applicant { display: flex; justify-content: space-between; gap: 18px; border: 1px solid #e0e6df; border-radius: 14px; padding: 16px; }
+.recruiter-posting p, .recruiter-applicant p { margin: 6px 0; color: #68746c; font-size: .85rem; }
+.recruiter-applicant a { color: #1b5036; font-weight: 700; }
+.recruiter-status { display: inline-block; margin-top: 6px; padding: 4px 9px; border-radius: 999px; font-size: .72rem; font-weight: 750; text-transform: capitalize; }
+.recruiter-status.active { color: #145a35; background: #dff5e7; }
+.recruiter-status.closed { color: #725d30; background: #f6efdc; }
+.recruiter-actions { display: flex; flex-wrap: wrap; gap: 8px; align-content: center; justify-content: end; }
+.recruiter-actions button, .recruiter-secondary { padding: 9px 11px; color: #1b5036; background: #edf4ed; font-size: .78rem; }
+.recruiter-secondary { width: 100%; margin-top: 10px; }
+.recruiter-applicants { margin-top: 22px; }
+.recruiter-applicant { margin-top: 10px; }
+@media (max-width: 820px) {
+  .recruiter-layout { grid-template-columns: 1fr; }
+  .recruiter-posting { flex-direction: column; }
+  .recruiter-actions { justify-content: start; }
+}

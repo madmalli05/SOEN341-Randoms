@@ -26,6 +26,30 @@ it("rejects duplicate emails including alternate case, bad input, and invalid cr
   const missing = await request(app).post("/api/auth/login").send({ ...details, email: "missing@example.com" }).expect(401);
   expect(wrong.body).toEqual(missing.body);
 });
+it("creates recruiter accounts when requested and denies access to job-seeker profile and resume APIs", async () => {
+  const app = createApp();
+  const recruiter = request.agent(app);
+  const registered = await recruiter.post("/api/auth/register")
+    .send({ ...details, email: "recruiter@example.com", role: "recruiter" })
+    .expect(201);
+
+  expect(registered.body.role).toBe("recruiter");
+  await recruiter.get("/api/profile").expect(403);
+  await recruiter.put("/api/profile").send({}).expect(403);
+  await recruiter.get("/api/resumes").expect(403);
+  await recruiter.post("/api/resumes").expect(403);
+  await recruiter.delete("/api/resumes/example").expect(403);
+
+  const login = await request(app).post("/api/auth/login")
+    .send({ email: "recruiter@example.com", password: details.password })
+    .expect(200);
+  expect(login.body.role).toBe("recruiter");
+});
+it("rejects unrecognized account roles during registration", async () => {
+  await request(createApp()).post("/api/auth/register")
+    .send({ ...details, role: "administrator" })
+    .expect(400);
+});
 it("protects all profile and resume operations before login", async () => {
   const app = createApp();
   await request(app).get("/api/profile").expect(401);

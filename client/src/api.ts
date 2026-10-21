@@ -16,20 +16,22 @@ export type ResumeRecord = {
   versions: Array<{ id: string; originalName: string; mimeType: string; size: number; uploadedAt: string }>;
 };
 
+export type UserRole = "job_seeker" | "recruiter";
+export type User = { id: string; fullName: string; email: string; role: UserRole };
+
 const parse = async <T,>(response: Response): Promise<T> => {
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(body.error ?? "Request failed.");
   return body as T;
 };
 
-type User = { id: string; fullName: string; email: string };
 export const api = {
   me: async (): Promise<User | null> => {
     const response = await fetch("/api/auth/me");
     if (response.status === 401) return null;
     return parse<User>(response);
   },
-  authenticate: (mode: "login" | "register", data: { fullName: string; email: string; password: string }) =>
+  authenticate: (mode: "login" | "register", data: { fullName: string; email: string; password: string; role?: UserRole }) =>
     fetch(`/api/auth/${mode}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }).then(response => parse<User>(response)),
   logout: async () => {
     const response = await fetch("/api/auth/logout", { method: "POST" });
@@ -64,4 +66,3 @@ export const api = {
     if (!response.ok) throw new Error("Could not remove the resume.");
   }
 };
-

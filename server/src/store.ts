@@ -169,4 +169,3 @@ export const createUserStore = (userId: string, fullName: string, dataDirectory 
     }
   };
 };
-
