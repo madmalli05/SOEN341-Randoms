@@ -1,5 +1,12 @@
 # Changelog
 
+## Sprint 2 PostgreSQL foundation — October 22, 2026
+
+- Added the shared Prisma/PostgreSQL schema, migration, seed and guarded test database workflow for issue #40.
+- Persisted auth sessions, profile/resume metadata and immutable resume versions while keeping file bytes outside PostgreSQL.
+- Added active job listing/detail with combined filters and stable pagination.
+- Added shared application constraints/repositories, Docker/CI PostgreSQL setup, legacy import and integration documentation.
+
 All meaningful repository changes are recorded here. Dates use UTC.
 
 ## 2026-09-27

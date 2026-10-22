@@ -36,8 +36,14 @@ Job seekers often spread resumes, saved postings, application records, deadlines
 
 Requires Node.js 20 or newer.
 
+PostgreSQL is required for the Sprint 2 foundation. Copy `.env.example` to `.env`, replace the local placeholder passwords, and run:
+
 ```bash
-npm install
+docker compose up -d postgres postgres-test
+npm ci
+npm run db:generate
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
 
@@ -48,7 +54,9 @@ npm test
 npm run build
 ```
 
-Do not use real resumes or personal information. Prototype data resets when the server restarts.
+See [server setup and data migration](server/README.md) for normal startup, isolated test-database safeguards, deliberate reset instructions, and the non-destructive legacy JSON import.
+
+Do not use real resumes or personal information. PostgreSQL metadata, sessions and filesystem resume bytes persist across server restarts until deliberately removed.
 
 ## Sprint 1 deliverables
 

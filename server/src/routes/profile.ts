@@ -10,11 +10,11 @@ const profileSchema = z.object({
 
 export const profileRouter = Router();
 
-profileRouter.get("/", (_request, response) => {
-  response.json(response.locals.stores.profileStore.get());
+profileRouter.get("/", async (_request, response) => {
+  response.json(await response.locals.stores.profileStore.get());
 });
 
-profileRouter.put("/", (request, response) => {
+profileRouter.put("/", async (request, response) => {
   const parsed = profileSchema.safeParse(request.body);
   if (!parsed.success) {
     response.status(400).json({
@@ -23,5 +23,5 @@ profileRouter.put("/", (request, response) => {
     });
     return;
   }
-  response.json(response.locals.stores.profileStore.update(parsed.data));
+  response.json(await response.locals.stores.profileStore.update(parsed.data));
 });

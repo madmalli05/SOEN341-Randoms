@@ -3,8 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import request from "supertest";
 import { createApp } from "../src/app.js";
-import { createUserStore } from "../src/store.js";
-import { AuthStore } from "../src/auth.js";
+import { database } from "../src/database.js";
 
 const FIVE_MB = 5 * 1024 * 1024;
 const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -15,14 +14,12 @@ const readBytes = (response: any, callback: (error: Error | null, body?: Buffer)
 };
 
 let dataDirectory: string;
-let auth: AuthStore;
 let app: ReturnType<typeof createApp>;
 let agent: ReturnType<typeof request.agent>;
 
 beforeEach(async () => {
   dataDirectory = mkdtempSync(join(tmpdir(), "careerconnect-profile-test-"));
-  auth = new AuthStore(join(dataDirectory, "accounts.json"));
-  app = createApp(auth, dataDirectory);
+  app = createApp({ db: database(), dataDirectory });
   agent = request.agent(app);
   await agent.post("/api/auth/register").send({ fullName: "Demo Job Seeker", email: "demo@example.com", password: "Demo-password-123" }).expect(201);
 });
@@ -41,7 +38,7 @@ describe("profile API", () => {
       fullName: "Ahmad Malli", headline: "Computer Engineering Student", location: "Montreal, QC", skills: ["TypeScript", "GitHub"]
     }).expect(200);
 
-    const restartedApp = createApp(new AuthStore(join(dataDirectory, "accounts.json")), dataDirectory);
+    const restartedApp = createApp({ db: database(), dataDirectory });
     const restartedAgent = request.agent(restartedApp);
     await restartedAgent.post("/api/auth/login").send({ email: "demo@example.com", password: "Demo-password-123" }).expect(200);
     const recovered = await restartedAgent.get("/api/profile");
@@ -127,7 +124,7 @@ describe("resume API", () => {
   it("keeps resume bytes and metadata available after restart", async () => {
     const bytes = Buffer.from("restart-safe synthetic resume");
     const uploaded = await agent.post("/api/resumes").attach("resume", bytes, { filename: "restart.pdf", contentType: "application/pdf" }).expect(201);
-    const restartedApp = createApp(new AuthStore(join(dataDirectory, "accounts.json")), dataDirectory);
+    const restartedApp = createApp({ db: database(), dataDirectory });
     const restartedAgent = request.agent(restartedApp);
     await restartedAgent.post("/api/auth/login").send({ email: "demo@example.com", password: "Demo-password-123" }).expect(200);
     const recovered = await restartedAgent.get("/api/resumes").expect(200);
@@ -156,16 +153,4 @@ describe("resume API", () => {
   it("returns 404 for an unknown resume id", async () => {
     await agent.delete("/api/resumes/does-not-exist").expect(404);
   });
-});
-
-
-it("preserves commits made after a second request constructs its store", () => {
-  const first = createUserStore("synthetic-user", "Demo User", dataDirectory);
-  const second = createUserStore("synthetic-user", "Demo User", dataDirectory);
-  const file = { originalname: "resume.pdf", mimetype: "application/pdf", size: 3, buffer: Buffer.from("pdf") } as Express.Multer.File;
-  const resume = first.resumeStore.add(file);
-  second.profileStore.update({ fullName: "Updated User", headline: "Engineer", location: "Montreal", skills: [] });
-  const recovered = createUserStore("synthetic-user", "Demo User", dataDirectory);
-  expect(recovered.resumeStore.list()[0].id).toBe(resume.id);
-  expect(recovered.profileStore.get().fullName).toBe("Updated User");
 });
