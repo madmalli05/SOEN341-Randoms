@@ -48,6 +48,7 @@ export default function App() {
     try {
       await api.logout();
       setUser(null);
+      setMode("login");
     } catch {
       setError("Could not log out. Please try again.");
     } finally {

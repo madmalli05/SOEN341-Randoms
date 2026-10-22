@@ -26,6 +26,9 @@ it("registers from the form, opens the protected profile, and logs out", async (
   expect(mocked.authenticate).toHaveBeenCalledWith("register", { fullName: user.fullName, email: user.email, password: "Demo-password-123", role: "job_seeker" });
   fireEvent.click(screen.getByRole("button", { name: "Log out" }));
   await waitFor(() => expect(screen.queryByRole("heading", { name: "Your career profile" })).not.toBeInTheDocument());
+  expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Log in" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Create account" })).not.toBeInTheDocument();
 });
 it("shows invalid-login errors without opening the profile", async () => {
   mocked.authenticate.mockRejectedValue(new Error("Invalid email or password."));
