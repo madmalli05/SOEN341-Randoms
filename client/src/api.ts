@@ -8,10 +8,12 @@ export type Profile = {
 
 export type ResumeRecord = {
   id: string;
+  currentVersionId: string;
   originalName: string;
   mimeType: string;
   size: number;
   uploadedAt: string;
+  versions: Array<{ id: string; originalName: string; mimeType: string; size: number; uploadedAt: string }>;
 };
 
 const parse = async <T,>(response: Response): Promise<T> => {
@@ -48,6 +50,15 @@ export const api = {
       parse<ResumeRecord>(response)
     );
   },
+  replaceResume: (id: string, file: File) => {
+    const form = new FormData();
+    form.append("resume", file);
+    return fetch(`/api/resumes/${encodeURIComponent(id)}/versions`, { method: "POST", body: form }).then((response) =>
+      parse<ResumeRecord>(response)
+    );
+  },
+  resumeContentUrl: (id: string, versionId: string) =>
+    `/api/resumes/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}/content`,
   deleteResume: async (id: string) => {
     const response = await fetch(`/api/resumes/${id}`, { method: "DELETE" });
     if (!response.ok) throw new Error("Could not remove the resume.");
