@@ -18,6 +18,10 @@ Points and checkpoints are existing proposals, not hours or new commitments. Tod
 
 All seven issues already have the expected assignees and milestone 1. Do not replace Tudor's GitHub username with the Discord handle tudor3808. No task meets every stated completion criterion in the inspected evidence, so none is recommended Done.
 
+### Actions completed after the initial snapshot
+
+Opened integration PR #79 and requested David's review; also requested David on #76. Updated #38/#45 with the evidence and In Progress state, corrected #39's stale pre-merge context, and updated #43 from Todo to In Progress using open #78 evidence. Added existing milestone 1 to both PR #78 and #79. Added NOT RUN labels to all twelve deferred specs without closing them. These issue/PR metadata changes do not change Project cards. No member PR was merged and no deferred milestone was removed.
+
 ## Milestone audit and exact remaining clicks
 
 Existing milestone 1 is **Sprint 2 - Core Features & Deliverables** (GitHub title uses an en dash) with `due_on: 2026-10-26T00:00:00Z`. Keep this exact existing value; no new milestone was created or deadline changed. The Sprint 2 PDF itself does not state a submission date; confirm Moodle/TA instructions separately.
