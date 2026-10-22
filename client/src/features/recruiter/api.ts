@@ -1,4 +1,5 @@
 export type JobStatus = "active" | "closed";
+export type WorkplaceType = "Remote" | "Hybrid" | "On-site";
 export type JobPosting = {
   id: string;
   title: string;
@@ -6,9 +7,11 @@ export type JobPosting = {
   description: string;
   location: string;
   category: string;
+  workplaceType: WorkplaceType;
   status: JobStatus;
   createdAt: string;
   updatedAt: string;
+  applicantCount: number;
 };
 
 export type Applicant = {
@@ -22,7 +25,7 @@ export type Applicant = {
 export const resumeContentUrl = (resume: Applicant["resume"]) =>
   `/api/resumes/${encodeURIComponent(resume.id)}/versions/${encodeURIComponent(resume.versionId)}/content`;
 
-export type JobInput = Omit<JobPosting, "id" | "status" | "createdAt" | "updatedAt">;
+export type JobInput = Omit<JobPosting, "id" | "companyName" | "status" | "createdAt" | "updatedAt" | "applicantCount">;
 
 const parse = async <T,>(response: Response): Promise<T> => {
   const body = await response.json().catch(() => ({}));
@@ -43,6 +46,8 @@ export const recruiterApi = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(update)
     }).then(response => parse<JobPosting>(response)),
+  deleteJob: (id: string) =>
+    fetch(`/api/recruiter/jobs/${encodeURIComponent(id)}`, { method: "DELETE" }).then(response => parse<void>(response)),
   listApplicants: (jobId: string) =>
     fetch(`/api/recruiter/jobs/${encodeURIComponent(jobId)}/applications`).then(response => parse<Applicant[]>(response))
 };

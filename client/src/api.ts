@@ -17,7 +17,7 @@ export type ResumeRecord = {
 };
 
 export type UserRole = "job_seeker" | "recruiter";
-export type User = { id: string; fullName: string; email: string; role: UserRole };
+export type User = { id: string; fullName: string; email: string; role: UserRole; companyName?: string };
 
 const parse = async <T,>(response: Response): Promise<T> => {
   const body = await response.json().catch(() => ({}));
@@ -31,7 +31,7 @@ export const api = {
     if (response.status === 401) return null;
     return parse<User>(response);
   },
-  authenticate: (mode: "login" | "register", data: { fullName: string; email: string; password: string; role?: UserRole }) =>
+  authenticate: (mode: "login" | "register", data: { fullName: string; email: string; password: string; role?: UserRole; companyName?: string }) =>
     fetch(`/api/auth/${mode}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }).then(response => parse<User>(response)),
   logout: async () => {
     const response = await fetch("/api/auth/logout", { method: "POST" });

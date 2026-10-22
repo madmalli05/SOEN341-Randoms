@@ -1,20 +1,27 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEventHandler } from "react";
 import type { UserRole } from "../../api";
 import { recruiterApi, resumeContentUrl, type Applicant, type JobInput, type JobPosting } from "./api";
+// @ts-ignore CSS is bundled by the build system
 import "./recruiter.css";
 
 const emptyJob: JobInput = {
   title: "",
-  companyName: "",
   description: "",
   location: "",
-  category: ""
+  category: "",
+  workplaceType: "Remote"
 };
 
-export function RecruiterDashboard({ role }: { role: UserRole }) {
+const categories = ["Technology", "Engineering", "Design", "Marketing", "Sales", "Operations"];
+const isWorkplaceType = (value: string): value is JobInput["workplaceType"] =>
+  value === "Remote" || value === "Hybrid" || value === "On-site";
+
+export function RecruiterDashboard({ role, companyName }: { role: UserRole; companyName?: string }) {
   const [jobs, setJobs] = useState<JobPosting[]>([]);
   const [job, setJob] = useState<JobInput>(emptyJob);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [deletingPosting, setDeletingPosting] = useState<JobPosting | null>(null);
   const [selectedJob, setSelectedJob] = useState<string | null>(null);
   const [applicants, setApplicants] = useState<Applicant[]>([]);
   const [applicantsError, setApplicantsError] = useState("");
@@ -23,6 +30,7 @@ export function RecruiterDashboard({ role }: { role: UserRole }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const companyUnavailable = !companyName?.trim();
 
   useEffect(() => {
     if (role !== "recruiter") return;
@@ -32,11 +40,46 @@ export function RecruiterDashboard({ role }: { role: UserRole }) {
       .finally(() => setLoading(false));
   }, [role]);
 
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => setNotice(""), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
+
+  useEffect(() => {
+    if (!modalOpen && !deletingPosting) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !busy) {
+        closeEditor();
+        setDeletingPosting(null);
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [modalOpen, deletingPosting, busy]);
+
   if (role !== "recruiter") {
     return <main><p role="alert">Recruiter access is required.</p></main>;
   }
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  const openCreate = () => {
+    if (companyUnavailable) {
+      setError("A company name is required before you can create postings. Update this recruiter's account details first.");
+      return;
+    }
+    setJob(emptyJob);
+    setEditingId(null);
+    setError("");
+    setModalOpen(true);
+  };
+
+  const closeEditor = () => {
+    setModalOpen(false);
+    setEditingId(null);
+    setJob(emptyJob);
+  };
+
+  const submit: FormEventHandler<HTMLFormElement> = async (event) => {
     event.preventDefault();
     setBusy(true);
     setError("");
@@ -46,10 +89,9 @@ export function RecruiterDashboard({ role }: { role: UserRole }) {
         ? await recruiterApi.updateJob(editingId, job)
         : await recruiterApi.createJob(job);
       setJobs(current => editingId
-        ? current.map(item => item.id === saved.id ? saved : item)
-        : [saved, ...current]);
-      setJob(emptyJob);
-      setEditingId(null);
+        ? current.map(item => item.id === saved.id ? { ...saved, applicantCount: item.applicantCount } : item)
+        : [{ ...saved, applicantCount: 0 }, ...current]);
+      closeEditor();
       setNotice(editingId ? "Posting updated." : "Posting created.");
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : "Could not save the posting.");
@@ -61,14 +103,15 @@ export function RecruiterDashboard({ role }: { role: UserRole }) {
   const edit = (posting: JobPosting) => {
     setJob({
       title: posting.title,
-      companyName: posting.companyName,
       description: posting.description,
       location: posting.location,
-      category: posting.category
+      category: posting.category,
+      workplaceType: posting.workplaceType
     });
     setEditingId(posting.id);
     setNotice("");
     setError("");
+    setModalOpen(true);
   };
 
   const changeStatus = async (posting: JobPosting) => {
@@ -88,13 +131,39 @@ export function RecruiterDashboard({ role }: { role: UserRole }) {
     }
   };
 
+  const confirmDelete = async () => {
+    if (!deletingPosting) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await recruiterApi.deleteJob(deletingPosting.id);
+      setJobs(current => current.filter(item => item.id !== deletingPosting.id));
+      if (selectedJob === deletingPosting.id) {
+        setSelectedJob(null);
+        setApplicants([]);
+        setApplicantsError("");
+      }
+      setNotice("Posting deleted.");
+      setDeletingPosting(null);
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : "Could not delete the posting.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const viewApplicants = async (posting: JobPosting) => {
     setSelectedJob(posting.id);
     setApplicants([]);
     setApplicantsError("");
     setApplicantsLoading(true);
     try {
-      setApplicants(await recruiterApi.listApplicants(posting.id));
+      const result = await recruiterApi.listApplicants(posting.id);
+      setApplicants(result);
+      setJobs(current => current.map(item => item.id === posting.id
+        ? { ...item, applicantCount: result.length }
+        : item));
     } catch (problem) {
       setApplicantsError(problem instanceof Error ? problem.message : "Could not load applicants.");
     } finally {
@@ -102,69 +171,205 @@ export function RecruiterDashboard({ role }: { role: UserRole }) {
     }
   };
 
+  const copyJobLink = async (posting: JobPosting) => {
+    const link = new URL(`/api/jobs/${encodeURIComponent(posting.id)}`, window.location.origin).toString();
+    try {
+      await navigator.clipboard.writeText(link);
+      setNotice("Job link copied.");
+    } catch {
+      setError("Could not copy the job link. Check clipboard permissions and try again.");
+    }
+  };
+
+  const selectedPosting = jobs.find(item => item.id === selectedJob);
+
   return (
     <main className="recruiter-dashboard">
-      <header className="hero">
-        <div>
-          <span className="eyebrow">CAREERCONNECT · RECRUITER</span>
-          <h1>Recruiter dashboard</h1>
-          <p>Create and manage your job postings, then review their applicants.</p>
-        </div>
+      <header className="recruiter-hero">
+        <span className="eyebrow">CAREERCONNECT · RECRUITER</span>
+        <h1>Recruiter dashboard</h1>
+        <p>Create and manage your job postings, then review their applicants.</p>
       </header>
 
-      {(error || notice) && <p className={error ? "message error" : "message success"} role={error ? "alert" : "status"}>{error || notice}</p>}
+      {notice && <p className="recruiter-toast" role="status" aria-live="polite">{notice}</p>}
+      {error && !modalOpen && !deletingPosting && <p className="message error" role="alert">{error}</p>}
 
       <section className="recruiter-layout">
-        <form className="card" onSubmit={event => void submit(event)}>
-          <h2>{editingId ? "Edit posting" : "Create a posting"}</h2>
-          <label>Title<input required minLength={2} maxLength={120} value={job.title} onChange={event => setJob({ ...job, title: event.target.value })} /></label>
-          <label>Company<input required minLength={2} maxLength={120} value={job.companyName} onChange={event => setJob({ ...job, companyName: event.target.value })} /></label>
-          <label>Description<textarea required minLength={10} maxLength={5000} value={job.description} onChange={event => setJob({ ...job, description: event.target.value })} /></label>
-          <label>Location<input required minLength={2} maxLength={120} value={job.location} onChange={event => setJob({ ...job, location: event.target.value })} /></label>
-          <label>Category<input required minLength={2} maxLength={80} value={job.category} onChange={event => setJob({ ...job, category: event.target.value })} /></label>
-          <button className="primary" disabled={busy} type="submit">{editingId ? "Save changes" : "Create posting"}</button>
-          {editingId && <button className="recruiter-secondary" type="button" onClick={() => { setEditingId(null); setJob(emptyJob); }}>Cancel edit</button>}
-        </form>
+        <section className="card recruiter-postings-panel" aria-labelledby="recruiter-postings-heading">
+          <div className="recruiter-panel-header">
+            <h2 id="recruiter-postings-heading">
+              Your postings <span className="recruiter-total">{jobs.length}</span>
+            </h2>
+            {jobs.length > 0 && (
+              <button className="primary recruiter-new-post" type="button" onClick={openCreate}>
+                <span className="plus-icon" aria-hidden="true">+</span> Post a New Job
+              </button>
+            )}
+          </div>
 
-        <section className="card" aria-labelledby="recruiter-postings-heading">
-          <h2 id="recruiter-postings-heading">Your postings</h2>
-          {loading ? <p role="status">Loading postings…</p> : jobs.length === 0 ? <p className="empty">You have no postings yet.</p> : (
+          {loading ? (
+            <p role="status">Loading postings…</p>
+          ) : jobs.length === 0 ? (
+            <div className="recruiter-empty-postings">
+              <span className="recruiter-empty-icon" aria-hidden="true">✦</span>
+              <h3>You have no postings yet</h3>
+              <p>Create your first job posting to start discovering qualified applicants.</p>
+              <button className="primary recruiter-empty-cta" type="button" onClick={openCreate}>
+                + Create your first posting
+              </button>
+            </div>
+          ) : (
             <div className="recruiter-postings">
               {jobs.map(posting => (
-                <article className="recruiter-posting" key={posting.id}>
-                  <div>
+                <article className={`recruiter-posting${selectedJob === posting.id ? " selected" : ""}`} key={posting.id}>
+                  <div className="recruiter-posting-info">
                     <h3>{posting.title}</h3>
-                    <p>{posting.companyName} · {posting.location} · {posting.category}</p>
-                    <span className={`recruiter-status ${posting.status}`}>{posting.status}</span>
+                    <p>{posting.companyName} · {posting.location}</p>
+                    <p className="recruiter-posting-meta">{posting.category} · {posting.workplaceType}</p>
+                    <p className="recruiter-posted-date">Posted {new Date(posting.createdAt).toLocaleDateString()}</p>
+                    <div className="recruiter-badges">
+                      <span className={`recruiter-status ${posting.status}`}>{posting.status === "active" ? "Active" : "Closed"}</span>
+                      <span className="recruiter-applicant-count">{posting.applicantCount} {posting.applicantCount === 1 ? "applicant" : "applicants"}</span>
+                    </div>
                   </div>
                   <div className="recruiter-actions">
-                    <button type="button" disabled={busy} onClick={() => edit(posting)}>Edit</button>
-                    <button type="button" disabled={busy} onClick={() => void changeStatus(posting)}>{posting.status === "active" ? "Close" : "Reopen"}</button>
-                    <button type="button" disabled={busy} onClick={() => void viewApplicants(posting)}>View applicants</button>
+                    <button className="recruiter-view-applicants" type="button" disabled={busy} onClick={() => void viewApplicants(posting)}>View applicants</button>
+                    <button className="recruiter-edit" type="button" disabled={busy} onClick={() => edit(posting)}>Edit</button>
+                    <details className="recruiter-options">
+                      <summary aria-label={`Options for ${posting.title}`} title="Posting options">···</summary>
+                      <button type="button" disabled={busy} onClick={event => {
+                        const menu = event.currentTarget.closest("details");
+                        if (menu) menu.open = false;
+                        void changeStatus(posting);
+                      }}>
+                        {posting.status === "active" ? "Close posting" : "Reopen posting"}
+                      </button>
+                      <button className="recruiter-delete-posting" type="button" disabled={busy} onClick={event => {
+                        const menu = event.currentTarget.closest("details");
+                        if (menu) menu.open = false;
+                        setDeletingPosting(posting);
+                      }}>Delete posting</button>
+                    </details>
                   </div>
                 </article>
               ))}
             </div>
           )}
         </section>
+
+        <section className="card recruiter-applicants" aria-labelledby="applicants-heading">
+          <h2 id="applicants-heading">{selectedPosting ? `Applicants for ${selectedPosting.title}` : "Applicants"}</h2>
+          {!selectedPosting ? (
+            <div className="recruiter-detail-prompt">
+              <span className="recruiter-empty-icon" aria-hidden="true">📋</span>
+              <p>Select a job posting from the left to review its candidate pipeline.</p>
+            </div>
+          ) : applicantsLoading ? (
+            <p role="status">Loading applicants…</p>
+          ) : applicantsError ? (
+            <p role="alert">{applicantsError}</p>
+          ) : applicants.length === 0 ? (
+            <div className="recruiter-empty-applicants">
+              <span className="recruiter-empty-icon" aria-hidden="true">✦</span>
+              <h3>No candidates have applied yet</h3>
+              <p>Share this posting to let candidates know about the opportunity.</p>
+              <button className="recruiter-copy-link" type="button" onClick={() => void copyJobLink(selectedPosting)}>Copy Job Link</button>
+            </div>
+          ) : (
+            applicants.map(applicant => (
+              <article className="recruiter-applicant" key={applicant.id}>
+                <div>
+                  <h3>{applicant.candidate.fullName}</h3>
+                  {applicant.candidate.location && <p>{applicant.candidate.location}</p>}
+                  <p><a href={resumeContentUrl(applicant.resume)}>View submitted resume: {applicant.resume.originalName} · version {applicant.resume.versionId}</a></p>
+                  <p>Status: {applicant.status} · submitted {new Date(applicant.submittedAt).toLocaleDateString()}</p>
+                </div>
+              </article>
+            ))
+          )}
+        </section>
       </section>
 
-      {selectedJob && (
-        <section className="card recruiter-applicants" aria-labelledby="applicants-heading">
-          <h2 id="applicants-heading">Applicants for {jobs.find(item => item.id === selectedJob)?.title}</h2>
-          {applicantsLoading ? <p role="status">Loading applicants…</p> : applicantsError ? <p role="alert">{applicantsError}</p> : applicants.length === 0 ? <p className="empty">No applicants are available for this posting.</p> : applicants.map(applicant => (
-            <article className="recruiter-applicant" key={applicant.id}>
-              <div>
-                <h3>{applicant.candidate.fullName}</h3>
-                {applicant.candidate.location && <p>{applicant.candidate.location}</p>}
-                <p><a href={resumeContentUrl(applicant.resume)}>View submitted resume: {applicant.resume.originalName} · version {applicant.resume.versionId}</a></p>
-                <p>Status: {applicant.status} · submitted {new Date(applicant.submittedAt).toLocaleDateString()}</p>
-              </div>
-            </article>
-          ))}
-        </section>
+      {/* Styled Delete Confirmation Modal */}
+      {deletingPosting && (
+        <div className="recruiter-modal-backdrop" onMouseDown={event => {
+          if (event.target === event.currentTarget && !busy) setDeletingPosting(null);
+        }}>
+          <section className="card recruiter-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="recruiter-delete-heading">
+            <h2 id="recruiter-delete-heading">Delete job posting?</h2>
+            <p className="recruiter-confirm-text">
+              Are you sure you want to permanently delete <strong>"{deletingPosting.title}"</strong>? All applicant history for this job will be lost.
+            </p>
+            {error && <p className="message error" role="alert">{error}</p>}
+            <div className="recruiter-confirm-actions">
+              <button className="recruiter-cancel" type="button" disabled={busy} onClick={() => setDeletingPosting(null)}>
+                Cancel
+              </button>
+              <button className="recruiter-delete-confirm-btn" type="button" disabled={busy} onClick={() => void confirmDelete()}>
+                {busy ? "Deleting…" : "Delete Posting"}
+              </button>
+            </div>
+          </section>
+        </div>
       )}
-      <footer>Posting, application, profile, and resume data are in memory and reset when the server restarts.</footer>
+
+      {/* Create / Edit Modal */}
+      {modalOpen && (
+        <div className="recruiter-modal-backdrop" onMouseDown={event => {
+          if (event.target === event.currentTarget && !busy) closeEditor();
+        }}>
+          <section className="card recruiter-editor" role="dialog" aria-modal="true" aria-labelledby="recruiter-editor-heading">
+            <button className="recruiter-modal-close" type="button" aria-label="Close form" disabled={busy} onClick={closeEditor}>×</button>
+            <h2 id="recruiter-editor-heading">{editingId ? "Edit posting" : "Create a posting"}</h2>
+            <p className="recruiter-editor-intro">
+              {editingId
+                ? "Update the details candidates see on your job listing."
+                : "Add clear, accurate details to help the right candidates find your role."}
+            </p>
+            {error && <p className="message error" role="alert">{error}</p>}
+            <form onSubmit={submit}>
+              <p className="recruiter-company-source">Company on this posting: <strong>{companyName}</strong></p>
+              <div className="recruiter-form-section">
+                <h3>Role details</h3>
+                <label>Job title
+                  <input required minLength={2} maxLength={120} placeholder="e.g. Software Engineer" value={job.title} onChange={event => setJob({ ...job, title: event.target.value })} />
+                </label>
+                <label>Description
+                  <textarea required minLength={10} maxLength={5000} placeholder="Describe the role, responsibilities, and what candidates can expect." value={job.description} onChange={event => setJob({ ...job, description: event.target.value })} />
+                  <small className="recruiter-field-hint">A clear overview helps candidates decide whether the role is right for them.</small>
+                  <small className="recruiter-character-count">{job.description.length}/5000</small>
+                </label>
+              </div>
+              <div className="recruiter-form-section recruiter-form-location">
+                <h3>Location and work setup</h3>
+                <label>Location
+                  <input required minLength={2} maxLength={120} placeholder="e.g. Montreal, QC" value={job.location} onChange={event => setJob({ ...job, location: event.target.value })} />
+                </label>
+                <label>Workplace type
+                  <select value={job.workplaceType} onChange={event => {
+                    if (isWorkplaceType(event.target.value)) setJob({ ...job, workplaceType: event.target.value });
+                  }}>
+                    <option value="Remote">Remote</option>
+                    <option value="Hybrid">Hybrid</option>
+                    <option value="On-site">On-site</option>
+                  </select>
+                </label>
+                <label>Category
+                  <select required value={job.category} onChange={event => setJob({ ...job, category: event.target.value })}>
+                    <option value="" disabled>Select a category</option>
+                    {job.category && !categories.includes(job.category) && <option value={job.category}>{job.category}</option>}
+                    {categories.map(category => <option key={category} value={category}>{category}</option>)}
+                  </select>
+                </label>
+              </div>
+              <div className="recruiter-editor-actions">
+                <button className="primary recruiter-form-submit" disabled={busy} type="submit">{busy ? "Saving…" : editingId ? "Save changes" : "Create posting"}</button>
+                <button className="recruiter-cancel" type="button" disabled={busy} onClick={closeEditor}>Cancel</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

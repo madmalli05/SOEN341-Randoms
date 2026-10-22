@@ -8,16 +8,17 @@ import { AuthStore } from "../src/auth.js";
 const password = "Correct-password-123";
 const posting = {
   title: "Software Engineer",
-  companyName: "Example Labs",
   description: "Build useful software with a collaborative engineering team.",
   location: "Montreal, QC",
-  category: "Engineering"
+  category: "Engineering",
+  workplaceType: "Hybrid"
 };
 
-const registerRecruiter = async (app: ReturnType<typeof createApp>, auth: AuthStore, email: string) => {
+const registerRecruiter = async (app: ReturnType<typeof createApp>, email: string, companyName = "Example Labs") => {
   const agent = request.agent(app);
-  await agent.post("/api/auth/register").send({ fullName: "Recruiter Tester", email, password }).expect(201);
-  expect(auth.assignRoleForSeed(email, "recruiter")).toBe(true);
+  await agent.post("/api/auth/register")
+    .send({ fullName: "Recruiter Tester", email, password, role: "recruiter", companyName })
+    .expect(201);
   return agent;
 };
 
@@ -38,16 +39,18 @@ it("defaults role-less registration to job seeker and denies recruiter-only rout
 it("validates postings and permits only their recruiter to edit, close, or list them", async () => {
   const auth = new AuthStore(null);
   const app = createApp(auth);
-  const owner = await registerRecruiter(app, auth, "owner@example.com");
-  const anotherRecruiter = await registerRecruiter(app, auth, "other@example.com");
+  const owner = await registerRecruiter(app, "owner@example.com");
+  const anotherRecruiter = await registerRecruiter(app, "other@example.com", "Other Company");
 
   await owner.post("/api/recruiter/jobs").send({ ...posting, title: " " }).expect(400);
   const created = await owner.post("/api/recruiter/jobs").send(posting).expect(201);
-  expect(created.body).toMatchObject({ ...posting, status: "active" });
+  expect(created.body).toMatchObject({ ...posting, companyName: "Example Labs", status: "active", applicantCount: 0 });
   expect(created.body).not.toHaveProperty("ownerId");
+  await owner.post("/api/recruiter/jobs").send({ ...posting, companyName: "Impersonated Company" }).expect(400);
 
   await owner.patch(`/api/recruiter/jobs/${created.body.id}`).send({}).expect(400);
   await owner.patch(`/api/recruiter/jobs/${created.body.id}`).send({ status: "paused" }).expect(400);
+  await owner.patch(`/api/recruiter/jobs/${created.body.id}`).send({ companyName: "Another Company" }).expect(400);
   const updated = await owner.patch(`/api/recruiter/jobs/${created.body.id}`)
     .send({ title: "Senior Software Engineer", status: "closed" }).expect(200);
   expect(updated.body).toMatchObject({ title: "Senior Software Engineer", status: "closed" });
@@ -55,12 +58,18 @@ it("validates postings and permits only their recruiter to edit, close, or list 
 
   await anotherRecruiter.get("/api/recruiter/jobs").expect(200).expect([]);
   await anotherRecruiter.patch(`/api/recruiter/jobs/${created.body.id}`).send({ status: "active" }).expect(404);
+  await anotherRecruiter.delete(`/api/recruiter/jobs/${created.body.id}`).expect(404);
+  const otherCompanyJob = await anotherRecruiter.post("/api/recruiter/jobs").send(posting).expect(201);
+  expect(otherCompanyJob.body.companyName).toBe("Other Company");
+  expect(otherCompanyJob.body.companyName).not.toBe(created.body.companyName);
+  await owner.delete(`/api/recruiter/jobs/${created.body.id}`).expect(204);
+  await owner.get("/api/recruiter/jobs").expect(200).expect([]);
 });
 
 it("lets the posting owner review the submitted candidate and exact resume version", async () => {
   const auth = new AuthStore(null);
   const app = createApp(auth);
-  const owner = await registerRecruiter(app, auth, "owner@example.com");
+  const owner = await registerRecruiter(app, "owner@example.com");
   const candidate = request.agent(app);
   await candidate.post("/api/auth/register")
     .send({ fullName: "Candidate Tester", email: "candidate@example.com", password })
@@ -87,6 +96,10 @@ it("lets the posting owner review the submitted candidate and exact resume versi
     .send({ resumeId: uploaded.body.id, resumeVersionId: uploaded.body.currentVersionId })
     .expect(201);
   expect(submitted.body).toMatchObject({ status: "Applied", confirmation: "Application submitted." });
+  expect((await owner.get("/api/recruiter/jobs").expect(200)).body)
+    .toEqual([expect.objectContaining({ id: created.body.id, applicantCount: 1 })]);
+  await owner.delete(`/api/recruiter/jobs/${created.body.id}`).expect(409)
+    .expect(({ body }) => expect(body.error).toMatch(/has applicants and cannot be deleted/));
   await candidate.patch(`/api/applications/${submitted.body.id}/status`).send({ status: "Offered" }).expect(403);
   const updated = await owner.patch(`/api/applications/${submitted.body.id}/status`)
     .send({ status: "Under Review" })
@@ -120,8 +133,8 @@ it("lets the posting owner review the submitted candidate and exact resume versi
 it("denies other recruiters and candidates access to an application's list, details, and submitted bytes", async () => {
   const auth = new AuthStore(null);
   const app = createApp(auth);
-  const owner = await registerRecruiter(app, auth, "owner@example.com");
-  const otherRecruiter = await registerRecruiter(app, auth, "other@example.com");
+  const owner = await registerRecruiter(app, "owner@example.com");
+  const otherRecruiter = await registerRecruiter(app, "other@example.com", "Other Company");
   const candidate = request.agent(app);
   await candidate.post("/api/auth/register")
     .send({ fullName: "Candidate Tester", email: "candidate@example.com", password })
@@ -157,7 +170,7 @@ it("denies other recruiters and candidates access to an application's list, deta
 it("does not list or accept applications for closed postings", async () => {
   const auth = new AuthStore(null);
   const app = createApp(auth);
-  const recruiter = await registerRecruiter(app, auth, "owner@example.com");
+  const recruiter = await registerRecruiter(app, "owner@example.com");
   const candidate = request.agent(app);
   await candidate.post("/api/auth/register")
     .send({ fullName: "Candidate Tester", email: "candidate@example.com", password })
@@ -180,10 +193,14 @@ it("persists recruiter role assignment for a registered account", async () => {
   try {
     const auth = new AuthStore(file);
     await auth.register("Recruiter Tester", "seeded@example.com", password);
-    expect(auth.assignRoleForSeed("seeded@example.com", "recruiter")).toBe(true);
+    expect(auth.assignRoleForSeed("seeded@example.com", "recruiter")).toBe(false);
+    expect(auth.assignRoleForSeed("seeded@example.com", "recruiter", "Seeded Company")).toBe(true);
 
     const restarted = new AuthStore(file);
-    expect((await restarted.login("seeded@example.com", password))?.role).toBe("recruiter");
+    expect(await restarted.login("seeded@example.com", password)).toMatchObject({
+      role: "recruiter",
+      companyName: "Seeded Company"
+    });
   } finally {
     rmSync(directory, { recursive: true });
   }

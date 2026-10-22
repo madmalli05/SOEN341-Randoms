@@ -76,7 +76,12 @@ export const createApp = (auth = new AuthStore(), dataDirectory?: string) => {
   });
   const registration = credentials.extend({
     fullName: z.string().trim().min(2).max(80),
-    role: z.enum(["job_seeker", "recruiter"]).optional().default("job_seeker")
+    role: z.enum(["job_seeker", "recruiter"]).optional().default("job_seeker"),
+    companyName: z.string().trim().min(2).max(120).optional()
+  }).superRefine((value, context) => {
+    if (value.role === "recruiter" && !value.companyName) {
+      context.addIssue({ code: "custom", path: ["companyName"], message: "Company name is required for recruiter accounts." });
+    }
   });
   const token = (cookie?: string) => cookie?.split(";")
     .map(value => value.trim())
@@ -115,8 +120,8 @@ export const createApp = (auth = new AuthStore(), dataDirectory?: string) => {
       res.status(400).json({ error: "Enter a name, valid email, password of 8–128 characters, and a valid account type." });
       return;
     }
-    const { fullName, email, password, role } = parsed.data;
-    const account = await auth.register(fullName, email, password, role);
+    const { fullName, email, password, role, companyName } = parsed.data;
+    const account = await auth.register(fullName, email, password, role, companyName);
     if (!account) {
       res.status(409).json({ error: "An account with this email already exists." });
       return;

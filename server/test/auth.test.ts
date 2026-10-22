@@ -30,10 +30,10 @@ it("creates recruiter accounts when requested and denies access to job-seeker pr
   const app = createApp();
   const recruiter = request.agent(app);
   const registered = await recruiter.post("/api/auth/register")
-    .send({ ...details, email: "recruiter@example.com", role: "recruiter" })
+    .send({ ...details, email: "recruiter@example.com", role: "recruiter", companyName: "Example Labs" })
     .expect(201);
 
-  expect(registered.body.role).toBe("recruiter");
+  expect(registered.body).toMatchObject({ role: "recruiter", companyName: "Example Labs" });
   await recruiter.get("/api/profile").expect(403);
   await recruiter.put("/api/profile").send({}).expect(403);
   await recruiter.get("/api/resumes").expect(403);
@@ -44,6 +44,16 @@ it("creates recruiter accounts when requested and denies access to job-seeker pr
     .send({ email: "recruiter@example.com", password: details.password })
     .expect(200);
   expect(login.body.role).toBe("recruiter");
+  expect(login.body.companyName).toBe("Example Labs");
+});
+it("requires a company name for recruiter registration and rejects invalid company names", async () => {
+  const app = createApp();
+  await request(app).post("/api/auth/register")
+    .send({ ...details, role: "recruiter" })
+    .expect(400);
+  await request(app).post("/api/auth/register")
+    .send({ ...details, role: "recruiter", companyName: " " })
+    .expect(400);
 });
 it("rejects unrecognized account roles during registration", async () => {
   await request(createApp()).post("/api/auth/register")
