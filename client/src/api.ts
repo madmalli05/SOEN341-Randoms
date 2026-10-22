@@ -22,7 +22,8 @@ const parse = async <T,>(response: Response): Promise<T> => {
   return body as T;
 };
 
-type User = { id: string; fullName: string; email: string };
+// Role comes only from the authenticated server response. Older accounts may omit it.
+export type User = { id: string; fullName: string; email: string; role?: "job_seeker" | "recruiter" };
 export const api = {
   me: async (): Promise<User | null> => {
     const response = await fetch("/api/auth/me");

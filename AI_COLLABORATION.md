@@ -2,6 +2,10 @@
 
 Read this file before another human or AI assistant continues the project.
 
+## Current Sprint 2 handoff (2026-10-22)
+
+The Sprint 1 snapshots below are historical. Continue Sprint 2 using tracker #38, Tudor task #45 and `docs/sprint-2/INTEGRATION_HANDOFF.md` / `DELIVERY_AUDIT.md`. Main `6d85c9a` includes #77's local durable profile/resume storage; it does not yet include PostgreSQL, jobs/applications or server roles. Planning PR #76 and recruiter PR #78 are open at this snapshot; no approval/merge is implied. Preserve future tests as NOT RUN and log actual AI use, human time and remaining dependencies. Do not treat the historical in-memory contract or validation counts below as current.
+
 ## Project state
 
 - Course/product: SOEN 341 Fall 2026 / CareerConnect
