@@ -2,6 +2,8 @@
 
 Recorded 2026-10-22 for #45/#38. This status note does not assert a team meeting took place.
 
+At Tudor's request, [Sprint 2 minutes](SPRINT_2_DISCORD_MINUTES.md) are now prepared entirely from the supplied Discord conversation using the repository's minutes structure. They cover asynchronous planning/coordination. The synchronous-meeting/date gaps below remain unknown rather than blocking this discussion record.
+
 ## Sources actually supplied
 
 - Tudor initially supplied Ahmad's two task-allocation messages without their original Discord timestamps. The later Sprint 2 export establishes the allocation block at October 8, 2026, 20:09, and a Tudor mention at 20:13; the source does not state its timezone.

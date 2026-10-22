@@ -65,4 +65,6 @@ Live issue inspection confirmed all twelve deferred specifications #58-59/#64-67
 
 No synchronous Sprint 2 meeting record was found in the inspected main. The first supplied Discord export was September-only. A later Sprint 2 export now supports the October 8 task-allocation block and an asynchronous coordination record: `docs/meetings/SPRINT_2_DISCORD_COORDINATION.md`. It confirms Ahmad's specific delegation allowing Maliheh to review/merge #77 after checks passed. This explains the already-verified GitHub approval/merge; it does not authorize additional merges.
 
+At Tudor's request, the source is also organized as minutes in `docs/meetings/SPRINT_2_DISCORD_MINUTES.md`, covering the template's agenda, participation evidence, AI discussion, decisions, actions and risks. The minutes document asynchronous discussion; no synchronous attendance or missing calendar dates are invented.
+
 David and Haroune supplied qualitative plans (a free day/possible next-day continuation, and a midterm/next-day intention). No numeric capacity or actual hours are supplied; other members' availability remains unknown. Later source timestamps say "Hier" and cannot be assigned exact dates from this export. See `docs/meetings/SPRINT_2_RECORD_STATUS.md`. No synchronous meeting, additional completion, new approval or Moodle submission is claimed.
