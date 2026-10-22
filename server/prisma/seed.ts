@@ -1,0 +1,47 @@
+import { scrypt, randomBytes } from "node:crypto";
+import { promisify } from "node:util";
+import { createDatabase } from "../src/database.js";
+
+const derive = promisify(scrypt);
+const db = createDatabase();
+const password = "Demo-password-123";
+
+const upsertUser = async (input: { id: string; email: string; fullName: string; role: "job_seeker" | "recruiter"; companyName?: string }) => {
+  const salt = randomBytes(16).toString("hex");
+  const hash = (await derive(password, salt, 64) as Buffer).toString("hex");
+  await db.query(
+    `INSERT INTO "User" (id, email, "fullName", "passwordSalt", "passwordHash", role, "companyName", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())
+     ON CONFLICT (email) DO UPDATE SET "fullName" = EXCLUDED."fullName", role = EXCLUDED.role, "companyName" = EXCLUDED."companyName", "updatedAt" = NOW()`,
+    [input.id, input.email, input.fullName, salt, hash, input.role, input.companyName ?? null]
+  );
+  if (input.role === "job_seeker") {
+    await db.query(
+      `INSERT INTO "Profile" (id, "userId", "fullName", headline, location, skills, "createdAt", "updatedAt")
+       VALUES (gen_random_uuid(), $1, $2, 'Software engineering student', 'Montreal, QC', ARRAY['TypeScript', 'Testing'], NOW(), NOW())
+       ON CONFLICT ("userId") DO NOTHING`, [input.id, input.fullName]
+    );
+  }
+};
+
+const recruiterId = "10000000-0000-4000-8000-000000000001";
+await upsertUser({ id: recruiterId, email: "recruiter@example.com", fullName: "Synthetic Recruiter", role: "recruiter", companyName: "CareerConnect Demo Labs" });
+await upsertUser({ id: "10000000-0000-4000-8000-000000000002", email: "jobseeker@example.com", fullName: "Synthetic Job Seeker", role: "job_seeker" });
+
+const jobs = [
+  ["20000000-0000-4000-8000-000000000001", "Junior TypeScript Developer", "Montreal, QC", "Software", "Build accessible web features with a collaborative product team.", "Hybrid", "active", "2026-10-20T12:00:00Z"],
+  ["20000000-0000-4000-8000-000000000002", "Quality Assurance Intern", "Toronto, ON", "Quality Assurance", "Create reliable automated tests for candidate workflows.", "Remote", "active", "2026-10-19T12:00:00Z"],
+  ["20000000-0000-4000-8000-000000000003", "Archived Demo Role", "Montreal, QC", "Software", "A closed posting used to verify public visibility rules.", "On-site", "closed", "2026-10-18T12:00:00Z"]
+] as const;
+for (const job of jobs) {
+  await db.query(
+    `INSERT INTO "Job" (id, "ownerId", title, "companyName", location, category, description, "workplaceType", status, "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, 'CareerConnect Demo Labs', $4, $5, $6, $7, $8, $9, $9)
+     ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, location = EXCLUDED.location, category = EXCLUDED.category,
+       description = EXCLUDED.description, "workplaceType" = EXCLUDED."workplaceType", status = EXCLUDED.status, "updatedAt" = NOW()`,
+    [job[0], recruiterId, job[1], job[2], job[3], job[4], job[5], job[6], job[7]]
+  );
+}
+
+console.log("Seeded synthetic recruiter, job seeker, and representative jobs. Demo password: Demo-password-123");
+await db.end();

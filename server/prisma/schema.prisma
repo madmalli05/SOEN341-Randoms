@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  job_seeker
+  recruiter
+}
+
+enum JobStatus {
+  active
+  closed
+}
+
+enum ApplicationStatus {
+  Applied
+  UnderReview @map("Under Review")
+  Interview
+  Offered
+  Rejected
+}
+
+model User {
+  id                  String                   @id @default(uuid()) @db.Uuid
+  email               String                   @unique
+  fullName            String
+  passwordSalt        String
+  passwordHash        String
+  role                UserRole                 @default(job_seeker)
+  companyName         String?
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+  profile             Profile?
+  resumes             Resume[]
+  jobs                Job[]
+  applications        Application[]            @relation("CandidateApplications")
+  statusChanges       ApplicationStatusEvent[] @relation("StatusChangedBy")
+  sessions            Session[]
+
+  @@index([role])
+}
+
+model Session {
+  tokenHash String   @id
+  userId    String   @db.Uuid
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Profile {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  fullName  String
+  headline  String   @default("")
+  location  String   @default("")
+  skills    String[] @default([])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Resume {
+  id               String          @id @default(uuid()) @db.Uuid
+  ownerId          String          @db.Uuid
+  currentVersionId String?         @unique @db.Uuid
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  deletedAt        DateTime?
+  owner            User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  currentVersion   ResumeVersion?  @relation("CurrentResumeVersion", fields: [currentVersionId], references: [id], onDelete: Restrict)
+  versions         ResumeVersion[] @relation("ResumeVersions")
+
+  @@index([ownerId, deletedAt])
+}
+
+model ResumeVersion {
+  id           String        @id @default(uuid()) @db.Uuid
+  resumeId     String        @db.Uuid
+  originalName String
+  mimeType     String
+  size         Int
+  storageKey   String        @unique
+  createdAt    DateTime      @default(now())
+  resume       Resume        @relation("ResumeVersions", fields: [resumeId], references: [id], onDelete: Cascade)
+  currentFor   Resume?       @relation("CurrentResumeVersion")
+  applications Application[]
+
+  @@index([resumeId, createdAt])
+}
+
+model Job {
+  id            String        @id @default(uuid()) @db.Uuid
+  ownerId       String        @db.Uuid
+  title         String
+  companyName   String
+  location      String
+  category      String
+  description   String
+  workplaceType String?
+  status        JobStatus     @default(active)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  owner         User          @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  applications  Application[]
+
+  @@index([status, createdAt, id])
+  @@index([ownerId, status])
+  @@index([location])
+  @@index([category])
+}
+
+model Application {
+  id              String                   @id @default(uuid()) @db.Uuid
+  candidateId     String                   @db.Uuid
+  jobId           String                   @db.Uuid
+  resumeVersionId String                   @db.Uuid
+  coverLetter     String?
+  status          ApplicationStatus        @default(Applied)
+  submittedAt     DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+  candidate       User                     @relation("CandidateApplications", fields: [candidateId], references: [id], onDelete: Restrict)
+  job             Job                      @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  resumeVersion   ResumeVersion            @relation(fields: [resumeVersionId], references: [id], onDelete: Restrict)
+  statusHistory   ApplicationStatusEvent[]
+
+  @@unique([candidateId, jobId])
+  @@index([jobId, submittedAt])
+  @@index([candidateId, submittedAt])
+  @@index([resumeVersionId])
+}
+
+model ApplicationStatusEvent {
+  id            String            @id @default(uuid()) @db.Uuid
+  applicationId String            @db.Uuid
+  status        ApplicationStatus
+  changedAt     DateTime          @default(now())
+  changedById   String?           @db.Uuid
+  application   Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  changedBy     User?             @relation("StatusChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([applicationId, changedAt])
+}

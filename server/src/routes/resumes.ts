@@ -18,27 +18,30 @@ const upload = multer({
     callback(null, true);
   }
 });
+const isUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 
 export const resumesRouter = Router();
 
-resumesRouter.get("/", (_request, response) => {
-  response.json(response.locals.stores.resumeStore.list());
+resumesRouter.get("/", async (_request, response) => {
+  response.json(await response.locals.stores.resumeStore.list());
 });
 
-resumesRouter.post("/", upload.single("resume"), (request, response) => {
+resumesRouter.post("/", upload.single("resume"), async (request, response) => {
   if (!request.file) {
     response.status(400).json({ error: "Choose a PDF or DOCX resume." });
     return;
   }
-  response.status(201).json(response.locals.stores.resumeStore.add(request.file));
+  response.status(201).json(await response.locals.stores.resumeStore.add(request.file));
 });
 
-resumesRouter.post("/:id/versions", upload.single("resume"), (request, response) => {
+resumesRouter.post("/:id/versions", upload.single("resume"), async (request, response) => {
   if (!request.file) {
     response.status(400).json({ error: "Choose a PDF or DOCX resume." });
     return;
   }
-  const updated = response.locals.stores.resumeStore.replace(request.params.id, request.file);
+  const id = String(request.params.id);
+  if (!isUuid(id)) { response.status(404).json({ error: "Resume not found." }); return; }
+  const updated = await response.locals.stores.resumeStore.replace(id, request.file);
   if (!updated) {
     response.status(404).json({ error: "Resume not found." });
     return;
@@ -46,8 +49,10 @@ resumesRouter.post("/:id/versions", upload.single("resume"), (request, response)
   response.json(updated);
 });
 
-resumesRouter.get("/:id/versions/:versionId/content", (request, response) => {
-  const version = response.locals.stores.resumeStore.getVersion(request.params.id, request.params.versionId);
+resumesRouter.get("/:id/versions/:versionId/content", async (request, response) => {
+  const id = String(request.params.id); const versionId = String(request.params.versionId);
+  if (!isUuid(id) || !isUuid(versionId)) { response.status(404).json({ error: "Resume version not found." }); return; }
+  const version = await response.locals.stores.resumeStore.getVersion(id, versionId);
   if (!version) {
     response.status(404).json({ error: "Resume version not found." });
     return;
@@ -62,8 +67,9 @@ resumesRouter.get("/:id/versions/:versionId/content", (request, response) => {
   response.send(version.content);
 });
 
-resumesRouter.delete("/:id", (request, response) => {
-  if (!response.locals.stores.resumeStore.remove(request.params.id)) {
+resumesRouter.delete("/:id", async (request, response) => {
+  const id = String(request.params.id);
+  if (!isUuid(id) || !await response.locals.stores.resumeStore.remove(id)) {
     response.status(404).json({ error: "Resume not found." });
     return;
   }
