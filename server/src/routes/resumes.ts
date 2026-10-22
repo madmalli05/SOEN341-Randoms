@@ -38,7 +38,7 @@ resumesRouter.post("/:id/versions", upload.single("resume"), (request, response)
     response.status(400).json({ error: "Choose a PDF or DOCX resume." });
     return;
   }
-  const updated = response.locals.stores.resumeStore.replace(request.params.id, request.file);
+  const updated = response.locals.stores.resumeStore.replace(String(request.params.id), request.file);
   if (!updated) {
     response.status(404).json({ error: "Resume not found." });
     return;
@@ -69,4 +69,3 @@ resumesRouter.delete("/:id", (request, response) => {
   }
   response.status(204).send();
 });
-

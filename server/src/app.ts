@@ -179,13 +179,15 @@ export const createApp = (auth = new AuthStore(), dataDirectory?: string) => {
     next();
   };
 
-  app.get("/api/resumes/:id/versions/:versionId/content", (request, response) => {
+  app.get("/api/resumes/:id/versions/:versionId/content", (request, response, next) => {
     const account = response.locals.account;
+    if (account.role !== "recruiter") {
+      next();
+      return;
+    }
     const resumeId = String(request.params.id);
     const versionId = String(request.params.versionId);
-    const candidateId = account.role === "recruiter"
-      ? applicationStore.candidateForResume(account.id, resumeId, versionId)
-      : account.id;
+    const candidateId = applicationStore.candidateForResume(account.id, resumeId, versionId);
     const version = candidateId && stores.get(candidateId)?.resumeStore.getVersion(resumeId, versionId);
     if (!version) {
       response.status(404).json({ error: "Resume version not found." });
@@ -199,6 +201,13 @@ export const createApp = (auth = new AuthStore(), dataDirectory?: string) => {
   });
 
   app.use("/api/profile", jobSeekerOnly, profileRouter);
+  app.delete("/api/resumes/:id", jobSeekerOnly, (request, response, next) => {
+    if (applicationStore.isResumeReferenced(String(request.params.id))) {
+      response.status(409).json({ error: "This resume is attached to an application and cannot be removed." });
+      return;
+    }
+    next();
+  });
   app.use("/api/resumes", jobSeekerOnly, resumesRouter);
 
   app.use("/api", createApplicationRouter(
