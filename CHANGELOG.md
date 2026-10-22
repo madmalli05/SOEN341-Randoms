@@ -2,6 +2,12 @@
 
 All meaningful repository changes are recorded here. Dates use UTC.
 
+## 2026-10-22
+
+- Proposed #45 shared workspace navigation, role-gated recruiter page loading and six navigation regression cases without duplicating owner pages.
+- Added dated Sprint 2 delivery/record audit, owner integration handoff, one-page progress report and Tudor's genuine current-session contribution/AI evidence.
+- Preserved incomplete feature/test/review status; documented exact Project and milestone cleanup steps where the connection cannot edit them.
+
 ## 2026-09-27
 
 ### Changed

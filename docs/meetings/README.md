@@ -16,3 +16,5 @@ Each record must include:
 - Next meeting
 
 Do not claim a meeting occurred unless attendees confirm it. Copy MEETING_MINUTES_TEMPLATE.md for each real meeting.
+
+For the 2026-10-22 Sprint 2 evidence audit, see [record status](SPRINT_2_RECORD_STATUS.md). That file identifies missing records and supplied communication sources; it is not a meeting record.

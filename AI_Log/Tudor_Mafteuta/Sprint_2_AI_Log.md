@@ -1,0 +1,131 @@
+# Tudor Mafteuta - Sprint 2 AI Usage Log
+
+Team member/responsible person: Tudor Mafteuta (`tudormafteuta`). Project: CareerConnect. Date: 2026-10-22. Tool: Codex desktop assistant, GitHub connector, local Node/Jest/TypeScript/Vite, browser automation, Python/reportlab PDF export. Related: #45, #38, #76; integration branch `feature/issue-45-app-integration`.
+
+This log records the actual current session. It is not a reconstruction of earlier Sprint 2 chats. Output summaries and reflections below are assistant-authored; Tudor's independent review/understanding and personal reflection are pending. No human hours, teammate approval or meeting attendance are inferred from agent activity.
+
+## AI-001 - Repository access and task authorization
+
+Purpose: identify the private repository and Tudor's assigned Sprint 2 scope; inspect current evidence before changing shared navigation or tracking.
+
+### Complete substantive task prompt
+
+The following preserves the user-supplied wording; chat display escaping and line wrapping are normalized. The September Discord export was supplied as a separate attachment, not reproduced as invented Sprint 2 minutes.
+
+```text
+Ok fine lets start working on sprint 2 heres the sprint 2 doc ill show you the discord messages where ahmad assings me my tasks and the full discord chat for reference
+
+First message from ahmad
+
+Tudor — issue #45 and shared tracker #38
+In this existing CareerConnect project chat, finish my Sprint 2 integration/tracking work in https://github.com/madmalli05/SOEN341-Randoms — issue #45, “Sprint 2 — Tudor: app integration, project tracking and delivery records,” and shared tracker #38. Inspect current repo, issues #38/#45, PR #76, milestone, and Project board first.
+
+Integrate the feature pages through client/src/App.tsx, including role-gated recruiter navigation, without duplicating the feature owners’ pages. Maintain the shared plan and Project board with the seven assigned tasks #39–45, correct owners/statuses, and truthful evidence. Audit the Sprint 2 milestone: keep only Sprint 2 deliverables in it. Leave future specs #58–59, #64–67, and #70–75 open and labeled future-sprint/NOT RUN, and remove their Sprint 2 milestone assignment if they are not Sprint 2 scope. Do not close deferred stories or mark unrun tests complete. Keep the existing milestone due Oct 26, 2026; do not create another.
+
+Update meeting minutes, actual contribution records and genuine AI-log/PDF evidence according to repo instructions; never invent hours, discussion, approvals, or completed work. Prepare/check the one-page six-section Sprint 2 report from verified repository evidence. Record incomplete items honestly. Do not merge members’ PRs without their assigned review/approval process.
+
+If GitHub Project/milestone edits are unavailable, give me exact steps:
+1) For an issue: open it → right sidebar “Milestone” → select “Sprint 2 — Core Features & Deliverables” if it belongs in Sprint 2 and is missing; for deferred future specs select “No milestone.”
+2) Open https://github.com/users/madmalli05/projects/1 → use “Add item” to search `SOEN341-Randoms#45` (or the missing assigned task) → add it if absent → set its Status field or move the card to the matching column. Only set Done after verified completion.
+Return integration PR, files, board/milestone changes or exact clicks, report/minutes/log paths, and remaining blockers.
+
+Second message from ahmad
+
+1. Tudor @tudor3808
+   - Make sure you have sent your assigned prompt to your existing project ChatGPT conversation.
+   - Complete #45: connect feature pages/navigation, synchronize the board/milestone and prepare the final report/records.
+   - Arrange teammate review of planning PR #76: https://github.com/madmalli05/SOEN341-Randoms/pull/76.
+   - Open your integration PR linked to #45 and request David’s review.
+   - Review David’s QA PR when ready.
+
+Now the full discord convo
+
+Let me know if also want the sprint 1 requirments document for reference
+```
+
+Other task inputs: user shared `https://github.com/madmalli05/SOEN341-Randoms` through @GitHub; later attached `SOEN341_CareerConnect_Sprint2 (1).pdf`. No separate substantive instruction accompanied that PDF upload.
+
+### Relevant generated output
+
+The assistant inspected the current README, full main tree, CONTRIBUTING, AI_COLLABORATION, AI log instructions, process/minute/contribution records, issues #38-78, branches, PR #76, #77 review/merge, #78 files and CI. Main was fixed at `6d85c9a5b2ca12450fcabdb76351feacb276d6d2`. #77 was merged and approved by Maliheh; #76 and #78 were open. No #40/#41/#42/#44 delivery PR was present in the inspected snapshot. The official PDF requires the first three feature groups, starting the recruiter fourth group, two acceptance issues per story, contribution time, AI records, minutes, CI and a one-page six-section report. It supplies no submission date.
+
+### AI-suggested content and implementation decision
+
+Modified/adopted by the assistant for this PR: build the shared shell on main, mount Ahmad's existing ProfilePage, discover owner-exported pages only when their files exist, and show truthful pending states meanwhile. Do not copy unreviewed #78 features or silently adopt its recruiter signup policy. Keep #45 open until remaining integrations, review and records are complete. Tudor's acceptance remains pending.
+
+### Validation and limits
+
+Compared the supplied PDF text with #38/#45 and #76's proposed Sprint Plan/API contract/acceptance matrix. Read complete relevant PDF pages. Tried the Project URL through the connector (unsupported) and browser (signed out/private 404); no board state or mutation is claimed. The milestone can be read from issue metadata, but the connector exposes no explicit clear operation. No teammate PR was merged.
+
+### Reflection
+
+Assistant observation: the main README/handoff and some task statuses are older than the actual merge evidence. A fixed SHA and direct PR/CI evidence prevent reporting planned or stale work as completed. Tudor must add their own reflection after reviewing the sources.
+
+## AI-002 - Clarification, implementation and validation
+
+Purpose: record actual human time, create navigation without duplicating feature work, and verify behavior.
+
+### Complete clarification exchange
+
+Assistant question:
+
+```text
+I received the Discord text and Ahmad’s assignments, but no separate Sprint 2 requirements document. Please attach it when you can. For your contribution record, what time have you actually spent on Sprint 2 so far, and have there been any Sprint 2 meetings or availability decisions beyond the messages provided? Leave unknown details unknown.
+```
+
+User answer:
+
+```text
+Attached it. And so far 0 time spent we just discussed on discord thats all.
+```
+
+### Relevant generated output
+
+Changed App.tsx to provide candidate workspace navigation and recruiter-only dashboard navigation based on the authenticated server role; resets navigation across account changes; keeps logout failures visible; uses Suspense/error recovery. Exported a shared optional User.role type in api.ts. main.tsx supplies featurePages.tsx, which maps JobsPage, ApplicationsPage and RecruiterDashboard (named/default exports) using Vite's file discovery. No feature owner page, backend role policy, database schema, job application workflow or recruiter feature was rewritten. Added six navigation tests and matching navigation styles. Source details: `docs/sprint-2/INTEGRATION_HANDOFF.md`.
+
+### Modifications / decisions
+
+- Missing pages use a plain pending state; no completed jobs/application feature is claimed.
+- Keep browser registry outside App so Jest shell tests can inject fixture pages without depending on import.meta.
+- Recruiter UI is gated by authenticated server role; current main lacks that role field, so a real recruiter flow remains an integration dependency. Fixture tests do not prove backend authorization.
+- Page exceptions leave navigation usable. Switching sections resets page-local state; jobId handoff awaits actual #41/#42 interfaces.
+- Preserve #78 for its assigned review and explicitly document shared-file/policy overlaps.
+
+### Actual validation
+
+- Installed locked dependencies using local npm 11.21.1 and `npm ci --ignore-scripts`.
+- Initial sandbox `npm test`: all server cases hit loopback EACCES; not interpreted as product defects. Authorized local-socket rerun: **28/28 server tests and 11/11 client tests passed**, including six new navigation cases.
+- `npm run build`: server TypeScript and client TypeScript/Vite passed, Vite 7.3.6. Environment: Windows, Node v24.19.0.
+- Browser using synthetic account: registration, profile, Jobs pending state, Applications pending state, return to profile, refresh and logout checked. First attempt at 127.0.0.1 hit the existing origin policy; used the configured localhost origin successfully without weakening the policy.
+- Screenshots saved for profile navigation and pending Jobs. This is not the full integrated acceptance/demo, and no acceptance issue was closed by the assistant.
+
+### Reflection
+
+Assistant observation: explicit missing-page handling allows honest integration progress while dependencies are unavailable. Server-role enforcement and durable application flows must still be tested after their owners' work is approved. Tudor has not yet supplied human review, personal reflection or current-session human hours.
+
+## AI-003 - Tracking and delivery records
+
+Purpose: reconcile plan/board/milestone expectations, prepare a truthful six-section report and export this real session evidence.
+
+### Prompt
+
+Same substantive task prompt as AI-001 and clarification as AI-002; no additional invented user prompts.
+
+### Relevant generated output
+
+- Requested David (DaveUngu) as reviewer on planning PR #76, confirmed by connector response. This is a request, not an approval.
+- Added NOT RUN labels alongside existing future-sprint/acceptance-test on #58/#59/#64-67/#70-75, leaving them open and preserving execution records.
+- Prepared DELIVERY_AUDIT with all seven actual assignees, evidence-based recommended statuses, proposed points/dates, personal-record inventory and exact Project/milestone clicks. All seven tasks already had expected owners and milestone 1. Deferred specs still need milestone removal through GitHub UI; no removal is claimed.
+- Prepared SUMMARY_REPORT.md/PDF as a one-page progress draft. Unmerged work, missing feature flow, future innovation, incomplete records and date verification are explicit.
+- Prepared `docs/meetings/SPRINT_2_RECORD_STATUS.md` as an evidence status note, not fictional meeting minutes. The supplied export is September-only. Created Tudor's personal contribution log with 0 prior hours and current-session time unreported.
+- Updated shared tracker/task with dated evidence and outstanding blockers, keeping both open. Prepared an issue-linked integration PR and requested David's review; follow the PR for actual outcome.
+
+### Validation / decisions
+
+Compared assignment lists and scope against current issues, main tree, #76/#78 and official Sprint 2 PDF. Preserved existing milestone 1 due value `2026-10-26T00:00:00Z`; created no new milestone. No hours, October meeting attendance, team policy agreement, teammate PR approval or Moodle submission was invented. The initial oversized local write was rejected by automatic size review; smaller local file writes succeeded. PDFs are generated from the Markdown source, checked for one-page report length and visually rendered before delivery.
+
+Decision: assistant-generated implementation and records are proposed for teammate/Tudor review. Future specifications remain NOT RUN. Remaining external edits/feature dependencies are blockers, not completed work.
+
+### Reflection
+
+Assistant observation: a progress report can satisfy the required six-section structure while acknowledging missing delivery evidence. Final submission needs confirmed human time, actual team records, owner integrations, acceptance evidence, board synchronization and review. Tudor must review this log for completeness and supply their own reflection before presenting it as a final personal report.

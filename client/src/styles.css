@@ -56,3 +56,7 @@ footer { color: #7a847d; font-size: .78rem; text-align: center; margin-top: 26px
 .auth-switch { width: 100%; padding: 14px 4px; margin-top: 12px; background: transparent; color: #1b5036; }
 .account-bar { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 16px; padding: 16px 24px; background: #e1eee5; }
 .account-bar button { padding: 10px 16px; color: #1b5036; background: white; }
+.workspace-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px 20px; background: #f4f7f3; }
+.workspace-nav button { padding: 12px 18px; background: #e1eee5; color: #1b5036; }
+.workspace-nav button[aria-current="page"] { background: #1b5036; color: white; }
+.workspace-nav button:focus-visible { outline: 3px solid #25835a; outline-offset: 3px; }
