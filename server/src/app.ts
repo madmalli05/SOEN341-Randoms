@@ -2,7 +2,7 @@ import cors from "cors";
 import express, { type ErrorRequestHandler, type RequestHandler } from "express";
 import multer from "multer";
 import { z } from "zod";
-import { AuthStore, publicUser, type UserRole } from "./auth.js";
+import { AuthStore, publicUser } from "./auth.js";
 import { database, type Database } from "./database.js";
 import { ApplicationRepository } from "./repositories/applications.js";
 import { JobRepository } from "./repositories/jobs.js";
@@ -89,7 +89,7 @@ export const createApp = (options: AppOptions = {}) => {
       return;
     }
     const { fullName, email, password, role, companyName } = parsed.data;
-    const account = await auth.register(fullName, email, password, role as UserRole, companyName);
+    const account = await auth.register(fullName, email, password, role, companyName);
     if (!account) {
       response.status(409).json({ error: "An account with this email already exists." });
       return;

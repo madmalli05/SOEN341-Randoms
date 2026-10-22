@@ -14,10 +14,13 @@ npm ci
 npm run db:generate
 npm run db:migrate
 npm run db:seed
+npm run seed:recruiter --workspace server -- recruiter@example.com "Example Company"
 npm run dev
 ```
 
 The synthetic seed is repeatable. It creates `recruiter@example.com`, `jobseeker@example.com`, representative active/closed jobs and the demo-only password `Demo-password-123`. Normal startup after the first run is `docker compose up -d postgres` followed by `npm run dev`. Verify `GET http://localhost:3001/api/health` and the Vite-proxied `GET http://localhost:5173/api/health`.
+
+Recruiter accounts require a company name. It is stored with the account and applied automatically to every posting; it cannot be overridden per posting. Recruiter accounts are directed to the recruiter dashboard and cannot access `/api/profile` or the job-seeker resume library. Job seekers retain the profile/resume workflow.
 
 ## Test database and deliberate resets
 

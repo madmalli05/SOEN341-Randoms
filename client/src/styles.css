@@ -61,7 +61,20 @@ footer { color: #7a847d; font-size: .78rem; text-align: center; margin-top: 26px
 .workspace-nav button { padding: 12px 18px; background: #e1eee5; color: #1b5036; }
 .workspace-nav button[aria-current="page"] { background: #1b5036; color: white; }
 .workspace-nav button:focus-visible { outline: 3px solid #25835a; outline-offset: 3px; }
-.role-choice > span { display: flex; align-items: center; gap: 10px; color: #19211c; font-size: .9rem; }
-.role-choice input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: #1b5036; }
-.role-choice small { font-weight: 500; }
+.signup-role-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 24px; padding: 4px; border: 1px solid #cbd5cc; border-radius: 13px; background: #f3f5ef; }
+.signup-role-toggle button { min-height: 42px; padding: 9px 10px; border: 1px solid transparent; border-radius: 9px; color: #526157; background: transparent; font-size: .82rem; }
+.signup-role-toggle button.active { border-color: #1b4d3e; color: white; background: #1b4d3e; box-shadow: 0 2px 7px rgba(27,77,62,.18); }
+.signup-role-toggle button:focus-visible, .password-visibility:focus-visible { outline: 2px solid #1b4d3e; outline-offset: 2px; }
+.password-control { margin-bottom: 18px; }
+.password-control > label { margin-bottom: 8px; }
+.password-field { position: relative; display: block; width: 100%; }
+.password-field input { padding-right: 48px; }
+.password-visibility { position: absolute; top: 50%; right: 8px; display: grid; width: 34px; height: 34px; place-items: center; transform: translateY(-50%); border-radius: 8px; color: #1b4d3e; background: transparent; }
+.password-visibility:hover { background: #edf4ed; }
+.password-visibility svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.password-requirements { display: grid; gap: 7px; margin: -8px 0 20px; padding: 0; color: #737e76; font-size: .78rem; font-weight: 550; list-style: none; }
+.password-requirements li { display: flex; align-items: center; gap: 8px; }
+.password-requirements li > span { display: grid; width: 17px; height: 17px; place-items: center; border: 1px solid #a8b4aa; border-radius: 50%; font-size: .7rem; }
+.password-requirements li.valid { color: #1b4d3e; }
+.password-requirements li.valid > span { border-color: #1b4d3e; color: white; background: #1b4d3e; }
 @media (max-width: 600px) { .account-bar { justify-content: center; } }
