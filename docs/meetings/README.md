@@ -18,3 +18,5 @@ Each record must include:
 Do not claim a meeting occurred unless attendees confirm it. Copy MEETING_MINUTES_TEMPLATE.md for each real meeting.
 
 For the 2026-10-22 Sprint 2 evidence audit, see [record status](SPRINT_2_RECORD_STATUS.md). That file identifies missing records and supplied communication sources; it is not a meeting record.
+
+The later [Sprint 2 Discord coordination record](SPRINT_2_DISCORD_COORDINATION.md) documents the supplied October allocation/follow-up discussion, including its relative-date limitations. It is an asynchronous discussion record, not a synchronous meeting attendance record.
