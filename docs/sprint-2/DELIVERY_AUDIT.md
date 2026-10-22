@@ -57,7 +57,11 @@ Main CI at `6d85c9a` passed: https://github.com/madmalli05/SOEN341-Randoms/actio
 | Soudabeh | No Sprint 2 personal log/PDF found in inspected main/open delivery PRs | Same. |
 | Maliheh | #78: `docs/contributions/Maliheh_Sharafi_Sprint2.md`, `AI_Log/Maliheh_Sharafi/Sprint_2_AI_Log.md` | In open PR; no matching Sprint 2 PDF among its changed files. Validate her recorded time/AI evidence rather than adopting it as Tudor's. |
 | David | No Sprint 2 personal log/PDF or QA PR found at snapshot | Actual QA results, time, AI source/PDF and demo evidence needed. |
-| Tudor | This branch: `docs/contributions/Tudor_Mafteuta_Sprint2.md`, personal AI Markdown/PDF | Reported 0 prior hours; current-session human time and understanding/reflection still need Tudor's confirmation. |
+| Tudor | This branch: `docs/contributions/Tudor_Mafteuta_Sprint2.md`, personal AI Markdown/PDF | Subsequently reported approximately 2 hours total for doing the work and understanding it; no per-activity breakdown. Teammate review and personal reflection still pending. |
+
+### Subsequent manual cleanup verification
+
+Live issue inspection confirmed all twelve deferred specifications #58-59/#64-67/#70-75 now have no milestone, remain open and retain acceptance-test/future-sprint/NOT RUN labels. #39-45 retain the expected Sprint 2 milestone and assignees. Tudor confirmed completing the #39-45 Project status updates; those board statuses are user-confirmed, not independently read by the connector. The earlier click instructions are retained as the historical procedure and do not mean these cleanup actions are still unperformed.
 
 No synchronous Sprint 2 meeting record was found in the inspected main. The first supplied Discord export was September-only. A later Sprint 2 export now supports the October 8 task-allocation block and an asynchronous coordination record: `docs/meetings/SPRINT_2_DISCORD_COORDINATION.md`. It confirms Ahmad's specific delegation allowing Maliheh to review/merge #77 after checks passed. This explains the already-verified GitHub approval/merge; it does not authorize additional merges.
 
