@@ -1,7 +1,9 @@
-import { Component, type ComponentType, type FormEvent, type ReactNode, Suspense, useEffect, useState } from "react";
+import { Component, lazy, type ComponentType, type FormEvent, type ReactNode, Suspense, useEffect, useState } from "react";
 import { api, type User, type UserRole } from "./api";
 import { ProfilePage } from "./features/profile/ProfilePage";
-import { RecruiterDashboard } from "./features/recruiter/RecruiterDashboard";
+
+const RecruiterDashboard = lazy(() => import("./features/recruiter/RecruiterDashboard")
+  .then(({ RecruiterDashboard: dashboard }) => ({ default: dashboard })));
 
 export { ProfilePage } from "./features/profile/ProfilePage";
 
@@ -99,7 +101,7 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
   if (user) {
     const allowed: Page[] = user.role === "recruiter" ? ["recruiter"] : ["profile", "jobs", "applications"];
     const activePage = allowed.includes(page) ? page : allowed[0];
-    const Feature = activePage === "profile" ? ProfilePage : activePage === "recruiter" ? null : pages[activePage];
+    const Feature = activePage === "profile" ? ProfilePage : pages[activePage];
     return <>
       <nav className="account-bar" aria-label="Account">
         <span>Signed in as {user.email}</span>
@@ -112,7 +114,9 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
       <FeatureBoundary key={`${user.id}:${activePage}`}>
         <Suspense fallback={<main><p role="status">Loading {labels[activePage].toLowerCase()}…</p></main>}>
           {activePage === "recruiter"
-            ? <RecruiterDashboard role="recruiter" companyName={user.companyName} />
+            ? Feature
+              ? <Feature />
+              : <RecruiterDashboard role="recruiter" companyName={user.companyName} />
             : Feature
               ? <Feature />
               : <main><h1>{labels[activePage]}</h1><p role="status">This section is being prepared. Please check back soon.</p></main>}
