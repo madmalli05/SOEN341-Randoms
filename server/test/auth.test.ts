@@ -31,6 +31,7 @@ it("creates recruiter accounts when requested and denies access to job-seeker pr
     .expect(201);
 
   expect(registered.body).toMatchObject({ role: "recruiter", companyName: "Example Labs" });
+  await recruiter.get("/api/recruiter/jobs").expect(200, []);
   await recruiter.get("/api/profile").expect(403);
   await recruiter.put("/api/profile").send({}).expect(403);
   await recruiter.get("/api/resumes").expect(403);

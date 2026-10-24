@@ -7,7 +7,9 @@ const RecruiterDashboard = lazy(() => import("./features/recruiter/RecruiterDash
 
 export { ProfilePage } from "./features/profile/ProfilePage";
 
-export type FeaturePages = Partial<Record<"jobs" | "applications" | "recruiter", ComponentType>>;
+export type FeaturePages = Partial<Record<"jobs" | "applications", ComponentType>> & {
+  recruiter?: ComponentType<{ role: UserRole; companyName?: string }>;
+};
 type Page = "profile" | "jobs" | "applications" | "recruiter";
 const labels: Record<Page, string> = { profile: "Profile & resumes", jobs: "Jobs", applications: "My applications", recruiter: "Recruiter dashboard" };
 
@@ -101,7 +103,7 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
   if (user) {
     const allowed: Page[] = user.role === "recruiter" ? ["recruiter"] : ["profile", "jobs", "applications"];
     const activePage = allowed.includes(page) ? page : allowed[0];
-    const Feature = activePage === "profile" ? ProfilePage : pages[activePage];
+    const Feature = activePage === "profile" ? ProfilePage : activePage === "recruiter" ? null : pages[activePage];
     return <>
       <nav className="account-bar" aria-label="Account">
         <span>Signed in as {user.email}</span>
@@ -114,8 +116,8 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
       <FeatureBoundary key={`${user.id}:${activePage}`}>
         <Suspense fallback={<main><p role="status">Loading {labels[activePage].toLowerCase()}…</p></main>}>
           {activePage === "recruiter"
-            ? Feature
-              ? <Feature />
+            ? pages.recruiter
+              ? <pages.recruiter role="recruiter" companyName={user.companyName} />
               : <RecruiterDashboard role="recruiter" companyName={user.companyName} />
             : Feature
               ? <Feature />
