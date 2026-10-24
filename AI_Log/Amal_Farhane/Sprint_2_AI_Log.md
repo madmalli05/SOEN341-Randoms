@@ -33,3 +33,5 @@ Related files: client/src/features/jobs/* and docs/sprint-2/AMAL_JOBS_HANDOFF.md
 Additional environment validation: Vite served app HTML and the jobs source module. Prisma generation failed at its verified engine checksum download (403); no checksum bypass was used, and full database acceptance is not claimed. The generated local database configuration is ignored and is not included in this log.
 
 Server TypeScript build passed separately. Initial server tests stopped before Jest with ECONNREFUSED to the test database while the Docker image was downloading. This was not reported as a passed suite.
+
+Final retry: PostgreSQL became healthy. The next run prepared its schema but Jest had 5 failed suites / 0 tests because TEST_DATABASE_URL was not exported to that process. Codex exported the ignored local .env settings in the parent shell, then reran server tests: 5 suites / 34 tests passed (6.792 s). Focused JobsPage rerun: 7 tests passed (1.225 s). These supersede the setup failures for server test readiness, but not the unresolved Prisma engine-download restriction or missing application UI.

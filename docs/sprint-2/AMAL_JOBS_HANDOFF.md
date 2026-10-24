@@ -32,3 +32,16 @@ No human work hours, attendance, or acceptance have been inferred. This session'
 Additional environment checks: Vite started and HTTP GETs for `/` and `/src/features/jobs/JobsPage.tsx` succeeded. `npm run db:generate` was initially blocked by absent `.env`; after creating an ignored local configuration with generated local-only database passwords, the next attempt reached Prisma but failed fetching its engine SHA-256 checksum from `binaries.prisma.sh` (403 Forbidden). Checksum verification was preserved. The chained migrate/seed/full test/build commands therefore did not run. No live database/application acceptance is claimed.
 
 Separately, `npm run build --workspace server` passed. `npm run test --workspace server` failed in database preparation with ECONNREFUSED on port 5433 while the PostgreSQL image was still downloading; Jest did not execute. This is a setup failure, not a claimed application regression.
+
+### Final database retry
+
+Both PostgreSQL containers subsequently became healthy. An immediate retry prepared the test schema but Jest reported 5 failed suites / 0 tests because `.env` was loaded only in the preparation child process. Exporting the ignored local settings in the parent shell corrected this without changing repository code:
+
+```bash
+set -a
+source .env
+set +a
+npm run test --workspace server
+```
+
+Final result: **5 server suites / 34 tests passed** (6.792 s), including existing jobs API integration tests. Client remains **4 suites / 18 tests passed** (1.978 s); focused jobs rerun: **1 suite / 7 tests passed** (1.225 s). Server build also passed. Prisma generation remains blocked by the checksum endpoint, but the existing PostgreSQL test preparation applies the checked-in migration through `pg` and does not require that engine. Production database migration/seed/start and real application submission remain unverified.
