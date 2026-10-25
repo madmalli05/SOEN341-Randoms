@@ -1,6 +1,6 @@
 # CareerConnect server and PostgreSQL setup
 
-The server requires Node.js 20+ and PostgreSQL. Prisma owns the checked-in schema and migrations; application repositories use the PostgreSQL driver. Resume bytes remain in private filesystem storage while PostgreSQL stores ownership, metadata, immutable version references and application relations.
+The server requires Node.js `^20.19`, `^22.12`, or `>=24.0`, npm 10+, Docker Compose, and PostgreSQL 17. Prisma owns the checked-in schema and migrations; application repositories use the PostgreSQL driver. Resume bytes remain in private filesystem storage while PostgreSQL stores ownership, metadata, immutable version references and application relations.
 
 ## First run
 
@@ -12,7 +12,7 @@ cp .env.example .env
 docker compose up -d postgres postgres-test
 npm ci
 npm run db:generate
-npm run db:migrate
+npm run db:deploy
 npm run db:seed
 # Register the intended account through the public job-seeker flow first.
 npm run seed:recruiter --workspace server -- recruiter@example.com "Example Company"
@@ -25,14 +25,14 @@ Public registration always creates a job-seeker account. A trusted operator assi
 
 ## Test database and deliberate resets
 
-`TEST_DATABASE_URL` must name a database ending in `_test`. The test preparation script refuses any other database name, drops only that database's `public` schema, and reapplies the committed migration. Run:
+`TEST_DATABASE_URL` must name a database ending in `_test` and must differ from `DATABASE_URL`. The test preparation script refuses either unsafe configuration, then recreates only the test database's `public` schema and applies every checked-in Prisma migration SQL file in order. Run:
 
 ```sh
 docker compose up -d postgres-test
 npm test
 ```
 
-To deliberately reset development data, first back up anything needed, then run `npm run db:migrate -- --name reset` only when authoring a real migration. Do not point `TEST_DATABASE_URL` at the development database. `docker compose down` preserves development data; `docker compose down -v` deliberately removes the Docker volume.
+Normal schema updates use `npm run db:deploy` and preserve existing data. To deliberately erase and recreate the development schema, first back up anything needed, verify `DATABASE_URL`, then run `npm run db:reset`. Do not point `TEST_DATABASE_URL` at the development database. `docker compose down` preserves development data; `docker compose down -v` deliberately removes the Docker volume.
 
 ## Existing local data
 
@@ -45,6 +45,8 @@ npm run db:import-local --workspace server -- --apply
 
 Set `LEGACY_DATA_DIR` if the old `accounts.json` and `profile-resume/` directory are elsewhere. Set `CAREERCONNECT_DATA_DIR` for the destination. Preflight verifies every referenced resume file before writing. Apply copies bytes without overwriting existing files, imports existing salted scrypt hashes, and keeps originals unchanged. Back up private data before any migration.
 
+Relative `CAREERCONNECT_DATA_DIR` values are resolved from the `server` workspace. The checked-in example uses `data`, which stores bytes under `server/data/resume-files`. Existing local `.env` files are not overwritten; retain their current path until their private files have been backed up or deliberately moved.
+
 ## Repository contracts
 
 - `AuthStore` persists users and hashed session tokens and exposes authenticated `id`, `role`, and optional `companyName`.
@@ -53,7 +55,29 @@ Set `LEGACY_DATA_DIR` if the old `accounts.json` and `profile-resume/` directory
 - `ApplicationRepository` supplies candidate/job uniqueness, immutable resume-version references, applicant summaries and transactional status history.
 - The five database status values are `Applied`, `Under Review`, `Interview`, `Offered`, and `Rejected`.
 
-Public jobs return `{ jobs, pagination: { page, limit, total, totalPages } }`.
+Public jobs return:
+
+```json
+{
+  "jobs": [
+    {
+      "id": "opaque-uuid",
+      "title": "Junior TypeScript Developer",
+      "companyName": "CareerConnect Demo Labs",
+      "location": "Montreal, QC",
+      "category": "Software",
+      "description": "...",
+      "workplaceType": "Hybrid",
+      "status": "active",
+      "createdAt": "2026-10-20T12:00:00.000Z",
+      "updatedAt": "2026-10-20T12:00:00.000Z"
+    }
+  ],
+  "pagination": { "page": 1, "limit": 20, "total": 1, "totalPages": 1 }
+}
+```
+
+`keyword`, `location`, and `category` combine case-insensitively. `page` starts at 1 and `limit` is 1–100. Invalid pagination returns 400; invalid, missing, and closed job details return 404.
 
 ## Recruiter and application APIs
 

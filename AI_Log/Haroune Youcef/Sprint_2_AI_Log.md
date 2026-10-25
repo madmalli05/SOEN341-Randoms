@@ -30,7 +30,7 @@ The attached prompt asked Codex to complete CareerConnect Sprint 2 issue #40, �
 
 ### Relevant AI response
 
-Codex inspected `main`, the repository instructions, package scripts and fetched the Git refs for PRs #76–#79. It found PR #76 and #77 merged, PR #78 and #79 unmerged, no existing Haroune Sprint 2 branch, and no separate Amal/David implementation branch visible through remote refs. GitHub REST/GraphQL metadata calls returned 403.
+Codex inspected `main`, the repository instructions, package scripts and fetched the Git refs for PRs #76–#79. It initially reported PR #76 and #77 merged, PR #78 and #79 unmerged, no existing Haroune Sprint 2 branch, and no separate Amal/David implementation branch visible through remote refs. GitHub REST/GraphQL metadata calls returned 403. **Correction recorded October 25, 2026:** PR #76 was not merged; its current head is not an ancestor of `main`.
 
 Codex created `feature/issue-40-postgres-foundation`, added the Prisma schema and SQL migration, PostgreSQL repositories, database-backed hashed sessions, profile/resume metadata persistence with filesystem bytes, public jobs endpoints, Docker Compose, separate test database safeguards, controlled seed data, a dry-run-first legacy import, CI PostgreSQL setup, integration tests, setup/handoff documentation and this log. It documented that PR #78's public recruiter signup conflicts with the agreed role boundary.
 
@@ -62,3 +62,67 @@ Pending Haroune's review. No human acceptance, peer approval or independent vali
 ### Reflection
 
 The database boundary affects every Sprint 2 feature, so checking live branches first exposed a concrete conflict: PR #78 allowed recruiter self-registration and created parallel in-memory stores. Publishing shared repository interfaces and an explicit handoff reduces that integration risk. The test-database name guard is necessary because schema resets are destructive. The engine-download block also reinforced that checksum verification should be preserved and reported instead of bypassed.
+
+## Entry AI-002
+
+**Task ID/Title:** #40 — merged-foundation verification and integration follow-up
+**Date:** October 25, 2026
+**Purpose of AI Use:** Clean setup verification, shared-interface review, application implementation review, documentation correction, focused follow-up implementation and publishing preparation
+**AI Tool:** OpenAI Codex
+**Related Issue/PR/File:** #38, #40, #42, PR #76, PR #81, PR #83; setup/test scripts; foundation handoff and verification evidence
+**Responsible Person:** Haroune Youcef
+
+### Complete prompt
+
+```text
+Complete my remaining Sprint 2 responsibilities as Haroune in https://github.com/madmalli05/SOEN341-Randoms, issue #40.
+
+Inspect current main, merged PR #81, issues #38/#40/#42, the foundation handoff, database repositories, migrations, seed and test setup. My PostgreSQL foundation and jobs API are already merged; build on them.
+
+Remaining work:
+1. Verify the documented setup from a clean checkout: supported Node version, environment configuration, PostgreSQL startup, Prisma generation, migration, synthetic seed, tests and builds. Verify the separate test database and its destructive-reset guard.
+2. Check the shared repository interfaces needed by Ahmad, Soudabeh and Maliheh. Fix genuine foundation gaps in a focused follow-up PR. Keep schema/migration changes coordinated and preserve existing data.
+3. Verify registration cannot assign recruiter privileges; recruiter role/company must come from controlled seed data and authenticated server context.
+4. Verify active-job listing/detail, combined keyword/location/category filters, pagination and invalid/closed-job handling. Document the actual { jobs, pagination } response.
+5. Help integrate feature-owned routers through shared server wiring without taking over teammates’ feature implementations.
+6. Review Soudabeh’s application PR when available, concentrating on ownership, duplicate prevention, immutable resume references, persistence and authorized status history. Record an actual review only after inspecting and checking the implementation.
+7. Replace PR #81’s empty description template with an accurate summary, related issue, setup instructions and real validation evidence. Do not claim a peer approval that did not happen.
+8. Correct the foundation handoff’s inaccurate statement that PR #76 was merged; check its current state first. Update #40’s stale Todo wording to reflect merged work and any remaining acceptance requirements.
+
+Update my genuine AI log/PDF and contribution evidence; use only human hours I supply. Request Ahmad’s review for follow-up changes. Do not mark #40 Done merely because #81 merged. Return the remaining blockers, exact setup instructions, validation results and links.
+```
+
+### Relevant AI response
+
+Codex fetched current `main` and PR refs, confirmed PR #81 merged, and found that PR #76's current head is not in `main`. It inspected the merged application/recruiter repositories, routes and tests, then ran the documented workflow from a fresh clone with new Docker volumes. Prisma generation/migration/seed, all 89 tests, both builds and live API checks passed.
+
+The follow-up fixes the supported Node declaration, ignored generated Prisma output, the example resume-storage path, complete migration application for test resets, explicit same-database protection, root deploy/reset commands and stale integration documentation. It records an evidence-based review of merged PR #83 without claiming GitHub approval.
+
+### AI-suggested content
+
+- Pin the supported Node/npm range to Prisma 7.10.1 requirements.
+- Apply every committed Prisma migration when preparing the isolated test database.
+- Add a second guard that refuses identical development and test URLs.
+- Document deliberate development resets separately from normal non-destructive deploys.
+- Correct PR merge state and record current shared-router integration.
+- Add exact `{ jobs, pagination }` response and clean-checkout evidence.
+
+### Validation
+
+- Fresh clone of `origin/main` at `3003bfd`.
+- Node.js 24.19.0, npm 11.9.0 and healthy PostgreSQL 17 development/test containers.
+- Prisma Client 7.10.1 generation, initial migration and synthetic seed passed.
+- Unsafe development URL supplied as `TEST_DATABASE_URL` was rejected before reset; seeded development rows remained.
+- Server: 8 suites / 54 tests passed; client: 6 suites / 35 tests passed.
+- Server TypeScript and client TypeScript/Vite builds passed.
+- Live checks passed for jobs response/filter/pagination/detail errors, public role escalation rejection, seeded recruiter role/company and authenticated session context.
+- A synthetic upload verified that the corrected example path writes resume bytes under `server/data/resume-files` without a duplicated `server/server` segment.
+- PR #83 application ownership, duplicate handling, immutable resume references, persistence and authorized status history were inspected and exercised by the passing suites.
+
+### Decision
+
+Pending Haroune's review. No human hours, peer approval, GitHub review submission, issue closure or Project Done status is claimed.
+
+### Reflection
+
+The clean clone found setup details that normal regression tests did not: the documented Node range was too vague, generated Prisma output was not ignored, the example data path was resolved twice, and the test reset applied one hard-coded migration instead of the migration history. Reviewing the merged feature at the repository and route boundaries confirmed that the team integrated through shared wiring rather than duplicating the foundation.

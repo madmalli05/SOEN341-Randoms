@@ -2,6 +2,10 @@
   "name": "careerconnect",
   "private": true,
   "version": "0.1.0",
+  "engines": {
+    "node": "^20.19 || ^22.12 || >=24.0",
+    "npm": ">=10"
+  },
   "workspaces": ["client", "server"],
   "scripts": {
     "dev": "concurrently \"npm run dev --workspace server\" \"npm run dev --workspace client\"",
@@ -9,7 +13,9 @@
     "test": "npm run test --workspace server && npm run test --workspace client",
     "db:generate": "npm run db:generate --workspace server",
     "db:migrate": "npm run db:migrate --workspace server",
-    "db:seed": "npm run db:seed --workspace server"
+    "db:deploy": "npm run db:deploy --workspace server",
+    "db:seed": "npm run db:seed --workspace server",
+    "db:reset": "npm run db:reset --workspace server"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

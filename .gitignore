@@ -15,3 +15,4 @@ uploads/
 # Local account database: never commit credentials or account data.
 data/
 server/data/
+server/src/generated/

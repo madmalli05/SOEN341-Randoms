@@ -1,5 +1,12 @@
 # Changelog
 
+## Sprint 2 foundation verification follow-up — October 25, 2026
+
+- Verified the complete PostgreSQL/Prisma workflow from a clean checkout and recorded the actual environment/results.
+- Strengthened the isolated test reset to reject the development database and apply every committed migration.
+- Declared the supported Node/npm versions, corrected the example storage path and ignored generated Prisma Client output.
+- Updated the foundation handoff and recorded a contract-focused review of merged application PR #83.
+
 ## Sprint 2 PostgreSQL foundation — October 22, 2026
 
 - Added the shared Prisma/PostgreSQL schema, migration, seed and guarded test database workflow for issue #40.

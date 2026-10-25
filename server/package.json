@@ -2,6 +2,10 @@
   "name": "@careerconnect/server",
   "private": true,
   "version": "0.1.0",
+  "engines": {
+    "node": "^20.19 || ^22.12 || >=24.0",
+    "npm": ">=10"
+  },
   "type": "module",
   "scripts": {
     "dev": "node --env-file-if-exists=../.env --watch --import tsx src/index.ts",
@@ -12,6 +16,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
+    "db:reset": "prisma migrate reset --force",
     "db:test:prepare": "node --env-file-if-exists=../.env --import tsx scripts/prepare-test-db.ts",
     "db:import-local": "node --env-file-if-exists=../.env --import tsx scripts/import-local-data.ts",
     "seed:recruiter": "node --env-file-if-exists=../.env --import tsx src/seed-recruiter.ts"

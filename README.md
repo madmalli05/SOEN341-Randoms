@@ -26,7 +26,7 @@ Job seekers often spread resumes, saved postings, application records, deadlines
 
 ## Run the current app
 
-Use Node.js 22.12+ or a compatible newer version; this follow-up was tested on Node.js 24.22.1. Docker Desktop must be installed and running for the Compose commands below.
+Use Node.js `^20.19`, `^22.12`, or `>=24.0` with npm 10 or newer. The clean-checkout foundation verification on October 25, 2026 used Node.js 24.19.0 and npm 11.9.0; an earlier profile acceptance run used Node.js 24.22.1. Docker Desktop must be installed and running for the Compose commands below.
 
 PostgreSQL is required for the Sprint 2 foundation. Copy `.env.example` to `.env`, replace the local placeholder passwords, and run:
 
@@ -34,7 +34,7 @@ PostgreSQL is required for the Sprint 2 foundation. Copy `.env.example` to `.env
 docker compose up -d postgres postgres-test
 npm ci
 npm run db:generate
-npm run db:deploy --workspace server
+npm run db:deploy
 npm run db:seed
 npm run dev
 ```
