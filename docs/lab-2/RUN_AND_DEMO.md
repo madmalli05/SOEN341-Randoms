@@ -1,42 +1,52 @@
-# Lab 2: run CareerConnect on a Mac
+# Run CareerConnect on a Mac
 
-## Start
+Updated for Sprint 2 on October 25, 2026. The old Lab 2 branch instructions without PostgreSQL do not apply to current main.
 
-1. Install Node.js 22 (22.12 or newer) from https://nodejs.org/en/download if needed. Open a new Terminal after installation.
-2. Download the `feature/lab2-registration-login` branch ZIP from GitHub while signed in and unzip it.
-3. Open Terminal (Command + Space, type Terminal, press Return). Type `cd ` including the space, drag the extracted folder from Finder into Terminal, and press Return. Use the folder containing the root `package.json`, `client`, and `server`.
-4. Run `node -v` and `npm -v` to confirm installation.
-5. Run `npm ci` once and wait for it to finish.
-6. Run `npm run dev`. Leave this Terminal running.
-7. Open http://localhost:5173 in your browser. The API runs at http://localhost:3001 behind Vite's proxy. No API key, database service, or `.env` file is needed for this local demonstration.
-8. To stop, press Control + C in Terminal. To start again, return to this folder and run `npm run dev`.
+## First run
 
-Use `localhost`, not a different hostname. Port 5173 is fixed so the origin check remains consistent. If a port is already occupied, stop the previous copy of the app rather than changing ports.
+1. Use Node.js 22.12+ or a compatible newer release. Open a new Terminal after installation.
+2. Use current main or the specific PR revision being reviewed. Open Terminal in the folder containing the root `package.json`, `client` and `server`.
+3. Install and open Docker Desktop before using Docker commands. `docker: command not found` means Docker is unavailable; `open -a Docker` cannot install it. Alternatively configure an existing PostgreSQL service using the repository's schema/migration setup.
+4. Copy `.env.example` to `.env` without overwriting an existing configuration: `cp -n .env.example .env`. Set the database URLs and matching local PostgreSQL credentials. Keep an existing resume storage directory consistent; see [storage paths](../sprint-2/PROFILE_RESUME_STORAGE.md).
+5. From the repository root run:
 
-## Five-minute TA demonstration
+```sh
+docker compose up -d --wait postgres postgres-test
+npm ci
+npm run db:generate
+npm run db:deploy --workspace server
+npm run db:seed
+npm run dev
+```
 
-1. Click **New here? Create an account**. Use a synthetic name, email (for example `demo@example.com`), and a demo-only password of at least eight characters. No email delivery is required.
-2. Registration signs you in. Save a profile with a name, headline, location and skills.
-3. Upload a synthetic PDF or DOCX of at most 5 MB. Show its listed filename and remove it.
-4. Refresh the browser: the login session remains active.
-5. Log out. Try logging in with a wrong password: show the generic error. Log in with the correct password: show the profile again.
-6. Log out and register a second account. Its profile and resume list are separate.
-7. Open GitHub Actions to show the checks for this branch. Optionally run `npm test` in a second Terminal opened in the same folder.
+6. Leave that terminal running and open http://localhost:5173. The API runs at http://localhost:3001. The server requires `.env`/`DATABASE_URL` and a reachable PostgreSQL database.
+7. Stop with Control + C. Normal subsequent startup is `docker compose up -d postgres`, then `npm run dev` from the same folder.
 
-## Implemented boundaries
+Use `localhost`; port 5173 is fixed for the origin check. See [server setup](../../server/README.md) for seed accounts, test-database safeguards and non-destructive legacy import. Do not reset volumes or overwrite existing configuration to troubleshoot startup.
 
-- Passwords use per-account random salts and Node's asynchronous scrypt; plaintext passwords are not stored.
-- Sessions are random, expire after eight hours and use HttpOnly, SameSite=Lax cookies. Logout revokes the server session. Cookies also use Secure in production.
-- All profile/resume routes require login and are scoped to the authenticated account. Registration/login requests have a basic per-IP rate limit and cross-origin writes are rejected.
-- Accounts persist locally in `server/data/accounts.json` when using the root `npm run dev` command. This ignored directory must not be committed or shared.
-- Sessions end when the server restarts. Profile edits and resume metadata also reset on restart. Resume file contents are still not retained or downloadable; this change does not complete Sprint 2 resume management.
-- This is a single-process local lab implementation. Password reset, email verification, shared production persistence and production deployment are outside this change.
+## Profile/resume demonstration to execute
 
-## If something fails
+These steps are a checklist, not a claim that manual QA has passed.
 
-- `node: command not found` / `npm: command not found`: install Node and reopen Terminal.
-- `ENOENT ... package.json`: Terminal is in the wrong folder; repeat the `cd` and drag-folder step.
-- `EADDRINUSE` / port already in use: stop the other app instance with Control + C.
-- Browser cannot connect: leave `npm run dev` running and check its error output.
-- Duplicate email: log in to the existing account or use another synthetic email.
-- Too many attempts: wait one minute before trying again.
+1. Register a synthetic candidate or use a seeded account. Save name, headline, location and skills.
+2. Upload real synthetic PDF and DOCX documents of at most 5 MiB. Show PDF viewing and file downloading.
+3. Replace a resume; show its stable resume ID and separate immutable versions. Submit an invalid/oversized replacement and verify the previous file is still usable.
+4. Stop and restart the API with the same database/file directory; log in again and verify saved profile, metadata and downloaded bytes.
+5. Remove the library entry; verify it disappears and is no longer available from the candidate library.
+6. Using a second synthetic account, check profile separation and denial of another candidate's file/mutations.
+7. On merged #78, submit a resume to an owned posting, replace/remove it from the candidate library, and retrieve the original submitted version as the posting's recruiter. Confirm unrelated accounts are denied. Record the browser result in #50-#53/#44.
+8. Record the actual SHA, screenshots/results and reviewer in #50-#53. See [automated execution evidence and blockers](../sprint-2/AHMAD_PROFILE_ACCEPTANCE.md).
+
+## Persistence boundaries
+
+Accounts, sessions, profiles, resume metadata and application version references use PostgreSQL. Resume bytes remain private filesystem files; keep both stores and back them up together. Logout/expiration invalidates sessions. Library removal archives metadata and retains submitted bytes, rather than changing an existing application's reference. No production deployment or real-document content scan is claimed.
+
+## If startup fails
+
+- `node` or `npm` not found: install a supported Node release and reopen Terminal.
+- `docker` not found or Docker application not found: install Docker Desktop (subject to your laptop's software policy), then start it; rerunning Compose cannot create the missing installation.
+- `DATABASE_URL is required`: check the repository-root `.env` and its `DATABASE_URL` entry.
+- Database connection refused: check that PostgreSQL is running and the URL credentials/port match the configured service.
+- Vite `/api/auth/me` proxy `ECONNREFUSED`: the API is not listening; fix its earlier error in the terminal first.
+- `ENOENT ... package.json`: change into the project root.
+- Port already in use: stop the other app instance.
