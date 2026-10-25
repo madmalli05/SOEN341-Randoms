@@ -20,7 +20,8 @@ export type ApplicationDetail = {
 
 type DetailRow = {
   id: string; jobId: string; jobTitle: string; companyName: string; jobOwnerId: string;
-  candidateId: string; candidateName: string; coverLetter: string | null; status: ApplicationStatus; submittedAt: Date;
+  candidateId: string; candidateName: string; candidateLocation: string | null;
+  coverLetter: string | null; status: ApplicationStatus; submittedAt: Date;
   resumeId: string; versionId: string; originalName: string; mimeType: string; size: number; uploadedAt: Date;
   history: Array<{ status: ApplicationStatus; changedAt: string; changedBy: string | null }>;
 };
@@ -52,13 +53,15 @@ const toDetail = (row: DetailRow): ApplicationDetail => ({
 // version stays visible after the candidate replaces or removes the resume.
 const detailQuery = (where: string) => `
   SELECT a.id, a."jobId", j.title AS "jobTitle", j."companyName", j."ownerId" AS "jobOwnerId",
-    a."candidateId", u."fullName" AS "candidateName", a."coverLetter", a.status, a."submittedAt",
+    a."candidateId", COALESCE(p."fullName", u."fullName") AS "candidateName", p.location AS "candidateLocation",
+    a."coverLetter", a.status, a."submittedAt",
     v."resumeId", v.id AS "versionId", v."originalName", v."mimeType", v.size, v."createdAt" AS "uploadedAt",
     COALESCE((SELECT json_agg(json_build_object('status', e.status, 'changedAt', e."changedAt", 'changedBy', e."changedById")
       ORDER BY e."changedAt", e.id) FROM "ApplicationStatusEvent" e WHERE e."applicationId" = a.id), '[]') AS history
   FROM "Application" a
   JOIN "Job" j ON j.id = a."jobId"
   JOIN "User" u ON u.id = a."candidateId"
+  LEFT JOIN "Profile" p ON p."userId" = u.id
   JOIN "ResumeVersion" v ON v.id = a."resumeVersionId"
   WHERE ${where}
   ORDER BY a."submittedAt" DESC, a.id`;
@@ -70,9 +73,38 @@ export class ApplicationTracking {
     return (await this.db.query<DetailRow>(detailQuery(`a."candidateId" = $1`), [candidateId])).rows.map(toDetail);
   }
 
+  async listForJob(jobId: string, recruiterId: string) {
+    const rows = (await this.db.query<DetailRow>(
+      detailQuery(`a."jobId" = $1 AND j."ownerId" = $2`),
+      [jobId, recruiterId]
+    )).rows;
+    return rows.map(row => ({
+      id: row.id,
+      candidate: {
+        fullName: row.candidateName,
+        ...(row.candidateLocation ? { location: row.candidateLocation } : {})
+      },
+      resume: { id: row.resumeId, versionId: row.versionId, originalName: row.originalName },
+      status: row.status,
+      submittedAt: iso(row.submittedAt),
+      history: row.history.map(entry => ({ status: entry.status, changedAt: iso(entry.changedAt), changedBy: entry.changedBy }))
+    }));
+  }
+
   async findExisting(candidateId: string, jobId: string) {
     const result = await this.db.query<{ id: string }>(`SELECT id FROM "Application" WHERE "candidateId" = $1 AND "jobId" = $2`, [candidateId, jobId]);
     return result.rows[0]?.id;
+  }
+
+  async candidateForResume(recruiterId: string, resumeId: string, versionId: string): Promise<string | undefined> {
+    const result = await this.db.query<{ candidateId: string }>(
+      `SELECT a."candidateId" FROM "Application" a
+       JOIN "Job" j ON j.id = a."jobId"
+       JOIN "ResumeVersion" v ON v.id = a."resumeVersionId"
+       WHERE j."ownerId" = $1 AND v."resumeId" = $2 AND v.id = $3`,
+      [recruiterId, resumeId, versionId]
+    );
+    return result.rows[0]?.candidateId;
   }
 
   /** Candidate owner, or the recruiter who owns the job posting. */

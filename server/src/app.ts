@@ -1,13 +1,15 @@
 import cors from "cors";
-import express, { type ErrorRequestHandler } from "express";
+import express, { type ErrorRequestHandler, type RequestHandler } from "express";
 import multer from "multer";
 import { z } from "zod";
 import { AuthStore, publicUser } from "./auth.js";
 import { database, type Database } from "./database.js";
+import { ApplicationTracking } from "./repositories/applicationTracking.js";
 import { JobRepository } from "./repositories/jobs.js";
-import { profileRouter } from "./routes/profile.js";
+import { createRecruiterRouter } from "./routes/recruiter.js";
 import { createJobsRouter } from "./routes/jobs.js";
 import { createApplicationsRouter } from "./routes/applications.js";
+import { profileRouter } from "./routes/profile.js";
 import { resumesRouter } from "./routes/resumes.js";
 import { createUserStore } from "./store.js";
 
@@ -17,12 +19,14 @@ export const createApp = (options: AppOptions = {}) => {
   const db = options.db ?? database();
   const auth = new AuthStore(db);
   const jobs = new JobRepository(db);
+  const applicationTracking = new ApplicationTracking(db);
   const attempts = new Map<string, { count: number; until: number }>();
   const app = express();
   app.use(cors({ origin: "http://localhost:5173", credentials: true }));
   app.use((request, response, next) => {
     if (!["GET", "HEAD", "OPTIONS"].includes(request.method) && request.headers.origin && request.headers.origin !== "http://localhost:5173") {
-      response.status(403).json({ error: "Origin not allowed." }); return;
+      response.status(403).json({ error: "Origin not allowed." });
+      return;
     }
     next();
   });
@@ -34,26 +38,56 @@ export const createApp = (options: AppOptions = {}) => {
   });
   app.use("/api/jobs", createJobsRouter(jobs));
 
-  const credentials = z.object({ email: z.string().trim().toLowerCase().email().max(254), password: z.string().min(8).max(128) });
-  const registration = credentials.extend({ fullName: z.string().trim().min(2).max(80) }).strict();
-  const token = (cookie?: string) => cookie?.split(";").map(value => value.trim()).find(value => value.startsWith("careerconnect_session="))?.slice("careerconnect_session=".length) ?? "";
-  const cookieOptions = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/" };
+  const credentials = z.object({
+    email: z.string().trim().toLowerCase().email().max(254),
+    password: z.string().min(8).max(128)
+  });
+  const registration = credentials.extend({
+    fullName: z.string().trim().min(2).max(80)
+  }).strict();
+  const token = (cookie?: string) => cookie?.split(";")
+    .map(value => value.trim())
+    .find(value => value.startsWith("careerconnect_session="))
+    ?.slice("careerconnect_session=".length) ?? "";
+  const cookieOptions = {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
+    path: "/"
+  };
 
   app.use("/api/auth", (request, response, next) => {
-    if (request.method !== "POST" || request.path === "/logout") { next(); return; }
+    if (request.method !== "POST" || request.path === "/logout") {
+      next();
+      return;
+    }
     const now = Date.now();
-    for (const [key, value] of attempts) if (value.until <= now) attempts.delete(key);
+    for (const [key, value] of attempts) {
+      if (value.until <= now) attempts.delete(key);
+    }
     const key = request.ip ?? "local";
     const value = attempts.get(key) ?? { count: 0, until: now + 60_000 };
-    value.count++; attempts.set(key, value);
-    if (value.count > 20) { response.status(429).json({ error: "Too many attempts. Try again in a minute." }); return; }
+    value.count++;
+    attempts.set(key, value);
+    if (value.count > 20) {
+      response.status(429).json({ error: "Too many attempts. Try again in a minute." });
+      return;
+    }
     next();
   });
+
   app.post("/api/auth/register", async (request, response) => {
     const parsed = registration.safeParse(request.body);
-    if (!parsed.success) { response.status(400).json({ error: "Enter a name, valid email, and password of 8–128 characters." }); return; }
-    const account = await auth.register(parsed.data.fullName, parsed.data.email, parsed.data.password);
-    if (!account) { response.status(409).json({ error: "An account with this email already exists." }); return; }
+    if (!parsed.success) {
+      response.status(400).json({ error: "Enter a name, valid email, and password of 8–128 characters. Public registration creates job-seeker accounts only." });
+      return;
+    }
+    const { fullName, email, password } = parsed.data;
+    const account = await auth.register(fullName, email, password);
+    if (!account) {
+      response.status(409).json({ error: "An account with this email already exists." });
+      return;
+    }
     await auth.logout(token(request.headers.cookie));
     response.cookie("careerconnect_session", await auth.session(account.id), { ...cookieOptions, maxAge: 28_800_000 });
     response.status(201).json(publicUser(account));
@@ -61,7 +95,10 @@ export const createApp = (options: AppOptions = {}) => {
   app.post("/api/auth/login", async (request, response) => {
     const parsed = credentials.safeParse(request.body);
     const account = parsed.success ? await auth.login(parsed.data.email, parsed.data.password) : null;
-    if (!account) { response.status(401).json({ error: "Invalid email or password." }); return; }
+    if (!account) {
+      response.status(401).json({ error: "Invalid email or password." });
+      return;
+    }
     await auth.logout(token(request.headers.cookie));
     response.cookie("careerconnect_session", await auth.session(account.id), { ...cookieOptions, maxAge: 28_800_000 });
     response.json(publicUser(account));
@@ -72,25 +109,74 @@ export const createApp = (options: AppOptions = {}) => {
   });
   app.get("/api/auth/me", async (request, response) => {
     const account = await auth.user(token(request.headers.cookie));
-    if (!account) { response.status(401).json({ error: "Please log in." }); return; }
+    if (!account) {
+      response.status(401).json({ error: "Please log in." });
+      return;
+    }
     response.json(publicUser(account));
   });
 
   app.use("/api", async (request, response, next) => {
     const account = await auth.user(token(request.headers.cookie));
-    if (!account) { response.status(401).json({ error: "Please log in." }); return; }
+    if (!account) {
+      response.status(401).json({ error: "Please log in." });
+      return;
+    }
     response.locals.account = account;
     response.locals.stores = createUserStore(db, account.id, options.dataDirectory);
     next();
   });
-  app.use("/api/profile", profileRouter);
-  app.use("/api/resumes", resumesRouter);
+  const jobSeekerOnly: RequestHandler = (_request, response, next) => {
+    if (response.locals.account.role !== "job_seeker") {
+      response.status(403).json({ error: "Job seeker access is required." });
+      return;
+    }
+    next();
+  };
+
+  app.get("/api/resumes/:id/versions/:versionId/content", async (request, response, next) => {
+    const account = response.locals.account;
+    if (account.role !== "recruiter") {
+      next();
+      return;
+    }
+    const resumeId = String(request.params.id);
+    const versionId = String(request.params.versionId);
+    const candidateId = await applicationTracking.candidateForResume(account.id, resumeId, versionId);
+    if (!candidateId) {
+      response.status(404).json({ error: "Resume version not found." });
+      return;
+    }
+    const candidateStore = createUserStore(db, candidateId, options.dataDirectory);
+    const stored = await candidateStore.resumeStore.getVersion(resumeId, versionId, true);
+    if (!stored) {
+      response.status(404).json({ error: "Resume version not found." });
+      return;
+    }
+    response.type(stored.version.mimeType)
+      .attachment(stored.version.originalName)
+      .set("X-Content-Type-Options", "nosniff")
+      .set("Cache-Control", "private, no-store")
+      .send(stored.content);
+  });
+  app.use("/api/profile", jobSeekerOnly, profileRouter);
+  app.use("/api/resumes", jobSeekerOnly, resumesRouter);
   app.use("/api", createApplicationsRouter(db, jobs));
+  app.use("/api/recruiter", createRecruiterRouter(jobs, applicationTracking));
 
   const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
-    if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") { response.status(413).json({ error: "Resume must be 5 MB or smaller." }); return; }
-    if (error instanceof Error && error.message === "Only PDF and DOCX resumes are accepted.") { response.status(400).json({ error: error.message }); return; }
-    if (error instanceof SyntaxError) { response.status(400).json({ error: "Invalid JSON." }); return; }
+    if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
+      response.status(413).json({ error: "Resume must be 5 MB or smaller." });
+      return;
+    }
+    if (error instanceof Error && error.message === "Only PDF and DOCX resumes are accepted.") {
+      response.status(400).json({ error: error.message });
+      return;
+    }
+    if (error instanceof SyntaxError) {
+      response.status(400).json({ error: "Invalid JSON." });
+      return;
+    }
     console.error(error);
     response.status(500).json({ error: "Something went wrong. Please try again." });
   };

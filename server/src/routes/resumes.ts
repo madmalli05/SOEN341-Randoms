@@ -75,4 +75,3 @@ resumesRouter.delete("/:id", async (request, response) => {
   }
   response.status(204).send();
 });
-

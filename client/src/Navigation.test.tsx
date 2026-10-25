@@ -1,13 +1,14 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App, { FeaturePages } from "./App";
-import { api } from "./api";
+import { api, type UserRole } from "./api";
 jest.mock("./api");
 const mocked = jest.mocked(api);
 const candidate = { id: "alice", fullName: "Alice Tester", email: "alice@example.com" };
 const pages: FeaturePages = {
   jobs: () => <h1>Delivered jobs page</h1>,
   applications: () => <h1>Delivered applications page</h1>,
-  recruiter: () => <h1>Delivered recruiter page</h1>
+  recruiter: ({ role, companyName }: { role: UserRole; companyName?: string }) =>
+    <h1>Delivered recruiter page: {role} at {companyName}</h1>
 };
 beforeEach(() => {
   jest.resetAllMocks();
@@ -38,9 +39,9 @@ it("shows a truthful pending state for undelivered pages", async () => {
 });
 
 it("lands a server-authenticated recruiter on the supplied dashboard without loading candidate APIs", async () => {
-  mocked.me.mockResolvedValue({ ...candidate, role: "recruiter" });
+  mocked.me.mockResolvedValue({ ...candidate, role: "recruiter", companyName: "Example Labs" });
   render(<App pages={pages} />);
-  expect(await screen.findByRole("heading", { name: "Delivered recruiter page" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Delivered recruiter page: recruiter at Example Labs" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Profile & resumes" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Jobs" })).not.toBeInTheDocument();
   expect(mocked.getProfile).not.toHaveBeenCalled();
