@@ -23,7 +23,7 @@ it("registers from the form, opens the protected profile, and logs out", async (
   fireEvent.change(screen.getByLabelText("Password", { exact: true }), { target: { value: "Demo-password-123" } });
   fireEvent.click(screen.getByRole("button", { name: "Create account" }));
   expect(await screen.findByRole("heading", { name: "Your career profile" })).toBeInTheDocument();
-  expect(mocked.authenticate).toHaveBeenCalledWith("register", { fullName: user.fullName, email: user.email, password: "Demo-password-123" });
+  expect(mocked.authenticate).toHaveBeenCalledWith("register", { fullName: user.fullName, email: user.email, password: "Demo-password-123", role: "job_seeker" });
   fireEvent.click(screen.getByRole("button", { name: "Log out" }));
   await waitFor(() => expect(screen.queryByRole("heading", { name: "Your career profile" })).not.toBeInTheDocument());
   expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
