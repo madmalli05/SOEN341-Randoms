@@ -1,0 +1,21 @@
+export type Job = {
+  id: string; title: string; companyName: string; location: string; category: string;
+  description: string; status: "active" | "closed"; createdAt: string; updatedAt: string;
+  workplaceType?: string;
+};
+export type Filters = { keyword: string; location: string; category: string };
+export type JobResults = { jobs: Job[]; pagination: { page: number; limit: number; total: number; totalPages: number } };
+async function read<T>(url: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(url, { signal });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || "Could not load jobs. Please try again.");
+  return body as T;
+}
+export const jobsApi = {
+  list(filters: Filters, page: number, signal: AbortSignal) {
+    const query = new URLSearchParams({ page: String(page), limit: "20" });
+    for (const [key, value] of Object.entries(filters)) if (value.trim()) query.set(key, value.trim());
+    return read<JobResults>(`/api/jobs?${query}`, signal);
+  },
+  detail: (id: string, signal: AbortSignal) => read<Job>(`/api/jobs/${encodeURIComponent(id)}`, signal)
+};
