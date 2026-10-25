@@ -526,7 +526,7 @@ Integrated current main and preserved the existing application shell and resume 
 
 PostgreSQL-backed server tests passed (7 suites / 53 tests), client tests passed (6 suites / 35 tests), and server/client builds passed. The browser smoke test created a posting as the seeded recruiter and observed it through GET /api/jobs; the temporary test posting was removed afterward. The #54/#55/#68/#69 execution report records this scope and the limited browser test honestly.
 
-Issue #43 and PR #78 remain open for independent QA, peer review, and acceptance. Applicant search/sort/pagination, bulk status actions, analytics/notifications, and broader dashboard polish remain deferred. No human hours were supplied or recorded.
+The existing PR description was updated using the repository template, and review was re-requested from @Magnolias-ui, the proposed reviewer recorded on #43. No review or approval is claimed. Issue #43 and PR #78 remain open for independent QA, peer review, and acceptance. Applicant search/sort/pagination, bulk status actions, analytics/notifications, and broader dashboard polish remain deferred. No human hours were supplied or recorded.
 ```
 
 ### AI-suggested content
