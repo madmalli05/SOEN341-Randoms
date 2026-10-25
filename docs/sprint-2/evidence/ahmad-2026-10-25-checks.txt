@@ -1,0 +1,67 @@
+waiting for server to start.... done
+server started
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> careerconnect@0.1.0 test
+> npm run test --workspace server && npm run test --workspace client
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> @careerconnect/server@0.1.0 test
+> npm run db:test:prepare && node --env-file-if-exists=../.env ../node_modules/jest/bin/jest.js --runInBand
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> @careerconnect/server@0.1.0 db:test:prepare
+> node --env-file-if-exists=../.env --import tsx scripts/prepare-test-db.ts
+
+Prepared isolated PostgreSQL test database 'careerconnect_test'.
+
+Test Suites: 8 passed, 8 total
+Tests:       54 passed, 54 total
+Snapshots:   0 total
+Time:        11.307 s
+Ran all test suites.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> @careerconnect/client@0.1.0 test
+> jest --runInBand
+
+
+Test Suites: 6 passed, 6 total
+Tests:       35 passed, 35 total
+Snapshots:   0 total
+Time:        2.604 s
+Ran all test suites.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> careerconnect@0.1.0 build
+> npm run build --workspace server && npm run build --workspace client
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> @careerconnect/server@0.1.0 build
+> tsc -p tsconfig.json
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> @careerconnect/client@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 42 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                0.50 kB │ gzip:  0.31 kB
+dist/assets/JobsPage-BhI9RVjN.css              0.79 kB │ gzip:  0.41 kB
+dist/assets/ApplicationsPage-8NN7BUJg.css      0.98 kB │ gzip:  0.46 kB
+dist/assets/index-UvD1ohn1.css                 6.41 kB │ gzip:  2.12 kB
+dist/assets/RecruiterDashboard-CAgMBim7.css    9.45 kB │ gzip:  2.57 kB
+dist/assets/ApplicationsPage-C6wNShWx.js       3.98 kB │ gzip:  1.68 kB
+dist/assets/JobsPage-CyhWeszZ.js               4.88 kB │ gzip:  1.91 kB
+dist/assets/RecruiterDashboard-BNRJdgUG.js    13.31 kB │ gzip:  4.00 kB
+dist/assets/index-Ch6R2Kfe.js                236.97 kB │ gzip: 74.35 kB
+✓ built in 964ms
+waiting for server to shut down.... done
+server stopped

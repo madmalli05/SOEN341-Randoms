@@ -1,27 +1,28 @@
-# Profile and resume storage (local adapter)
+# Profile and resume storage
 
-The profile/resume feature currently uses a durable local filesystem adapter until the shared PostgreSQL/Prisma foundation is merged. It is intentionally behind the `createUserStore` interface so the feature routes do not depend on a database schema owned by another task.
+## Current architecture
 
-- Account and profile metadata live under `data/` by default.
-- Set `CAREERCONNECT_DATA_DIR` to choose another private writable directory. For example, `CAREERCONNECT_DATA_DIR=/var/lib/careerconnect/data npm run dev`.
-- Resume bytes are stored under `profile-resume/users/<account-id>/resumes/<resume-id>/<version-id>.blob` below that directory. Filenames supplied by users are kept only as sanitized metadata; generated IDs form the storage paths.
-- Directories are created with owner-only permissions where supported. Data files are written to temporary files and renamed into place. Uploads remain limited to PDF/DOCX MIME types and 5 MiB.
-- Replacements create an immutable version and change the current-version pointer only after the bytes and metadata are saved. A failed replacement leaves the prior version current. Removing a resume hides it from the owner's library but retains its metadata and bytes for future application references.
-- The repository's `.gitignore` excludes `data/`. Never commit account data, uploaded resumes, or real personal information. Back up private application data separately from source control.
+PR #77 implemented profile/resume management; #80 fixed the action layout; #81 connected `createUserStore` metadata to PostgreSQL; #83 added application submission and tracking. This document replaces the obsolete interim JSON-adapter description.
 
-This adapter provides local durable storage for Sprint 2 development. Once the PostgreSQL/Prisma foundation is available, retain these API behaviors while wiring profile/resume metadata to its agreed repository interface; keep uploaded bytes outside source control and avoid editing Haroune's schema independently.
+PostgreSQL stores profiles, resume ownership, immutable version metadata, the current-version pointer, archival timestamps and application references. Prisma owns the shared schema/migrations; the existing repositories use `pg`. Resume bytes remain private filesystem files. No schema or authentication rewrite is needed for #39.
 
-## Verification update - October 20, 2026
+`CAREERCONNECT_DATA_DIR` is the storage root. Byte paths are `resume-files/<ownerId>/<resumeId>/<versionId>.blob` beneath it. Generated IDs determine paths; supplied filenames are sanitized metadata. The default without this variable is `data/resume-files` relative to the server process. `npm run dev` starts that process in `server/`, so the default resolves to `<repo>/server/data/resume-files`. Relative configured values also resolve from the server's working directory: the existing example value `server/data` therefore resolves to `<repo>/server/server/data/resume-files` under that command. Prefer an absolute configured path to avoid ambiguity when changing launch commands. Keep an existing storage path consistent; changing it does not move existing bytes.
 
-PR #77, branch `feature/sprint-2-ahmad-profile-resume`, continues the existing implementation; no duplicate PR or authentication/schema rewrite was made.
+Directories/files use owner-only modes where supported. Writes go through a temporary file and rename. PostgreSQL transactions preserve metadata consistency, and failed transactions remove newly stored version files. Back up both the database and file directory together. Neither belongs in source control. See `server/README.md` for the non-destructive legacy import.
 
-- PDF records expose View PDF in a new tab. The same owner-protected content endpoint accepts `?view=1` for inline PDF display; default downloads and DOCX stay attachments. Responses are private/no-store with nosniff.
-- Recovery tests construct a fresh AuthStore and app, log in again using disk-backed credentials, and read the saved profile and original resume bytes.
-- Local adapter mutations refresh disk state at their synchronous commit boundary, preserving changes made after an overlapping request constructed its store. This adapter targets a single Node process; it is not a multi-process database substitute.
-- Invalid and oversized replacements preserve the current version and its downloadable bytes. Existing version IDs remain stable, and removed records retain bytes and metadata.
+## API and authorization
 
-### Remaining integration boundaries
+- `GET/PUT /api/profile` reads/updates the authenticated account's profile. Validation failure preserves prior values.
+- `GET /api/resumes` lists the owner's active library. `POST /api/resumes` accepts multipart field `resume`, with the existing PDF/DOCX MIME allowlist and 5 MiB limit. This is MIME validation, not a malware scan or document-content parser.
+- `POST /api/resumes/:id/versions` requires active ownership. Successful replacement preserves the resume ID and creates a new version; existing versions remain immutable. Invalid/oversized replacement leaves the current pointer and bytes intact.
+- `GET /api/resumes/:id/versions/:versionId/content` first permits the owner of an active library record. Merged PR #78 additionally permits a current recruiter only when an application for a posting they own references that exact version. This also works for archived library records. Owning an unrelated posting, knowing a version ID, or accessing another unsubmitted replacement grants no access.
+- `?view=1` serves PDFs inline. Default downloads and DOCX responses stay attachments. Responses use `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`.
+- `DELETE /api/resumes/:id` archives the owner's library record. It disappears from the owner's library/content route and cannot be used for a new application. Existing application references and bytes remain retained; there is no automated purge.
 
-Haroune's #40 PostgreSQL/Prisma foundation is absent from main and has no open implementation PR as of this check. Profile/resume metadata migration, job-seeker role enforcement, and application-aware recruiter access must be integrated with that foundation and #42. The current owner endpoint hides removed records; retaining bytes alone does not implement recruiter retrieval of an archived submitted version. Do not close #39 on this local adapter alone.
+The owner-only `getVersion` method remains the eligibility check used by Soudabeh's application submission. Merged #78 grants recruiter read access through the authorized application-tracking path; this does not allow replacement, deletion, enumeration of a candidate's library or submission with someone else's resume.
 
-Local automated checks: `npm test` (28 server and 5 client tests), `npm run build` (server TypeScript and client TypeScript/Vite), and `git diff --check`. See PR #77 for the tested revision and latest CI. These are feature-branch checks; integrated acceptance, human review, and browser/demo verification remain pending. No human hours are recorded.
+## Verification and remaining acceptance
+
+See `AHMAD_PROFILE_ACCEPTANCE.md` for the tested revision, commands, actual process-restart evidence and limitations, and `AHMAD_PROFILE_HANDOFF.md` for the teammate integration contract. Tests include exact PDF/DOCX byte comparisons after process exit/restart, fresh login, profile isolation, rejected uploads/replacements, stable IDs, archival and recruiter access restricted to the submitted version.
+
+The #80 stylesheet is preserved without edits. Browser rendering and the recruiter-dashboard click path still require verification; merged API tests do not establish those results. Keep #39 and #50-#53 open pending review, merge and remaining acceptance.
