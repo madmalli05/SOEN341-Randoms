@@ -91,11 +91,12 @@ export const createUserStore = (db: Database, userId: string, dataDirectory = re
         } finally { client.release(); }
         return loadResume(resumeId);
       },
-      getVersion: async (resumeId: string, versionId: string) => {
+      getVersion: async (resumeId: string, versionId: string, includeArchived = false) => {
         const result = await db.query<VersionRow>(
           `SELECT v.id, v."originalName", v."mimeType", v.size, v."createdAt", v."storageKey" FROM "ResumeVersion" v
-           JOIN "Resume" r ON r.id = v."resumeId" WHERE v.id = $1 AND v."resumeId" = $2 AND r."ownerId" = $3 AND r."deletedAt" IS NULL`,
-          [versionId, resumeId, userId]
+           JOIN "Resume" r ON r.id = v."resumeId"
+           WHERE v.id = $1 AND v."resumeId" = $2 AND r."ownerId" = $3 AND ($4 OR r."deletedAt" IS NULL)`,
+          [versionId, resumeId, userId, includeArchived]
         );
         const row = result.rows[0]; if (!row) return null;
         return { version: versionFrom(row), content: await readFile(filePath(row.storageKey)) };

@@ -25,7 +25,6 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<"login" | "register">("login");
-  const [signupRole, setSignupRole] = useState<UserRole>("job_seeker");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -66,13 +65,7 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
       password
     };
     try {
-      const account = await api.authenticate(mode, mode === "register"
-        ? {
-          ...credentials,
-          role: signupRole,
-          ...(signupRole === "recruiter" ? { companyName: String(form.get("companyName") ?? "") } : {})
-        }
-        : credentials);
+      const account = await api.authenticate(mode, credentials);
       setPassword("");
       setShowPassword(false);
       openAccount(account);
@@ -132,35 +125,14 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
       <div>
         <span className="eyebrow">CAREERCONNECT</span>
         <h1>{mode === "login" ? "Welcome back." : "Start your next chapter."}</h1>
-        <p>{signupRole === "recruiter" && mode === "register" ? "Find and hire top talent for your team." : "Your profile and resumes, in one place."}</p>
+        <p>Your profile and resumes, in one place.</p>
       </div>
     </header>
     <form className="card auth-card" onSubmit={event => void submit(event)} key={mode}>
-      {mode === "register" && (
-        <div className="signup-role-toggle" role="group" aria-label="Choose account type">
-          <button
-            className={signupRole === "job_seeker" ? "active" : ""}
-            type="button"
-            aria-pressed={signupRole === "job_seeker"}
-            disabled={busy}
-            onClick={() => { setSignupRole("job_seeker"); setError(""); }}
-          >Job Seeker</button>
-          <button
-            className={signupRole === "recruiter" ? "active" : ""}
-            type="button"
-            aria-pressed={signupRole === "recruiter"}
-            disabled={busy}
-            onClick={() => { setSignupRole("recruiter"); setError(""); }}
-          >Employer / Recruiter</button>
-        </div>
-      )}
       <h2>{mode === "login" ? "Log in" : "Create an account"}</h2>
       {error && <p role="alert" className="message error">{error}</p>}
       {mode === "register" && <label>Full name<input name="fullName" autoComplete="name" required minLength={2} maxLength={80} /></label>}
-      {mode === "register" && signupRole === "recruiter" && (
-        <label>Company Name<input name="companyName" autoComplete="organization" required minLength={2} maxLength={120} /></label>
-      )}
-      <label>{mode === "register" && signupRole === "recruiter" ? "Work Email" : "Email"}
+      <label>Email
         <input name="email" type="email" autoComplete="username" required maxLength={254} />
       </label>
       <div className="password-control">

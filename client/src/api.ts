@@ -31,7 +31,7 @@ export const api = {
     if (response.status === 401) return null;
     return parse<User>(response);
   },
-  authenticate: (mode: "login" | "register", data: { fullName: string; email: string; password: string; role?: UserRole; companyName?: string }) =>
+  authenticate: (mode: "login" | "register", data: { fullName: string; email: string; password: string }) =>
     fetch(`/api/auth/${mode}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }).then(response => parse<User>(response)),
   logout: async () => {
     const response = await fetch("/api/auth/logout", { method: "POST" });

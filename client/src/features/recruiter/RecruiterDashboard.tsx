@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEventHandler } from "react";
 import type { UserRole } from "../../api";
-import { recruiterApi, resumeContentUrl, type Applicant, type JobInput, type JobPosting } from "./api";
+import { APPLICATION_STATUSES, recruiterApi, resumeContentUrl, type Applicant, type ApplicationStatus, type JobInput, type JobPosting } from "./api";
 // @ts-ignore CSS is bundled by the build system
 import "./recruiter.css";
 
@@ -15,6 +15,8 @@ const emptyJob: JobInput = {
 const categories = ["Technology", "Engineering", "Design", "Marketing", "Sales", "Operations"];
 const isWorkplaceType = (value: string): value is JobInput["workplaceType"] =>
   value === "Remote" || value === "Hybrid" || value === "On-site";
+const isApplicationStatus = (value: string): value is ApplicationStatus =>
+  APPLICATION_STATUSES.some(status => status === value);
 
 export function RecruiterDashboard({ role, companyName }: { role: UserRole; companyName?: string }) {
   const [jobs, setJobs] = useState<JobPosting[]>([]);
@@ -26,6 +28,8 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
   const [applicants, setApplicants] = useState<Applicant[]>([]);
   const [applicantsError, setApplicantsError] = useState("");
   const [applicantsLoading, setApplicantsLoading] = useState(false);
+  const [updatingApplicationId, setUpdatingApplicationId] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -171,6 +175,21 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
     }
   };
 
+  const changeApplicantStatus = async (applicant: Applicant, status: ApplicationStatus) => {
+    setUpdatingApplicationId(applicant.id);
+    setStatusError("");
+    try {
+      const updated = await recruiterApi.updateApplicationStatus(applicant.id, status);
+      setApplicants(current => current.map(item => item.id === applicant.id
+        ? { ...item, status: updated.status, history: updated.history }
+        : item));
+    } catch (problem) {
+      setStatusError(problem instanceof Error ? problem.message : "Could not update the application status.");
+    } finally {
+      setUpdatingApplicationId(null);
+    }
+  };
+
   const copyJobLink = async (posting: JobPosting) => {
     const link = new URL(`/api/jobs/${encodeURIComponent(posting.id)}`, window.location.origin).toString();
     try {
@@ -276,16 +295,41 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
               <button className="recruiter-copy-link" type="button" onClick={() => void copyJobLink(selectedPosting)}>Copy Job Link</button>
             </div>
           ) : (
-            applicants.map(applicant => (
-              <article className="recruiter-applicant" key={applicant.id}>
-                <div>
-                  <h3>{applicant.candidate.fullName}</h3>
-                  {applicant.candidate.location && <p>{applicant.candidate.location}</p>}
-                  <p><a href={resumeContentUrl(applicant.resume)}>View submitted resume: {applicant.resume.originalName} · version {applicant.resume.versionId}</a></p>
-                  <p>Status: {applicant.status} · submitted {new Date(applicant.submittedAt).toLocaleDateString()}</p>
-                </div>
-              </article>
-            ))
+            <>
+              {statusError && <p role="alert">{statusError}</p>}
+              {applicants.map(applicant => (
+                <article className="recruiter-applicant" key={applicant.id}>
+                  <div>
+                    <h3>{applicant.candidate.fullName}</h3>
+                    {applicant.candidate.location && <p>{applicant.candidate.location}</p>}
+                    <p><a href={resumeContentUrl(applicant.resume)}>View submitted resume: {applicant.resume.originalName} · version {applicant.resume.versionId}</a></p>
+                    <p>Status: {applicant.status} · submitted {new Date(applicant.submittedAt).toLocaleDateString()}</p>
+                    <label>
+                      Application status
+                      <select
+                        aria-label={`Status for ${applicant.candidate.fullName}`}
+                        value={applicant.status}
+                        disabled={updatingApplicationId === applicant.id}
+                        onChange={event => {
+                          if (isApplicationStatus(event.currentTarget.value)) {
+                            void changeApplicantStatus(applicant, event.currentTarget.value);
+                          }
+                        }}
+                      >
+                        {APPLICATION_STATUSES.map(status => <option key={status} value={status}>{status}</option>)}
+                      </select>
+                    </label>
+                    <details>
+                      <summary>Status history</summary>
+                      <ol>
+                        {applicant.history.map((entry, index) =>
+                          <li key={`${entry.changedAt}-${index}`}>{entry.status} · {new Date(entry.changedAt).toLocaleString()}</li>)}
+                      </ol>
+                    </details>
+                  </div>
+                </article>
+              ))}
+            </>
           )}
         </section>
       </section>

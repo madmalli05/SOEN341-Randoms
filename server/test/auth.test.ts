@@ -23,39 +23,16 @@ it("rejects duplicate emails including alternate case, bad input, and invalid cr
   const missing = await request(app).post("/api/auth/login").send({ ...details, email: "missing@example.com" }).expect(401);
   expect(wrong.body).toEqual(missing.body);
 });
-it("creates recruiter accounts when requested and denies access to job-seeker profile and resume APIs", async () => {
-  const app = createApp();
-  const recruiter = request.agent(app);
-  const registered = await recruiter.post("/api/auth/register")
-    .send({ ...details, email: "recruiter@example.com", role: "recruiter", companyName: "Example Labs" })
-    .expect(201);
-
-  expect(registered.body).toMatchObject({ role: "recruiter", companyName: "Example Labs" });
-  await recruiter.get("/api/recruiter/jobs").expect(200, []);
-  await recruiter.get("/api/profile").expect(403);
-  await recruiter.put("/api/profile").send({}).expect(403);
-  await recruiter.get("/api/resumes").expect(403);
-  await recruiter.post("/api/resumes").expect(403);
-  await recruiter.delete("/api/resumes/example").expect(403);
-
-  const login = await request(app).post("/api/auth/login")
-    .send({ email: "recruiter@example.com", password: details.password })
-    .expect(200);
-  expect(login.body.role).toBe("recruiter");
-  expect(login.body.companyName).toBe("Example Labs");
-});
-it("requires a company name for recruiter registration and rejects invalid company names", async () => {
+it("rejects public role or company assignment during job-seeker registration", async () => {
   const app = createApp();
   await request(app).post("/api/auth/register")
-    .send({ ...details, role: "recruiter" })
+    .send({ ...details, role: "recruiter", companyName: "Example Labs" })
     .expect(400);
   await request(app).post("/api/auth/register")
-    .send({ ...details, role: "recruiter", companyName: " " })
+    .send({ ...details, email: "company@example.com", companyName: "Example Labs" })
     .expect(400);
-});
-it("rejects unrecognized account roles during registration", async () => {
-  await request(createApp()).post("/api/auth/register")
-    .send({ ...details, role: "administrator" })
+  await request(app).post("/api/auth/register")
+    .send({ ...details, email: "role@example.com", role: "administrator" })
     .expect(400);
 });
 it("protects all profile and resume operations before login", async () => {
@@ -87,19 +64,6 @@ it("persists salted password hashes and restores a database-backed session in a 
   const restarted = createApp({ db });
   await request(restarted).get("/api/auth/me").set("Cookie", cookie).expect(200);
   await request(restarted).post("/api/auth/login").send(details).expect(200);
-});
-it("requires a company name for recruiter registration and rejects unknown roles", async () => {
-  await request(createApp()).post("/api/auth/register")
-    .send({ ...details, role: "recruiter" })
-    .expect(400);
-  await request(createApp()).post("/api/auth/register")
-    .send({ ...details, email: "recruiter@example.com", role: "recruiter", companyName: "Example Labs" })
-    .expect(201);
-  await request(createApp()).post("/api/auth/register")
-    .send({ ...details, email: "admin@example.com", role: "administrator", companyName: "Example Labs" })
-    .expect(400);
-  expect((await database().query(`SELECT role, "companyName" FROM "User" WHERE email = $1`, ["recruiter@example.com"])).rows[0])
-    .toMatchObject({ role: "recruiter", companyName: "Example Labs" });
 });
 it("rejects cross-origin writes and throttles repeated login attempts", async () => {
   const app = createApp();

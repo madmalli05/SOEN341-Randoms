@@ -1,5 +1,8 @@
 export type JobStatus = "active" | "closed";
 export type WorkplaceType = "Remote" | "Hybrid" | "On-site";
+export const APPLICATION_STATUSES = ["Applied", "Under Review", "Interview", "Offered", "Rejected"] as const;
+export type ApplicationStatus = typeof APPLICATION_STATUSES[number];
+export type StatusHistoryEntry = { status: ApplicationStatus; changedAt: string; changedBy: string | null };
 export type JobPosting = {
   id: string;
   title: string;
@@ -18,8 +21,9 @@ export type Applicant = {
   id: string;
   candidate: { fullName: string; location?: string };
   resume: { id: string; versionId: string; originalName: string };
-  status: "Applied" | "Under Review" | "Interview" | "Offered" | "Rejected";
+  status: ApplicationStatus;
   submittedAt: string;
+  history: StatusHistoryEntry[];
 };
 
 export const resumeContentUrl = (resume: Applicant["resume"]) =>
@@ -49,5 +53,11 @@ export const recruiterApi = {
   deleteJob: (id: string) =>
     fetch(`/api/recruiter/jobs/${encodeURIComponent(id)}`, { method: "DELETE" }).then(response => parse<void>(response)),
   listApplicants: (jobId: string) =>
-    fetch(`/api/recruiter/jobs/${encodeURIComponent(jobId)}/applications`).then(response => parse<Applicant[]>(response))
+    fetch(`/api/recruiter/jobs/${encodeURIComponent(jobId)}/applications`).then(response => parse<Applicant[]>(response)),
+  updateApplicationStatus: (id: string, status: ApplicationStatus) =>
+    fetch(`/api/applications/${encodeURIComponent(id)}/status`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status })
+    }).then(response => parse<{ status: ApplicationStatus; history: StatusHistoryEntry[] }>(response))
 };

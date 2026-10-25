@@ -44,9 +44,7 @@ export const publicUser = (account: AuthenticatedUser) => ({ ...account });
 export class AuthStore {
   constructor(private readonly db: Database) {}
 
-  async register(fullName: string, email: string, password: string, role: UserRole = "job_seeker", companyName?: string): Promise<AuthenticatedUser | null> {
-    const normalizedCompanyName = companyName?.trim();
-    if (role === "recruiter" && !normalizedCompanyName) throw new Error("Recruiter accounts require a company name.");
+  async register(fullName: string, email: string, password: string): Promise<AuthenticatedUser | null> {
     const salt = randomBytes(16).toString("hex");
     const hash = (await derive(password, salt, 64) as Buffer).toString("hex");
     const client = await this.db.connect();
@@ -54,9 +52,9 @@ export class AuthStore {
       await client.query("BEGIN");
       const inserted = await client.query<AccountRow>(
         `INSERT INTO "User" (id, email, "fullName", "passwordSalt", "passwordHash", role, "companyName", "createdAt", "updatedAt")
-         VALUES (gen_random_uuid(), $1, $2, $3, $4, $5::"UserRole", $6, NOW(), NOW())
+         VALUES (gen_random_uuid(), $1, $2, $3, $4, 'job_seeker', NULL, NOW(), NOW())
          ON CONFLICT (email) DO NOTHING RETURNING ${accountColumns}`,
-        [email, fullName, salt, hash, role, normalizedCompanyName ?? null]
+        [email, fullName, salt, hash]
       );
       const account = inserted.rows[0];
       if (!account) {

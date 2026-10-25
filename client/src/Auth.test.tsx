@@ -23,7 +23,7 @@ it("registers from the form, opens the protected profile, and logs out", async (
   fireEvent.change(screen.getByLabelText("Password", { exact: true }), { target: { value: "Demo-password-123" } });
   fireEvent.click(screen.getByRole("button", { name: "Create account" }));
   expect(await screen.findByRole("heading", { name: "Your career profile" })).toBeInTheDocument();
-  expect(mocked.authenticate).toHaveBeenCalledWith("register", { fullName: user.fullName, email: user.email, password: "Demo-password-123", role: "job_seeker" });
+  expect(mocked.authenticate).toHaveBeenCalledWith("register", { fullName: user.fullName, email: user.email, password: "Demo-password-123" });
   fireEvent.click(screen.getByRole("button", { name: "Log out" }));
   await waitFor(() => expect(screen.queryByRole("heading", { name: "Your career profile" })).not.toBeInTheDocument());
   expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
@@ -46,39 +46,12 @@ it("restores an existing session on refresh", async () => {
   expect(await screen.findByDisplayValue("Alice Tester")).toBeInTheDocument();
 });
 
-it("registers a recruiter from the role toggle and limits their workspace to the recruiter dashboard", async () => {
-  const recruiter = { ...user, role: "recruiter" as const };
-  mocked.authenticate.mockResolvedValue(recruiter);
-  render(<App />);
-
-  fireEvent.click(await screen.findByRole("button", { name: "New here? Create an account" }));
-  fireEvent.change(screen.getByLabelText("Full name"), { target: { value: user.fullName } });
-  fireEvent.click(screen.getByRole("button", { name: "Employer / Recruiter" }));
-  expect(screen.getByText("Find and hire top talent for your team.")).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Company Name"), { target: { value: "Example Labs" } });
-  fireEvent.change(await screen.findByLabelText("Work Email"), { target: { value: user.email } });
-  fireEvent.change(screen.getByLabelText("Password", { exact: true }), { target: { value: "Demo-password-123" } });
-  expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Create account" }));
-
-  expect(await screen.findByRole("heading", { name: "Recruiter dashboard" })).toBeInTheDocument();
-  expect(mockedRecruiterApi.listJobs).toHaveBeenCalledTimes(1);
-  expect(mocked.authenticate).toHaveBeenCalledWith("register", {
-    fullName: user.fullName,
-    email: user.email,
-    password: "Demo-password-123",
-    role: "recruiter",
-    companyName: "Example Labs"
-  });
-  expect(screen.queryByRole("button", { name: "Profile" })).not.toBeInTheDocument();
-  expect(mocked.getProfile).not.toHaveBeenCalled();
-});
-
-it("switches signup roles and updates password requirements and visibility", async () => {
+it("keeps signup job-seeker-only and shows password requirements and visibility", async () => {
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: "New here? Create an account" }));
   expect(screen.getByText("Your profile and resumes, in one place.")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Job Seeker" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.queryByRole("group", { name: "Choose account type" })).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Company Name")).not.toBeInTheDocument();
 
   const passwordInput = screen.getByLabelText("Password", { exact: true });
   fireEvent.change(passwordInput, { target: { value: "onlyletters" } });
@@ -93,12 +66,6 @@ it("switches signup roles and updates password requirements and visibility", asy
   expect(screen.getByLabelText("Password", { exact: true })).toHaveAttribute("type", "text");
   fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
   expect(screen.getByLabelText("Password", { exact: true })).toHaveAttribute("type", "password");
-
-  fireEvent.click(screen.getByRole("button", { name: "Employer / Recruiter" }));
-  expect(screen.getByText("Find and hire top talent for your team.")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Employer / Recruiter" })).toHaveAttribute("aria-pressed", "true");
-  expect(screen.getByLabelText("Company Name")).toBeRequired();
-  expect(screen.getByLabelText("Work Email")).toBeInTheDocument();
 });
 
 it("opens the recruiter dashboard when restoring a recruiter session", async () => {

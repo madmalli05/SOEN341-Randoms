@@ -4,12 +4,14 @@ import { RecruiterDashboard } from "./RecruiterDashboard";
 import { recruiterApi, type Applicant, type JobPosting } from "./api";
 
 jest.mock("./api", () => ({
+  APPLICATION_STATUSES: ["Applied", "Under Review", "Interview", "Offered", "Rejected"],
   recruiterApi: {
     listJobs: jest.fn(),
     createJob: jest.fn(),
     updateJob: jest.fn(),
     deleteJob: jest.fn(),
-    listApplicants: jest.fn()
+    listApplicants: jest.fn(),
+    updateApplicationStatus: jest.fn()
   },
   resumeContentUrl: (resume: { id: string; versionId: string }) =>
     `/api/resumes/${encodeURIComponent(resume.id)}/versions/${encodeURIComponent(resume.versionId)}/content`
@@ -34,7 +36,11 @@ const applicant: Applicant = {
   candidate: { fullName: "Candidate Tester", location: "Montreal, QC" },
   resume: { id: "resume-1", versionId: "version-2", originalName: "candidate.pdf" },
   status: "Under Review",
-  submittedAt: "2026-10-18T15:00:00.000Z"
+  submittedAt: "2026-10-18T15:00:00.000Z",
+  history: [
+    { status: "Applied", changedAt: "2026-10-18T15:00:00.000Z", changedBy: "candidate-1" },
+    { status: "Under Review", changedAt: "2026-10-19T15:00:00.000Z", changedBy: "recruiter-1" }
+  ]
 };
 
 beforeEach(() => {
@@ -60,6 +66,25 @@ it("shows recruiter-owned postings and supports close and applicant review", asy
   expect(await screen.findByText("Candidate Tester")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "View submitted resume: candidate.pdf · version version-2" }))
     .toHaveAttribute("href", "/api/resumes/resume-1/versions/version-2/content");
+});
+
+it("updates applicant status through the shared service and shows persisted history", async () => {
+  const history = [
+    ...applicant.history,
+    { status: "Interview" as const, changedAt: "2026-10-20T15:00:00.000Z", changedBy: "recruiter-1" }
+  ];
+  jest.mocked(recruiterApi.updateApplicationStatus).mockResolvedValue({ status: "Interview", history });
+  render(<RecruiterDashboard role="recruiter" companyName="Example Labs" />);
+  await screen.findByRole("heading", { name: "Software Engineer" });
+  fireEvent.click(screen.getByRole("button", { name: "View applicants" }));
+  await screen.findByText("Candidate Tester");
+
+  fireEvent.change(screen.getByRole("combobox", { name: "Status for Candidate Tester" }), { target: { value: "Interview" } });
+
+  await waitFor(() => expect(recruiterApi.updateApplicationStatus).toHaveBeenCalledWith("application-1", "Interview"));
+  expect(await screen.findByText(/Status: Interview/)).toBeInTheDocument();
+  fireEvent.click(screen.getByText("Status history"));
+  expect(screen.getByText(/Interview ·/, { selector: "li" })).toBeInTheDocument();
 });
 
 it("confirms deletion and removes a successfully deleted posting", async () => {

@@ -1,7 +1,7 @@
 import { Router, type RequestHandler } from "express";
 import { z } from "zod";
+import type { ApplicationTracking } from "../repositories/applicationTracking.js";
 import type { JobInput, JobRepository, JobUpdate } from "../repositories/jobs.js";
-import type { ApplicationRepository } from "../repositories/applications.js";
 
 const fields = {
   title: z.string().trim().min(2).max(120),
@@ -31,7 +31,7 @@ const recruiterOnly: RequestHandler = (_request, response, next) => {
   next();
 };
 
-export const createRecruiterRouter = (jobs: JobRepository, applications: ApplicationRepository) => {
+export const createRecruiterRouter = (jobs: JobRepository, applications: ApplicationTracking) => {
   const router = Router();
   router.use(recruiterOnly);
 

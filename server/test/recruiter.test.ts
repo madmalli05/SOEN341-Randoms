@@ -21,9 +21,19 @@ afterEach(() => rmSync(dataDirectory, { recursive: true, force: true }));
 const registerRecruiter = async (app: ReturnType<typeof createApp>, email: string, companyName = "Example Labs") => {
   const agent = request.agent(app);
   const response = await agent.post("/api/auth/register")
-    .send({ fullName: "Recruiter Tester", email, password, role: "recruiter", companyName })
+    .send({ fullName: "Recruiter Tester", email, password })
     .expect(201);
-  expect(response.body).toMatchObject({ role: "recruiter", companyName });
+  expect(response.body.role).toBe("job_seeker");
+  const { AuthStore } = await import("../src/auth.js");
+  expect(await new AuthStore(database()).assignRoleForSeed(email, "recruiter", companyName)).toBe(true);
+  const session = await agent.get("/api/auth/me").expect(200);
+  expect(session.body).toMatchObject({ role: "recruiter", companyName });
+  return agent;
+};
+
+const login = async (app: ReturnType<typeof createApp>, email: string) => {
+  const agent = request.agent(app);
+  await agent.post("/api/auth/login").send({ email, password }).expect(200);
   return agent;
 };
 
@@ -93,7 +103,8 @@ it("stores submissions and status history; recruiter access is limited to the ow
   const submitted = await candidate.post(`/api/jobs/${created.body.id}/applications`)
     .send({ resumeId: resume.id, resumeVersionId: resume.currentVersionId })
     .expect(201);
-  expect(submitted.body).toMatchObject({ status: "Applied", confirmation: "Application submitted." });
+  expect(submitted.body.status).toBe("Applied");
+  expect(submitted.body.confirmation).toContain(submitted.body.id);
   await candidate.patch(`/api/applications/${submitted.body.id}/status`).send({ status: "Offered" }).expect(403);
   await candidate.post(`/api/jobs/${created.body.id}/applications`)
     .send({ resumeId: resume.id, resumeVersionId: resume.currentVersionId })
@@ -114,10 +125,18 @@ it("stores submissions and status history; recruiter access is limited to the ow
   });
   expect(applicant.candidate).not.toHaveProperty("email");
   expect((await candidate.get(`/api/applications/${submitted.body.id}`).expect(200)).body.status).toBe("Under Review");
+  await otherRecruiter.get(`/api/applications/${submitted.body.id}`).expect(404);
   expect((await candidate.get("/api/applications").expect(200)).body).toHaveLength(1);
-  await candidate.delete(`/api/resumes/${resume.id}`).expect(409);
 
   const resumeUrl = `/api/resumes/${resume.id}/versions/${resume.currentVersionId}/content`;
+  await candidate.post(`/api/resumes/${resume.id}/versions`)
+    .attach("resume", Buffer.from("replacement resume"), { filename: "replacement.pdf", contentType: "application/pdf" })
+    .expect(200);
+  expect((await owner.get(`/api/recruiter/jobs/${created.body.id}/applications`).expect(200)).body[0].resume.versionId)
+    .toBe(resume.currentVersionId);
+  expect((await owner.get(resumeUrl).expect(200)).body).toEqual(Buffer.from("synthetic submitted resume"));
+  await candidate.delete(`/api/resumes/${resume.id}`).expect(204);
+  await candidate.get(resumeUrl).expect(404);
   await otherRecruiter.get(`/api/recruiter/jobs/${created.body.id}/applications`).expect(404);
   await otherRecruiter.get(resumeUrl).expect(404);
   const downloaded = await owner.get(resumeUrl).expect(200).expect("Content-Type", "application/pdf");
@@ -147,4 +166,34 @@ it("persists recruiter role and company assignment in the database", async () =>
     .send({ email: "seeded@example.com", password })
     .expect(200);
   expect(loggedIn.body).toMatchObject({ role: "recruiter", companyName: "Seeded Company" });
+});
+
+it("restores recruiter postings, applications, and status history after app restart", async () => {
+  const db = database();
+  const app = createApp({ db, dataDirectory });
+  const owner = await registerRecruiter(app, "restart-owner@example.com");
+  const { candidate, resume } = await registerCandidate(app, "restart-candidate@example.com");
+  const created = await owner.post("/api/recruiter/jobs").send(posting).expect(201);
+  const submitted = await candidate.post(`/api/jobs/${created.body.id}/applications`)
+    .send({ resumeId: resume.id, resumeVersionId: resume.currentVersionId })
+    .expect(201);
+
+  const restarted = createApp({ db, dataDirectory });
+  const ownerAfterRestart = await login(restarted, "restart-owner@example.com");
+  const candidateAfterRestart = await login(restarted, "restart-candidate@example.com");
+  const persistedPosting = (await ownerAfterRestart.get("/api/recruiter/jobs").expect(200)).body[0];
+  expect(persistedPosting).toMatchObject({ id: created.body.id, status: "active", applicantCount: 1 });
+  expect((await request(restarted).get("/api/jobs").expect(200)).body.jobs)
+    .toEqual([expect.objectContaining({ id: created.body.id })]);
+  expect((await ownerAfterRestart.get(`/api/recruiter/jobs/${created.body.id}/applications`).expect(200)).body)
+    .toEqual([expect.objectContaining({ id: submitted.body.id, status: "Applied" })]);
+
+  await ownerAfterRestart.patch(`/api/applications/${submitted.body.id}/status`)
+    .send({ status: "Under Review" }).expect(200);
+  const restartedAgain = createApp({ db, dataDirectory });
+  const candidateAfterSecondRestart = await login(restartedAgain, "restart-candidate@example.com");
+  const application = (await candidateAfterSecondRestart.get(`/api/applications/${submitted.body.id}`).expect(200)).body;
+  expect(application).toMatchObject({ id: submitted.body.id, status: "Under Review" });
+  expect(application.history.map((entry: { status: string }) => entry.status)).toEqual(["Applied", "Under Review"]);
+  expect((await candidateAfterRestart.get("/api/applications").expect(200)).body).toHaveLength(1);
 });

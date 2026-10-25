@@ -4,11 +4,11 @@ import multer from "multer";
 import { z } from "zod";
 import { AuthStore, publicUser } from "./auth.js";
 import { database, type Database } from "./database.js";
-import { ApplicationRepository } from "./repositories/applications.js";
+import { ApplicationTracking } from "./repositories/applicationTracking.js";
 import { JobRepository } from "./repositories/jobs.js";
-import { createApplicationRouter } from "./applications.js";
 import { createRecruiterRouter } from "./routes/recruiter.js";
 import { createJobsRouter } from "./routes/jobs.js";
+import { createApplicationsRouter } from "./routes/applications.js";
 import { profileRouter } from "./routes/profile.js";
 import { resumesRouter } from "./routes/resumes.js";
 import { createUserStore } from "./store.js";
@@ -19,7 +19,7 @@ export const createApp = (options: AppOptions = {}) => {
   const db = options.db ?? database();
   const auth = new AuthStore(db);
   const jobs = new JobRepository(db);
-  const applications = new ApplicationRepository(db);
+  const applicationTracking = new ApplicationTracking(db);
   const attempts = new Map<string, { count: number; until: number }>();
   const app = express();
   app.use(cors({ origin: "http://localhost:5173", credentials: true }));
@@ -43,14 +43,8 @@ export const createApp = (options: AppOptions = {}) => {
     password: z.string().min(8).max(128)
   });
   const registration = credentials.extend({
-    fullName: z.string().trim().min(2).max(80),
-    role: z.enum(["job_seeker", "recruiter"]).optional().default("job_seeker"),
-    companyName: z.string().trim().min(2).max(120).optional()
-  }).strict().superRefine((value, context) => {
-    if (value.role === "recruiter" && !value.companyName) {
-      context.addIssue({ code: "custom", path: ["companyName"], message: "Company name is required for recruiter accounts." });
-    }
-  });
+    fullName: z.string().trim().min(2).max(80)
+  }).strict();
   const token = (cookie?: string) => cookie?.split(";")
     .map(value => value.trim())
     .find(value => value.startsWith("careerconnect_session="))
@@ -85,11 +79,11 @@ export const createApp = (options: AppOptions = {}) => {
   app.post("/api/auth/register", async (request, response) => {
     const parsed = registration.safeParse(request.body);
     if (!parsed.success) {
-      response.status(400).json({ error: "Enter a name, valid email, password of 8–128 characters, and a valid account type." });
+      response.status(400).json({ error: "Enter a name, valid email, and password of 8–128 characters. Public registration creates job-seeker accounts only." });
       return;
     }
-    const { fullName, email, password, role, companyName } = parsed.data;
-    const account = await auth.register(fullName, email, password, role, companyName);
+    const { fullName, email, password } = parsed.data;
+    const account = await auth.register(fullName, email, password);
     if (!account) {
       response.status(409).json({ error: "An account with this email already exists." });
       return;
@@ -132,7 +126,6 @@ export const createApp = (options: AppOptions = {}) => {
     response.locals.stores = createUserStore(db, account.id, options.dataDirectory);
     next();
   });
-
   const jobSeekerOnly: RequestHandler = (_request, response, next) => {
     if (response.locals.account.role !== "job_seeker") {
       response.status(403).json({ error: "Job seeker access is required." });
@@ -149,13 +142,13 @@ export const createApp = (options: AppOptions = {}) => {
     }
     const resumeId = String(request.params.id);
     const versionId = String(request.params.versionId);
-    const candidateId = await applications.candidateForResume(account.id, resumeId, versionId);
+    const candidateId = await applicationTracking.candidateForResume(account.id, resumeId, versionId);
     if (!candidateId) {
       response.status(404).json({ error: "Resume version not found." });
       return;
     }
     const candidateStore = createUserStore(db, candidateId, options.dataDirectory);
-    const stored = await candidateStore.resumeStore.getVersion(resumeId, versionId);
+    const stored = await candidateStore.resumeStore.getVersion(resumeId, versionId, true);
     if (!stored) {
       response.status(404).json({ error: "Resume version not found." });
       return;
@@ -167,16 +160,9 @@ export const createApp = (options: AppOptions = {}) => {
       .send(stored.content);
   });
   app.use("/api/profile", jobSeekerOnly, profileRouter);
-  app.delete("/api/resumes/:id", jobSeekerOnly, async (request, response, next) => {
-    if (await applications.isResumeReferenced(String(request.params.id))) {
-      response.status(409).json({ error: "This resume is attached to an application and cannot be removed." });
-      return;
-    }
-    next();
-  });
   app.use("/api/resumes", jobSeekerOnly, resumesRouter);
-  app.use("/api", createApplicationRouter(jobs, applications));
-  app.use("/api/recruiter", createRecruiterRouter(jobs, applications));
+  app.use("/api", createApplicationsRouter(db, jobs));
+  app.use("/api/recruiter", createRecruiterRouter(jobs, applicationTracking));
 
   const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
     if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
