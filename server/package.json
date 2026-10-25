@@ -4,15 +4,24 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "node --watch --import tsx src/index.ts",
+    "dev": "node --env-file-if-exists=../.env --watch --import tsx src/index.ts",
     "build": "tsc -p tsconfig.json",
-    "start": "node dist/index.js",
-    "test": "jest --runInBand"
+    "start": "node --env-file-if-exists=../.env dist/index.js",
+    "test": "npm run db:test:prepare && jest --runInBand",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:test:prepare": "node --env-file-if-exists=../.env --import tsx scripts/prepare-test-db.ts",
+    "db:import-local": "node --env-file-if-exists=../.env --import tsx scripts/import-local-data.ts"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "multer": "^2.0.2",
+    "pg": "^8.16.3",
     "zod": "^4.1.11"
   },
   "devDependencies": {
@@ -21,8 +30,10 @@
     "@types/jest": "^30.0.0",
     "@types/multer": "^2.0.0",
     "@types/node": "^24.7.2",
+    "@types/pg": "^8.15.6",
     "@types/supertest": "^6.0.3",
     "jest": "^30.2.0",
+    "prisma": "^7.10.1",
     "supertest": "^7.1.4",
     "ts-jest": "^29.4.5",
     "tsx": "^4.20.6",

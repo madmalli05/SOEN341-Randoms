@@ -1,49 +1,95 @@
-import { randomBytes, randomUUID, scrypt, timingSafeEqual, createHash } from "node:crypto";
+import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
-import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import type { Database } from "./database.js";
+import type { createUserStore } from "./store.js";
 
 const derive = promisify(scrypt);
-type Account = { id: string; fullName: string; email: string; salt: string; hash: string };
-export const publicUser = ({ id, fullName, email }: Account) => ({ id, fullName, email });
-export class AuthStore {
-  private accounts: Account[] = [];
-  private sessions = new Map<string, { userId: string; expires: number }>();
-  constructor(private file: string | null = process.env.NODE_ENV === "test" ? null : resolve("data/accounts.json")) {
-    if (file && existsSync(file)) this.accounts = JSON.parse(readFileSync(file, "utf8"));
+export type UserRole = "job_seeker" | "recruiter";
+export type AuthenticatedUser = {
+  id: string; fullName: string; email: string; role: UserRole; companyName?: string;
+};
+type AccountRow = {
+  id: string; email: string; fullName: string; passwordSalt: string; passwordHash: string;
+  role: UserRole; companyName: string | null;
+};
+
+declare global {
+  namespace Express {
+    interface Locals {
+      account: AuthenticatedUser;
+      stores: ReturnType<typeof createUserStore>;
+    }
   }
-  async register(fullName: string, email: string, password: string) {
+}
+
+const accountColumns = `id, email, "fullName", "passwordSalt", "passwordHash", role, "companyName"`;
+const publicAccount = (row: AccountRow): AuthenticatedUser => ({
+  id: row.id, email: row.email, fullName: row.fullName, role: row.role,
+  ...(row.companyName ? { companyName: row.companyName } : {})
+});
+export const publicUser = (account: AuthenticatedUser) => ({ ...account });
+
+export class AuthStore {
+  constructor(private readonly db: Database) {}
+
+  async register(fullName: string, email: string, password: string): Promise<AuthenticatedUser | null> {
     const salt = randomBytes(16).toString("hex");
     const hash = (await derive(password, salt, 64) as Buffer).toString("hex");
-    // Check after hashing too: simultaneous requests must not create duplicate accounts.
-    if (this.accounts.some(a => a.email === email)) return null;
-    const account = { id: randomUUID(), fullName, email, salt, hash };
-    const next = [...this.accounts, account];
-    if (this.file) {
-      mkdirSync(dirname(this.file), { recursive: true, mode: 0o700 });
-      writeFileSync(this.file + ".tmp", JSON.stringify(next), { mode: 0o600 });
-      renameSync(this.file + ".tmp", this.file);
-    }
-    this.accounts = next;
-    return account;
+    const client = await this.db.connect();
+    try {
+      await client.query("BEGIN");
+      const inserted = await client.query<AccountRow>(
+        `INSERT INTO "User" (id, email, "fullName", "passwordSalt", "passwordHash", role, "createdAt", "updatedAt")
+         VALUES (gen_random_uuid(), $1, $2, $3, $4, 'job_seeker', NOW(), NOW())
+         ON CONFLICT (email) DO NOTHING RETURNING ${accountColumns}`,
+        [email, fullName, salt, hash]
+      );
+      const account = inserted.rows[0];
+      if (!account) { await client.query("ROLLBACK"); return null; }
+      await client.query(
+        `INSERT INTO "Profile" (id, "userId", "fullName", headline, location, skills, "createdAt", "updatedAt")
+         VALUES (gen_random_uuid(), $1, $2, '', '', ARRAY[]::text[], NOW(), NOW())`,
+        [account.id, fullName]
+      );
+      await client.query("COMMIT");
+      return publicAccount(account);
+    } catch (error) {
+      await client.query("ROLLBACK"); throw error;
+    } finally { client.release(); }
   }
-  async login(email: string, password: string) {
-    const account = this.accounts.find(a => a.email === email);
-    const hash = await derive(password, account?.salt ?? "missing-account-dummy-salt", 64) as Buffer;
-    return account && timingSafeEqual(hash, Buffer.from(account.hash, "hex")) ? account : null;
+
+  async login(email: string, password: string): Promise<AuthenticatedUser | null> {
+    const result = await this.db.query<AccountRow>(`SELECT ${accountColumns} FROM "User" WHERE email = $1`, [email]);
+    const account = result.rows[0];
+    const hash = await derive(password, account?.passwordSalt ?? "missing-account-dummy-salt", 64) as Buffer;
+    if (!account || !timingSafeEqual(hash, Buffer.from(account.passwordHash, "hex"))) return null;
+    return publicAccount(account);
   }
-  session(userId: string) {
-    const now = Date.now();
-    for (const [key, session] of this.sessions) if (session.expires <= now) this.sessions.delete(key);
+
+  async session(userId: string): Promise<string> {
     const token = randomBytes(32).toString("hex");
-    this.sessions.set(this.key(token), { userId, expires: now + 8 * 60 * 60 * 1000 });
+    await this.db.query(
+      `INSERT INTO "Session" ("tokenHash", "userId", "expiresAt", "createdAt") VALUES ($1, $2, NOW() + INTERVAL '8 hours', NOW())`,
+      [this.key(token), userId]
+    );
     return token;
   }
-  private key(token: string) { return createHash("sha256").update(token).digest("hex"); }
-  user(token: string) {
-    const session = this.sessions.get(this.key(token));
-    if (!session || session.expires <= Date.now()) { this.logout(token); return undefined; }
-    return this.accounts.find(a => a.id === session.userId);
+
+  async user(token: string): Promise<AuthenticatedUser | undefined> {
+    if (!token) return undefined;
+    const result = await this.db.query<AccountRow>(
+      `SELECT u.id, u.email, u."fullName", u."passwordSalt", u."passwordHash", u.role, u."companyName"
+       FROM "Session" s JOIN "User" u ON u.id = s."userId"
+       WHERE s."tokenHash" = $1 AND s."expiresAt" > NOW()`,
+      [this.key(token)]
+    );
+    if (!result.rows[0]) { await this.logout(token); return undefined; }
+    return publicAccount(result.rows[0]);
   }
-  logout(token: string) { this.sessions.delete(this.key(token)); }
+
+  async logout(token: string): Promise<void> {
+    if (token) await this.db.query(`DELETE FROM "Session" WHERE "tokenHash" = $1`, [this.key(token)]);
+  }
+
+  private key(token: string) { return createHash("sha256").update(token).digest("hex"); }
 }

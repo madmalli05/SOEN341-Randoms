@@ -1,6 +1,6 @@
 # Sprint 2 Acceptance-Test Issue Matrix
 
-Every test below is a GitHub issue, labelled `acceptance-test`, links its story and feature task, and requires a run record (SHA, environment, expected/actual, evidence and defect/retest links). **All begin NOT RUN.** This matrix does not claim that tests passed.
+Every test below is a GitHub issue, labelled `acceptance-test`, links its story and feature task, and requires a run record (SHA, environment, expected/actual, evidence and defect/retest links). **All were created as NOT RUN.** Live issues and linked execution records now hold subsequent results; this planning matrix does not override them or claim that tests passed.
 
 ## Sprint 1 baseline and Sprint 2 required scope
 

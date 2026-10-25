@@ -1,9 +1,6 @@
 import request from "supertest";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { createApp } from "../src/app.js";
-import { AuthStore } from "../src/auth.js";
+import { database } from "../src/database.js";
 const details = { fullName: "Alice Tester", email: "alice@example.com", password: "Correct-password-123" };
 it("registers, resumes a session, logs out, rejects the old cookie, and logs back in", async () => {
   const app = createApp(); const agent = request.agent(app);
@@ -44,16 +41,22 @@ it("isolates profiles and resumes between users", async () => {
   await bob.delete(`/api/resumes/${upload.body.id}`).expect(404);
   expect((await alice.get("/api/resumes")).body).toHaveLength(1);
 });
-it("persists salted password hashes and allows login after server restart", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "careerconnect-auth-")); const file = join(dir, "accounts.json");
-  try {
-    const app = createApp(new AuthStore(file));
-    await request(app).post("/api/auth/register").send(details).expect(201);
-    const stored = readFileSync(file, "utf8"); expect(stored).not.toContain(details.password);
-    expect(JSON.parse(stored)[0].hash).toHaveLength(128);
-    const restarted = createApp(new AuthStore(file));
-    await request(restarted).post("/api/auth/login").send(details).expect(200);
-  } finally { rmSync(dir, { recursive: true }); }
+it("persists salted password hashes and restores a database-backed session in a new app instance", async () => {
+  const db = database(); const app = createApp({ db });
+  const created = await request(app).post("/api/auth/register").send(details).expect(201);
+  const cookie = created.headers["set-cookie"][0];
+  const stored = (await db.query<{ passwordSalt: string; passwordHash: string }>(`SELECT "passwordSalt", "passwordHash" FROM "User" WHERE email = $1`, [details.email])).rows[0];
+  expect(stored.passwordSalt).toHaveLength(32);
+  expect(stored.passwordHash).toHaveLength(128);
+  expect(stored.passwordHash).not.toContain(details.password);
+  const restarted = createApp({ db });
+  await request(restarted).get("/api/auth/me").set("Cookie", cookie).expect(200);
+  await request(restarted).post("/api/auth/login").send(details).expect(200);
+});
+it("ignores public role escalation by rejecting unrecognized registration fields", async () => {
+  const response = await request(createApp()).post("/api/auth/register").send({ ...details, role: "recruiter", companyName: "Injected Corp" }).expect(400);
+  expect(response.body.error).toBeTruthy();
+  expect((await database().query(`SELECT 1 FROM "User" WHERE email = $1`, [details.email])).rowCount).toBe(0);
 });
 it("rejects cross-origin writes and throttles repeated login attempts", async () => {
   const app = createApp();

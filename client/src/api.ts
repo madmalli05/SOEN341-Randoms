@@ -8,10 +8,12 @@ export type Profile = {
 
 export type ResumeRecord = {
   id: string;
+  currentVersionId: string;
   originalName: string;
   mimeType: string;
   size: number;
   uploadedAt: string;
+  versions: Array<{ id: string; originalName: string; mimeType: string; size: number; uploadedAt: string }>;
 };
 
 const parse = async <T,>(response: Response): Promise<T> => {
@@ -20,7 +22,8 @@ const parse = async <T,>(response: Response): Promise<T> => {
   return body as T;
 };
 
-type User = { id: string; fullName: string; email: string };
+// Role comes only from the authenticated server response. Older accounts may omit it.
+export type User = { id: string; fullName: string; email: string; role?: "job_seeker" | "recruiter" };
 export const api = {
   me: async (): Promise<User | null> => {
     const response = await fetch("/api/auth/me");
@@ -48,6 +51,15 @@ export const api = {
       parse<ResumeRecord>(response)
     );
   },
+  replaceResume: (id: string, file: File) => {
+    const form = new FormData();
+    form.append("resume", file);
+    return fetch(`/api/resumes/${encodeURIComponent(id)}/versions`, { method: "POST", body: form }).then((response) =>
+      parse<ResumeRecord>(response)
+    );
+  },
+  resumeContentUrl: (id: string, versionId: string) =>
+    `/api/resumes/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}/content`,
   deleteResume: async (id: string) => {
     const response = await fetch(`/api/resumes/${id}`, { method: "DELETE" });
     if (!response.ok) throw new Error("Could not remove the resume.");

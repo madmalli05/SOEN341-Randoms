@@ -1,183 +1,94 @@
-import { FormEvent, useEffect, useState } from "react";
-import { api, type Profile, type ResumeRecord } from "./api";
+import { Component, ComponentType, FormEvent, ReactNode, Suspense, useEffect, useState } from "react";
+import { api, User } from "./api";
+import { ProfilePage } from "./features/profile/ProfilePage";
 
-const emptyProfile: Omit<Profile, "updatedAt"> = {
-  fullName: "",
-  headline: "",
-  location: "",
-  skills: []
-};
+export { ProfilePage } from "./features/profile/ProfilePage";
 
-const formatBytes = (bytes: number) => `${Math.max(1, Math.round(bytes / 1024))} KB`;
+export type FeaturePages = Partial<Record<"jobs" | "applications" | "recruiter", ComponentType>>;
+type Page = "profile" | keyof FeaturePages;
+const labels: Record<Page, string> = { profile: "Profile & resumes", jobs: "Jobs", applications: "My applications", recruiter: "Recruiter dashboard" };
 
-export function ProfilePage() {
-  const [profile, setProfile] = useState(emptyProfile);
-  const [skillsText, setSkillsText] = useState("");
-  const [resumes, setResumes] = useState<ResumeRecord[]>([]);
-  const [notice, setNotice] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    Promise.all([api.getProfile(), api.listResumes()])
-      .then(([currentProfile, currentResumes]) => {
-        setProfile(currentProfile);
-        setSkillsText(currentProfile.skills.join(", "));
-        setResumes(currentResumes);
-      })
-      .catch((problem: Error) => setError(problem.message));
-  }, []);
-
-  const update = (field: keyof typeof emptyProfile, value: string) => {
-    setProfile((current) => ({ ...current, [field]: value }));
-  };
-
-  const saveProfile = async (event: FormEvent) => {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      const skills = skillsText.split(",").map((skill) => skill.trim()).filter(Boolean);
-      const saved = await api.updateProfile({ ...profile, skills });
-      setProfile(saved);
-      setNotice("Profile saved successfully.");
-    } catch (problem) {
-      setError(problem instanceof Error ? problem.message : "Could not save the profile.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const uploadResume = async (file?: File) => {
-    if (!file) return;
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      const uploaded = await api.uploadResume(file);
-      setResumes((current) => [uploaded, ...current]);
-      setNotice(`${uploaded.originalName} uploaded successfully.`);
-    } catch (problem) {
-      setError(problem instanceof Error ? problem.message : "Could not upload the resume.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const deleteResume = async (id: string) => {
-    setBusy(true);
-    setError("");
-    try {
-      await api.deleteResume(id);
-      setResumes((current) => current.filter((resume) => resume.id !== id));
-      setNotice("Resume removed.");
-    } catch (problem) {
-      setError(problem instanceof Error ? problem.message : "Could not remove the resume.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <main>
-      <header className="hero">
-        <div>
-          <span className="eyebrow">CAREERCONNECT</span>
-          <h1>Your career profile</h1>
-          <p>Keep your information and resumes ready for the opportunities that fit you.</p>
-        </div>
-        <div className="avatar" aria-hidden="true">{profile.fullName?.charAt(0) || "C"}</div>
-      </header>
-
-      {(notice || error) && (
-        <div className={error ? "message error" : "message success"} role="status">
-          {error || notice}
-        </div>
-      )}
-
-      <section className="grid">
-        <form className="card" onSubmit={saveProfile}>
-          <div className="section-heading">
-            <div><span className="step">01</span><h2>Profile details</h2></div>
-            <span className="tag">Job seeker</span>
-          </div>
-
-          <label>Full name<input required minLength={2} value={profile.fullName} onChange={(e) => update("fullName", e.target.value)} /></label>
-          <label>Professional headline<input required minLength={2} value={profile.headline} onChange={(e) => update("headline", e.target.value)} /></label>
-          <label>Location<input required minLength={2} value={profile.location} onChange={(e) => update("location", e.target.value)} /></label>
-          <label>Skills<textarea value={skillsText} onChange={(e) => setSkillsText(e.target.value)} placeholder="TypeScript, Git, PostgreSQL" /><small>Separate skills with commas.</small></label>
-          <button className="primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save profile"}</button>
-        </form>
-
-        <section className="card">
-          <div className="section-heading">
-            <div><span className="step">02</span><h2>Resume library</h2></div>
-            <span className="tag">PDF or DOCX</span>
-          </div>
-          <label className="dropzone">
-            <strong>Add a resume</strong>
-            <span>Choose a file up to 5 MB</span>
-            <input aria-label="Resume file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" disabled={busy} onChange={(e) => { void uploadResume(e.target.files?.[0]); e.target.value = ""; }} />
-          </label>
-
-          <div className="resume-list">
-            {resumes.length === 0 ? <p className="empty">No resumes uploaded yet.</p> : resumes.map((resume) => (
-              <article className="resume" key={resume.id}>
-                <div className="file-icon">CV</div>
-                <div><strong>{resume.originalName}</strong><span>{formatBytes(resume.size)} · {new Date(resume.uploadedAt).toLocaleDateString()}</span></div>
-                <button className="delete" type="button" disabled={busy} onClick={() => void deleteResume(resume.id)}>Remove</button>
-              </article>
-            ))}
-          </div>
-        </section>
-      </section>
-
-      <footer>Demo workspace · Profile edits and resume records reset when the server restarts</footer>
-    </main>
-  );
+class FeatureBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    return this.state.failed ? <main><h1>Page unavailable</h1><p role="alert">We could not load this page. Try another section or refresh to retry.</p></main> : this.props.children;
+  }
 }
 
-
-
-type User = { id: string; fullName: string; email: string };
-export default function App() {
+export default function App({ pages = {} }: { pages?: FeaturePages }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<"login" | "register">("login");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [page, setPage] = useState<Page>("profile");
+
+  const openAccount = (account: User | null) => {
+    setUser(account);
+    setPage(account?.role === "recruiter" ? "recruiter" : "profile");
+  };
+
   useEffect(() => {
     let active = true;
-    api.me().then(value => { if (active) setUser(value); })
+    api.me().then((value) => { if (active) openAccount(value); })
       .catch(() => { if (active) setError("Cannot reach the server. Check that npm run dev is running, then refresh."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setBusy(true); setError("");
+    event.preventDefault();
+    setBusy(true);
+    setError("");
     const form = new FormData(event.currentTarget);
     try {
       const account = await api.authenticate(mode, {
         fullName: String(form.get("fullName") ?? ""),
-        email: String(form.get("email")), password: String(form.get("password"))
+        email: String(form.get("email")),
+        password: String(form.get("password"))
       });
-      setUser(account);
-    } catch (problem) { setError(problem instanceof Error ? problem.message : "Unable to sign in."); }
-    finally { setBusy(false); }
+      openAccount(account);
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : "Unable to sign in.");
+    } finally {
+      setBusy(false);
+    }
   };
+
   const logout = async () => {
-    setBusy(true); setError("");
-    try { await api.logout(); setUser(null); }
-    catch { setError("Could not log out. Please try again."); }
-    finally { setBusy(false); }
+    setBusy(true);
+    setError("");
+    try {
+      await api.logout();
+      openAccount(null);
+    } catch {
+      setError("Could not log out. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
+
   if (loading) return <main><p role="status">Loading your account…</p></main>;
-  if (user) return <>
+  if (user) {
+    // UI gating complements server authorization; it never grants API permissions.
+    const allowed: Page[] = user.role === "recruiter" ? ["recruiter"] : ["profile", "jobs", "applications"];
+    const activePage = allowed.includes(page) ? page : allowed[0];
+    const Feature = activePage === "profile" ? ProfilePage : pages[activePage];
+    return <>
     <nav className="account-bar" aria-label="Account"><span>Signed in as {user.email}</span><button onClick={() => void logout()} disabled={busy}>Log out</button></nav>
+    <nav className="workspace-nav" aria-label="Workspace">
+      {allowed.map(item => <button key={item} type="button" aria-current={activePage === item ? "page" : undefined} onClick={() => setPage(item)}>{labels[item]}</button>)}
+    </nav>
     {error && <p role="alert" className="message error">{error}</p>}
-    <ProfilePage key={user.id} />
+    <FeatureBoundary key={`${user.id}:${activePage}`}>
+      <Suspense fallback={<main><p role="status">Loading {labels[activePage].toLowerCase()}…</p></main>}>
+        {Feature ? <Feature /> : <main><h1>{labels[activePage]}</h1><p role="status">This section is being prepared. Please check back soon.</p></main>}
+      </Suspense>
+    </FeatureBoundary>
   </>;
+  }
+
   return <main className="auth-page">
     <header className="hero"><div><span className="eyebrow">CAREERCONNECT</span><h1>{mode === "login" ? "Welcome back." : "Start your next chapter."}</h1><p>Your profile and resumes, in one place.</p></div></header>
     <form className="card auth-card" onSubmit={submit} key={mode}>

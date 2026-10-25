@@ -1,0 +1,82 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import App, { FeaturePages } from "./App";
+import { api } from "./api";
+jest.mock("./api");
+const mocked = jest.mocked(api);
+const candidate = { id: "alice", fullName: "Alice Tester", email: "alice@example.com" };
+const pages: FeaturePages = {
+  jobs: () => <h1>Delivered jobs page</h1>,
+  applications: () => <h1>Delivered applications page</h1>,
+  recruiter: () => <h1>Delivered recruiter page</h1>
+};
+beforeEach(() => {
+  jest.resetAllMocks();
+  mocked.me.mockResolvedValue(candidate);
+  mocked.getProfile.mockResolvedValue({ fullName: candidate.fullName, headline: "Student", location: "Montreal", skills: [], updatedAt: "2026-10-22" });
+  mocked.listResumes.mockResolvedValue([]);
+});
+
+it("mounts supplied candidate pages and hides recruiter navigation for legacy and job-seeker sessions", async () => {
+  render(<App pages={pages} />);
+  expect(await screen.findByRole("heading", { name: "Your career profile" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Recruiter dashboard" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Jobs" }));
+  expect(screen.getByRole("heading", { name: "Delivered jobs page" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Jobs" })).toHaveAttribute("aria-current", "page");
+  fireEvent.click(screen.getByRole("button", { name: "My applications" }));
+  expect(screen.getByRole("heading", { name: "Delivered applications page" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Profile & resumes" }));
+  expect(await screen.findByDisplayValue(candidate.fullName)).toBeInTheDocument();
+});
+
+it("shows a truthful pending state for undelivered pages", async () => {
+  mocked.me.mockResolvedValue({ ...candidate, role: "job_seeker" });
+  render(<App />);
+  fireEvent.click(await screen.findByRole("button", { name: "Jobs" }));
+  expect(screen.getByRole("status")).toHaveTextContent("This section is being prepared");
+  expect(screen.queryByRole("button", { name: "Recruiter dashboard" })).not.toBeInTheDocument();
+});
+
+it("lands a server-authenticated recruiter on the supplied dashboard without loading candidate APIs", async () => {
+  mocked.me.mockResolvedValue({ ...candidate, role: "recruiter" });
+  render(<App pages={pages} />);
+  expect(await screen.findByRole("heading", { name: "Delivered recruiter page" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Profile & resumes" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Jobs" })).not.toBeInTheDocument();
+  expect(mocked.getProfile).not.toHaveBeenCalled();
+  expect(mocked.listResumes).not.toHaveBeenCalled();
+});
+
+it("clears the selected workspace across logout and a different account login", async () => {
+  mocked.me.mockResolvedValue({ ...candidate, role: "recruiter" });
+  mocked.logout.mockResolvedValue(undefined);
+  mocked.authenticate.mockResolvedValue({ ...candidate, id: "bob", email: "bob@example.com", role: "job_seeker" });
+  render(<App pages={pages} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Log out" }));
+  fireEvent.change(await screen.findByLabelText("Email"), { target: { value: "bob@example.com" } });
+  fireEvent.change(screen.getByLabelText(/Password/), { target: { value: "Demo-password-123" } });
+  fireEvent.click(screen.getByRole("button", { name: "Log in" }));
+  expect(await screen.findByRole("heading", { name: "Your career profile" })).toBeInTheDocument();
+  expect(screen.queryByText("Delivered recruiter page")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Profile & resumes" })).toHaveAttribute("aria-current", "page");
+});
+
+it("retains the workspace and reports an error when logout fails", async () => {
+  mocked.logout.mockRejectedValue(new Error("offline"));
+  render(<App pages={pages} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Jobs" }));
+  fireEvent.click(screen.getByRole("button", { name: "Log out" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not log out");
+  expect(screen.getByRole("heading", { name: "Delivered jobs page" })).toBeInTheDocument();
+});
+
+it("recovers navigation after a delivered page fails to render", async () => {
+  const quiet = jest.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    render(<App pages={{ ...pages, jobs: () => { throw new Error("load failed"); } }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Jobs" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("We could not load this page");
+    fireEvent.click(screen.getByRole("button", { name: "My applications" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Delivered applications page" })).toBeInTheDocument());
+  } finally { quiet.mockRestore(); }
+});
