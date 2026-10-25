@@ -487,3 +487,67 @@ Modified
 ### Reflection
 
 Refusing to claim full completion when database persistence and peer review remain pending upholds academic and professional integrity. The AI assisted effectively in documenting clear boundaries.
+
+---
+
+## Entry AI-011
+
+**Task ID/Title:** #43 / #78 — Recruiter persistence integration, acceptance evidence, and review handoff
+**Date:** 2026-10-25
+**Purpose of AI Use:** Continue the existing recruiter branch, integrate shared PostgreSQL-backed services, execute the agreed acceptance checks, and update the project records without claiming peer acceptance or unreported hours.
+**AI Tool:** AI assistant using Copilot SDK in VS Code
+**Related Issue/PR/File:** #43, #78, #54, #55, #68, #69; recruiter implementation and acceptance report
+**Responsible Person:** Maliheh Sharafi
+
+### Complete prompt or chat link
+
+```text
+Finish the remaining integration of my recruiter feature as Maliheh in https://github.com/madmalli05/SOEN341-Randoms, issue #43 and existing PR #78.
+
+Inspect current main, PR #78, merged foundation PR #81, issues #38/#42/#43, the foundation handoff and Tudor’s PR #79. Continue my existing recruiter branch and preserve the implemented UI/tests.
+
+Remaining work:
+1. Bring current main into my branch and resolve PR #78’s conflicts carefully, preserving the database foundation, authentication behavior and Ahmad’s resume layout fix.
+2. Replace the branch’s separate/local auth and in-memory job/application stores with the shared database-backed AuthStore, JobRepository and ApplicationRepository. Verify posting/application data survives restart.
+3. Remove public recruiter-role/company assignment from signup. Public registration must remain job-seeker-only; recruiter role/company comes from the controlled seeded account and server session.
+4. Retain recruiter-owned posting create/edit/close and validated fields. Confirm newly active postings appear through the shared jobs API and closed postings cannot receive new applications.
+5. Connect applicant listing and status controls to Soudabeh’s shared application service. Use the five agreed statuses and persisted history.
+6. Restrict applicant details and submitted resume access to the recruiter owning the posting. Retrieve the exact submitted resume version even after candidate replacement/removal; deny unrelated recruiters.
+7. Coordinate App.tsx/navigation with Tudor and avoid introducing a competing app shell.
+8. Run PostgreSQL-backed authorization, validation, persistence and session regression tests; verify the browser workflow. Execute and document #54/#55/#68/#69 for delivered scope, identifying any explicitly deferred recruiter polish.
+
+Update the existing PR description and request Amal’s review again after integration. Update my genuine AI log and PDF, contribution record and only supplied human hours. Keep #43 open until the remaining agreed scope, acceptance and review are complete. Do not self-merge. Return the updated PR, exact checks and remaining blockers.
+```
+
+### Relevant AI response (summary of completed actions and current state)
+
+```text
+Integrated current main and preserved the existing application shell and resume layout while reconciling the recruiter routes with shared PostgreSQL-backed authentication, jobs, and application services. Public registration now creates job-seeker accounts only; recruiter role/company assignment remains trusted-server controlled. Recruiter-owned posting controls, validated fields, the five shared application statuses, persistent status history, and owner-only applicant and submitted-resume access are retained.
+
+PostgreSQL-backed server tests passed (7 suites / 53 tests), client tests passed (6 suites / 35 tests), and server/client builds passed. The browser smoke test created a posting as the seeded recruiter and observed it through GET /api/jobs; the temporary test posting was removed afterward. The #54/#55/#68/#69 execution report records this scope and the limited browser test honestly.
+
+Issue #43 and PR #78 remain open for independent QA, peer review, and acceptance. Applicant search/sort/pagination, bulk status actions, analytics/notifications, and broader dashboard polish remain deferred. No human hours were supplied or recorded.
+```
+
+### AI-suggested content
+
+- Record test evidence with the exact implementation commit, PostgreSQL test environment, and actual test counts.
+- Keep the acceptance issues and parent issue open until independent QA and review are complete.
+- Identify deferred dashboard polish without presenting it as delivered scope.
+- Do not infer or fabricate human hours.
+
+### Validation
+
+- PostgreSQL-backed `npm test`: server 7/7 suites, 53/53 tests; client 6/6 suites, 35/35 tests.
+- `npm run build`: passed for server and client.
+- `git diff --check`: passed.
+- Browser smoke: seeded recruiter created an active posting and it appeared in the shared `GET /api/jobs` response; the exact temporary posting was removed.
+- Acceptance evidence is recorded in `docs/sprint-2/RECRUITER_ACCEPTANCE_RESULTS.md`.
+
+### Decision
+
+Accepted
+
+### Reflection
+
+The integration replaces the earlier in-memory limitation with database-backed services and records durable restart behavior, exact resume-version authorization, and the agreed acceptance checks. Automated checks and a limited browser smoke do not replace independent QA or teammate review, so #43 and PR #78 remain open. Human hours were not supplied, so none were inferred.
