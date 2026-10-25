@@ -1,24 +1,24 @@
-# Maliheh Sharafi — Sprint 2 AI Usage Log 
+# Maliheh Sharafi — Sprint 2 AI Usage Log
 
-**Team member:** Maliheh Sharafi  
-**Sprint:** 2  
-**Project:** CareerConnect  
+**Team member:** Maliheh Sharafi<br>
+**Sprint:** 2<br>
+**Project:** CareerConnect<br>
 
 ---
 
 ## Entry AI-001
 
-**Task ID/Title:** #43 — Recruiter posting and applicant workflow starter (Reconnaissance)  
-**Date:** 2026-10-18  
-**Purpose of AI Use:** Audit issue #43, tracker #38, and unmerged PR #76 to identify role constraints, verify external status service availability (issue #42), and plan a minimal starter scope.  
-**AI Tool:** AI assistant using Copilot SDK in VS Code  
-**Related Issue/PR/File:** Issue #43; tracker #38; planning PR #76  
-**Responsible Person:** Maliheh Sharafi  
+**Task ID/Title:** #43 — Recruiter posting and applicant workflow starter (Reconnaissance)<br>
+**Date:** 2026-10-18<br>
+**Purpose of AI Use:** Audit issue #43, tracker #38, and unmerged PR #76 to identify role constraints, verify external status service availability (issue #42), and plan a minimal starter scope.<br>
+**AI Tool:** AI assistant using Copilot SDK in VS Code<br>
+**Related Issue/PR/File:** Issue #43; tracker #38; planning PR #76<br>
+**Responsible Person:** Maliheh Sharafi<br>
 
 ### Complete prompt or chat link
 
 ```text
-Hey, can you take a look at issue #43, tracker #38, and the unmerged API contract in PR #76 for me? 
+Hey, can you take a look at issue #43, tracker #38, and the unmerged API contract in PR #76 for me?
 
 Check out the repo to see what role checks are already in place and figure out if issue #42's status service is actually available. Use your best judgment to map out a clean, minimal way to get the recruiter posting stuff started without overstepping bounds. Let me know what you find and what your game plan is.
 ```
@@ -26,7 +26,7 @@ Check out the repo to see what role checks are already in place and figure out i
 ### Relevant AI response
 
 ```text
-Inspected issue #43, tracker #38, and PR #76 contract definitions. PR #76 sets out a recruiter-only role model with specific posting and application schemas. 
+Inspected issue #43, tracker #38, and PR #76 contract definitions. PR #76 sets out a recruiter-only role model with specific posting and application schemas.
 
 Checked issue #42 across published branches and open PRs: no application persistence or status service is currently available or merged. Proposed approach: implement an explicit injectable application-list service interface that returns a clear service-unavailable error rather than falsely returning empty applicant arrays. Recruiter status mutation will remain deferred to the application-service owner.
 ```
@@ -53,17 +53,17 @@ The prompt empowered the AI to investigate dependencies autonomously. This preve
 
 ## Entry AI-002
 
-**Task ID/Title:** #43 — Server-derived account roles and local seed command  
-**Date:** 2026-10-18  
-**Purpose of AI Use:** Implement authoritative server-side role resolution, protect role fields from client spoofing, and provide a developer seed command for testing.  
-**AI Tool:** AI assistant using Copilot SDK in VS Code  
-**Related Issue/PR/File:** Server auth middleware; session service; seed scripts  
-**Responsible Person:** Maliheh Sharafi  
+**Task ID/Title:** #43 — Server-derived account roles and local seed command<br>
+**Date:** 2026-10-18<br>
+**Purpose of AI Use:** Implement authoritative server-side role resolution, protect role fields from client spoofing, and provide a developer seed command for testing.<br>
+**AI Tool:** AI assistant using Copilot SDK in VS Code<br>
+**Related Issue/PR/File:** Server auth middleware; session service; seed scripts<br>
+**Responsible Person:** Maliheh Sharafi<br>
 
 ### Complete prompt or chat link
 
 ```text
-We need a solid way to handle account roles on the backend. Can you build out server-derived account roles and an admin-only local seed command? 
+We need a solid way to handle account roles on the backend. Can you build out server-derived account roles and an admin-only local seed command?
 
 Feel free to structure the auth/session layer however makes the most sense, just make sure security boundaries are locked down tight at the API level before we touch any UI parts.
 ```
@@ -98,17 +98,17 @@ Delegating architectural structuring of the session layer to the AI produced cle
 
 ## Entry AI-003
 
-**Task ID/Title:** #43 — Recruiter-owned posting routes and dashboard scaffold  
-**Date:** 2026-10-18  
-**Purpose of AI Use:** Scaffold recruiter-specific REST endpoints with ownership guards and create the initial client-side dashboard view.  
-**AI Tool:** AI assistant using Copilot SDK in VS Code  
-**Related Issue/PR/File:** `server/routes/recruiter.ts`, `src/features/recruiter/RecruiterDashboard.tsx`  
-**Responsible Person:** Maliheh Sharafi  
+**Task ID/Title:** #43 — Recruiter-owned posting routes and dashboard scaffold<br>
+**Date:** 2026-10-18<br>
+**Purpose of AI Use:** Scaffold recruiter-specific REST endpoints with ownership guards and create the initial client-side dashboard view.<br>
+**AI Tool:** AI assistant using Copilot SDK in VS Code<br>
+**Related Issue/PR/File:** `server/routes/recruiter.ts`, `src/features/recruiter/RecruiterDashboard.tsx`<br>
+**Responsible Person:** Maliheh Sharafi<br>
 
 ### Complete prompt or chat link
 
 ```text
-Let's build out the recruiter-owned posting routes, CRUD endpoints, and a basic recruiter dashboard matching PR #76. 
+Let's build out the recruiter-owned posting routes, CRUD endpoints, and a basic recruiter dashboard matching PR #76.
 
 Go ahead and set up the routes and views, making sure ownership checks are fully enforced so recruiters can only mess with their own job posts. Add some solid unit and integration tests to prove it works.
 ```
@@ -148,17 +148,17 @@ Returning 404 instead of 403 for unauthorized job modifications was a sound secu
 
 ## Entry AI-004
 
-**Task ID/Title:** #43 — Recruiter dashboard integration into app shell  
-**Date:** 2026-10-18  
-**Purpose of AI Use:** Mount the recruiter dashboard in the main application shell, handle authenticated workspace routing, and configure recruiter navigation.  
-**AI Tool:** AI assistant using Copilot SDK in VS Code  
-**Related Issue/PR/File:** `src/App.tsx`, `src/Auth.test.tsx`, `src/App.test.tsx`  
-**Responsible Person:** Maliheh Sharafi  
+**Task ID/Title:** #43 — Recruiter dashboard integration into app shell<br>
+**Date:** 2026-10-18<br>
+**Purpose of AI Use:** Mount the recruiter dashboard in the main application shell, handle authenticated workspace routing, and configure recruiter navigation.<br>
+**AI Tool:** AI assistant using Copilot SDK in VS Code<br>
+**Related Issue/PR/File:** `src/App.tsx`, `src/Auth.test.tsx`, `src/App.test.tsx`<br>
+**Responsible Person:** Maliheh Sharafi<br>
 
 ### Complete prompt or chat link
 
 ```text
-Now let's wire that recruiter dashboard into the actual authenticated app shell. 
+Now let's wire that recruiter dashboard into the actual authenticated app shell.
 
 Figure out the best routing when a recruiter logs in or restores a session, set up proper recruiter-only navigation links, and make sure everything with job-seeker routing stays completely untouched and working. Drop in some tests for login states and view switching too.
 ```
@@ -195,17 +195,17 @@ The high-agency direction allowed the assistant to handle both navigation state 
 
 ## Entry AI-005
 
-**Task ID/Title:** #43 — Registration role selection (Recruiter opt-in checkbox)  
-**Date:** 2026-10-18  
-**Purpose of AI Use:** Implement a recruiter registration opt-in checkbox, forward selected role to backend, and configure initial landing redirects.  
-**AI Tool:** AI assistant using Copilot SDK in VS Code  
-**Related Issue/PR/File:** `src/features/auth/RegisterForm.tsx`, `server/routes/auth.ts`  
-**Responsible Person:** Maliheh Sharafi  
+**Task ID/Title:** #43 — Registration role selection (Recruiter opt-in checkbox)<br>
+**Date:** 2026-10-18<br>
+**Purpose of AI Use:** Implement a recruiter registration opt-in checkbox, forward selected role to backend, and configure initial landing redirects.<br>
+**AI Tool:** AI assistant using Copilot SDK in VS Code<br>
+**Related Issue/PR/File:** `src/features/auth/RegisterForm.tsx`, `server/routes/auth.ts`<br>
+**Responsible Person:** Maliheh Sharafi<br>
 
 ### Complete prompt or chat link
 
 ```text
-I want to change how signup works: can you add a checkbox for users to opt into a recruiter account (unchecked by default)? 
+I want to change how signup works: can you add a checkbox for users to opt into a recruiter account (unchecked by default)?
 
 When they check it, pass that role to the server, send them straight to their dashboard after signup, and make sure the server blocks recruiters from accessing job-seeker profile endpoints. Keep normal job-seeker signups working exactly like they used to.
 ```
@@ -243,17 +243,17 @@ Allowing role selection at registration was an explicit product pivot from the o
 
 ## Entry AI-006
 
-**Task ID/Title:** #43 — Product-flow reconciliation and authorization policy audit  
-**Date:** 2026-10-18  
-**Purpose of AI Use:** Audit authorization rules to reconcile user-driven signup selection with server authority and update test suites accordingly.  
-**AI Tool:** AI assistant using Copilot SDK in VS Code  
-**Related Issue/PR/File:** Server auth middleware; test specifications in `server/tests/auth.test.ts`  
-**Responsible Person:** Maliheh Sharafi  
+**Task ID/Title:** #43 — Product-flow reconciliation and authorization policy audit<br>
+**Date:** 2026-10-18<br>
+**Purpose of AI Use:** Audit authorization rules to reconcile user-driven signup selection with server authority and update test suites accordingly.<br>
+**AI Tool:** AI assistant using Copilot SDK in VS Code<br>
+**Related Issue/PR/File:** Server auth middleware; test specifications in `server/tests/auth.test.ts`<br>
+**Responsible Person:** Maliheh Sharafi<br>
 
 ### Complete prompt or chat link
 
 ```text
-Since we just added that registration checkbox, it kind of overrides the old API contract rule saying public signups couldn't choose recruiter. 
+Since we just added that registration checkbox, it kind of overrides the old API contract rule saying public signups couldn't choose recruiter.
 
 Can you review our auth logic to make sure users can pick their role at signup, but the server still acts as the strict gatekeeper protecting routes and blocking unauthorized role switching? Update any affected tests to match.
 ```
@@ -292,17 +292,17 @@ Reconciling specification drift between initial planning docs and evolving produ
 
 ## Entry AI-007
 
-**Task ID/Title:** #43 — In-memory application store and candidate apply endpoint  
-**Date:** 2026-10-18  
-**Purpose of AI Use:** Implement a reliable in-memory application store, candidate application submission flow, and active job listings search.  
-**AI Tool:** AI assistant using Copilot SDK in VS Code  
-**Related Issue/PR/File:** `server/services/applicationStore.ts`, `server/routes/jobs.ts`  
-**Responsible Person:** Maliheh Sharafi  
+**Task ID/Title:** #43 — In-memory application store and candidate apply endpoint<br>
+**Date:** 2026-10-18<br>
+**Purpose of AI Use:** Implement a reliable in-memory application store, candidate application submission flow, and active job listings search.<br>
+**AI Tool:** AI assistant using Copilot SDK in VS Code<br>
+**Related Issue/PR/File:** `server/services/applicationStore.ts`, `server/routes/jobs.ts`<br>
+**Responsible Person:** Maliheh Sharafi<br>
 
 ### Complete prompt or chat link
 
 ```text
-Since the application service isn't built yet, can you whip up a temporary in-memory application store for us? 
+Since the application service isn't built yet, can you whip up a temporary in-memory application store for us?
 
 Implement the candidate apply endpoint, active public job search filtering, applicant summaries, and version tracking. Make sure closed jobs instantly reject any new applications.
 ```
@@ -341,17 +341,17 @@ The in-memory abstraction unblocked frontend and recruiter workflow progress wit
 
 ## Entry AI-008
 
-**Task ID/Title:** #43 — Authenticated application-scoped resume access and download  
-**Date:** 2026-10-18  
-**Purpose of AI Use:** Secure resume file access by enforcing dual-context authorization (job ownership + application link) and preventing unauthorized byte leakage.  
-**AI Tool:** AI assistant using Copilot SDK in VS Code  
-**Related Issue/PR/File:** `server/routes/recruiter.ts`, `server/services/resumeStorage.ts`  
-**Responsible Person:** Maliheh Sharafi  
+**Task ID/Title:** #43 — Authenticated application-scoped resume access and download<br>
+**Date:** 2026-10-18<br>
+**Purpose of AI Use:** Secure resume file access by enforcing dual-context authorization (job ownership + application link) and preventing unauthorized byte leakage.<br>
+**AI Tool:** AI assistant using Copilot SDK in VS Code<br>
+**Related Issue/PR/File:** `server/routes/recruiter.ts`, `server/services/resumeStorage.ts`<br>
+**Responsible Person:** Maliheh Sharafi<br>
 
 ### Complete prompt or chat link
 
 ```text
-We need to lock down resume downloads. Can you make sure that resume access is strictly scoped? 
+We need to lock down resume downloads. Can you make sure that resume access is strictly scoped?
 
 Only the recruiter who owns the specific job posting should be able to download the resume version attached to that application, and candidates should only grab their own. If anyone else tries, throw a 404. Also, make sure submitted resumes can't be deleted.
 ```
@@ -392,17 +392,17 @@ Relying on opaque resume IDs alone is a known security vulnerability. Scoping au
 
 ## Entry AI-009
 
-**Task ID/Title:** #43 — End-to-end test suite execution and production build verification  
-**Date:** 2026-10-18  
-**Purpose of AI Use:** Execute comprehensive end-to-end integration tests, type-checks, and production bundle builds across both workspaces.  
-**AI Tool:** AI assistant using Copilot SDK in VS Code  
-**Related Issue/PR/File:** Full repository workspace; test suites; build configurations  
-**Responsible Person:** Maliheh Sharafi  
+**Task ID/Title:** #43 — End-to-end test suite execution and production build verification<br>
+**Date:** 2026-10-18<br>
+**Purpose of AI Use:** Execute comprehensive end-to-end integration tests, type-checks, and production bundle builds across both workspaces.<br>
+**AI Tool:** AI assistant using Copilot SDK in VS Code<br>
+**Related Issue/PR/File:** Full repository workspace; test suites; build configurations<br>
+**Responsible Person:** Maliheh Sharafi<br>
 
 ### Complete prompt or chat link
 
 ```text
-Time to check our work! Can you run a full end-to-end test pass across both the server and client workspaces? 
+Time to check our work! Can you run a full end-to-end test pass across both the server and client workspaces?
 
 Test registering users, posting jobs, uploading fake PDFs, submitting applications, checking download bytes, and verifying unauthorized access attempts. Also run the production build and git diff check, and let me know if everything passes cleanly.
 ```
@@ -443,17 +443,17 @@ Autonomous execution of the full verification cycle ensured that all modular cha
 
 ## Entry AI-010
 
-**Task ID/Title:** #43 — Sprint 2 completion review, limitation documentation & status reporting  
-**Date:** 2026-10-18  
-**Purpose of AI Use:** Synthesize Sprint 2 deliverables, clearly document in-memory persistence limits, and prepare truthful status documentation.  
-**AI Tool:** AI assistant using Copilot SDK in VS Code  
-**Related Issue/PR/File:** Issue #43; tracker #38; Sprint 2 documentation  
-**Responsible Person:** Maliheh Sharafi  
+**Task ID/Title:** #43 — Sprint 2 completion review, limitation documentation & status reporting<br>
+**Date:** 2026-10-18<br>
+**Purpose of AI Use:** Synthesize Sprint 2 deliverables, clearly document in-memory persistence limits, and prepare truthful status documentation.<br>
+**AI Tool:** AI assistant using Copilot SDK in VS Code<br>
+**Related Issue/PR/File:** Issue #43; tracker #38; Sprint 2 documentation<br>
+**Responsible Person:** Maliheh Sharafi<br>
 
 ### Complete prompt or chat link
 
 ```text
-Let's wrap up Sprint 2 for issue #43 with a quick reality check. Document all our current limitations—like the fact that the application and resume stores are just in-memory right now and wipe on server restart. 
+Let's wrap up Sprint 2 for issue #43 with a quick reality check. Document all our current limitations—like the fact that the application and resume stores are just in-memory right now and wipe on server restart.
 
 Since GitHub MCP tools are read-only here, skip any board updates and give me a clean, transparent summary of what we accomplished, what's left for the team to review, and where we stand.
 ```
