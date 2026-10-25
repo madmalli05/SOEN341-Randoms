@@ -7,6 +7,7 @@ import { database, type Database } from "./database.js";
 import { JobRepository } from "./repositories/jobs.js";
 import { profileRouter } from "./routes/profile.js";
 import { createJobsRouter } from "./routes/jobs.js";
+import { createApplicationsRouter } from "./routes/applications.js";
 import { resumesRouter } from "./routes/resumes.js";
 import { createUserStore } from "./store.js";
 
@@ -84,6 +85,7 @@ export const createApp = (options: AppOptions = {}) => {
   });
   app.use("/api/profile", profileRouter);
   app.use("/api/resumes", resumesRouter);
+  app.use("/api", createApplicationsRouter(db, jobs));
 
   const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
     if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") { response.status(413).json({ error: "Resume must be 5 MB or smaller." }); return; }
