@@ -1,7 +1,6 @@
 import { Component, lazy, type ComponentType, type FormEvent, type ReactNode, Suspense, useEffect, useState } from "react";
 import { api, type User, type UserRole } from "./api";
 import { ProfilePage } from "./features/profile/ProfilePage";
-import { RecruiterDashboard } from "./features/recruiter/RecruiterDashboard";
 
 const RecruiterDashboard = lazy(() => import("./features/recruiter/RecruiterDashboard")
   .then(({ RecruiterDashboard: dashboard }) => ({ default: dashboard })));
@@ -36,12 +35,6 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
     setUser(account);
     setPage(account?.role === "recruiter" ? "recruiter" : "profile");
   };
-
-  const passwordRequirements = [
-    { label: "Minimum 8 characters", valid: password.length >= 8 },
-    { label: "At least 1 number", valid: /\d/.test(password) },
-    { label: "At least 1 special character", valid: /[^A-Za-z0-9]/.test(password) }
-  ];
 
   const passwordRequirements = [
     { label: "Minimum 8 characters", valid: password.length >= 8 },
