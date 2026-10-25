@@ -4,54 +4,9 @@
 **Sprint:** 2  
 **Project:** CareerConnect
 
-This log covers the AI use about a login error seen while testing locally, and about how Soudabeh's #42 work fits with Maliheh's open PR #78. Other Sprint 2 AI use is not included in this file.
+This log covers the AI use about how Soudabeh's #42 work fits with Maliheh's open PR #78. Other Sprint 2 AI use is not included in this file.
 
 ## Entry AI-001
-
-**Task ID/Title:** #42 application submission and status tracking: "Please log in." error while testing locally  
-**Date:** 2026-10-22 (EDT, about 17:01)  
-**Purpose of AI Use:** Understand why the app showed "Please log in." on the profile page even though it said I was signed in.  
-**AI Tool:** Claude (claude.ai, model Claude Opus 5.5), with read-only access to the team repository through GitHub  
-**Related Issue/PR/File:** #42; `server/src/auth.ts`, `server/package.json` (`dev` script), `docs/lab-2/RUN_AND_DEMO.md`  
-**Responsible Person:** Soudabeh Zabihi-Torbati
-
-### Complete prompt or chat link
-
-No stable chat link is recorded. The prompt I sent, exactly as typed, with a screenshot of the profile page showing "Signed in as ..." and the red "Please log in." message:
-
-```text
-why am i getting this error about the old code even tho i am logged in
-```
-
-### Relevant AI response
-
-Summary of what Claude explained:
-
-- It is not a bug in my #42 code. Login sessions are only stored in the server's memory (`AuthStore` in `server/src/auth.ts`), so every server restart clears them. `docs/lab-2/RUN_AND_DEMO.md` already says sessions end when the server restarts.
-- `npm run dev` runs the server with `node --watch`, so it restarts by itself whenever a file in `server/` changes, and also when I stop and start `npm run dev`.
-- The open browser tab still showed my old signed-in state and profile, but the server no longer recognized the session, so its requests got a 401 "Please log in." answer.
-- Fix: log out and log back in (or refresh the page and sign in again). Accounts and profiles are saved to disk, so nothing is lost. Keeping logins across restarts would be a change to the login code, not part of #42.
-
-### AI-suggested content
-
-No code. Only the explanation and the steps to log in again.
-
-### Validation
-
-<!-- Fill in what you actually checked yourself, for example: -->
-<!-- - Logged out and back in, and the "Please log in." message went away. -->
-<!-- - Read the "Sessions end when the server restarts" line in docs/lab-2/RUN_AND_DEMO.md. -->
-<!-- Delete anything you did not actually do. -->
-
-### Decision
-
-<!-- Accepted / Modified / Rejected, and why. Example: "Accepted. No code change; I log in again after the server restarts." -->
-
-### Reflection
-
-<!-- One or two sentences in your own words. -->
-
-## Entry AI-002
 
 **Task ID/Title:** #42 application submission and status tracking: compatibility with PR #78 (recruiter workflow)  
 **Date:** 2026-10-22 (EDT, about 16:50 to 16:55)  
@@ -85,22 +40,19 @@ Summary of what Claude reported after reading PR #78 (read only, nothing was pus
   4. PR #78 adds roles; once merged, my apply route needs a check so recruiters cannot apply.
   5. PR #78 keeps jobs and applications in memory, so they are lost on restart. #42 requires applications to survive a restart.
 - Using her version: her backend would still need disk persistence, a job seeker page and the #42 tests. Since PR #78 is linked to #43, more of the #42 work would show under her issue.
+
 ### AI-suggested content
 
 A comparison table (use mine vs use hers) and a short message to send Maliheh asking her to drop her `applications.ts` in favour of mine, and which resume deletion rule to keep.
 
 ### Validation
 
-<!-- Fill in what you actually checked yourself, for example: -->
-<!-- - Opened PR #78 on GitHub and confirmed server/src/applications.ts exists and uses the same routes. -->
-<!-- - Compared the Applicant type in client/src/features/recruiter/api.ts with my Application type. -->
-<!-- Delete anything you did not actually do. -->
+- Talked with Maliheh about the overlap between my applications routes and the `server/src/applications.ts` file in her PR #78.
 
 ### Decision
 
-<!-- Accepted / Modified / Rejected, and why. Example: "Modified. I agree to keep my backend, but the deletion rule is still open until Maliheh answers." -->
-<!-- Add Maliheh's actual reply and the date once she answers. -->
+Accepted. Maliheh and I decided to keep my part, so my applications backend is the one used for #42 and only one version of the applications routes stays.
 
 ### Reflection
 
-<!-- One or two sentences in your own words, for example what you learned about coordinating overlapping PRs. -->
+Two of us were building the same routes on separate branches, which would have turned into a merge conflict late in the sprint. Looking at the open PRs early and agreeing on who owns which file saved us from redoing work.
