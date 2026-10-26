@@ -1,5 +1,7 @@
 # Sprint 2 Acceptance-Test Issue Matrix
 
+October 25 execution supplement: `INTEGRATED_VERIFICATION_2026-10-25.md` records fresh main tests/builds, an independent run of David's 18 active API cases and browser verification of the previously blocked M5-M7 flow after #85 merged. The initial NOT RUN statements below describe specification creation, not current execution evidence. Individual active issues remain open pending their full review/run-record requirements. The twelve future specifications remain NOT RUN and without a milestone.
+
 Every test below is a GitHub issue, labelled `acceptance-test`, links its story and feature task, and requires a run record (SHA, environment, expected/actual, evidence and defect/retest links). **All were created as NOT RUN.** Live issues and linked execution records now hold subsequent results; this planning matrix does not override them or claim that tests passed.
 
 ## Sprint 1 baseline and Sprint 2 required scope

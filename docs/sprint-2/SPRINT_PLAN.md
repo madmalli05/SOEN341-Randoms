@@ -6,7 +6,7 @@ Sprint 1 is complete and TA-approved (reported by Ahmad). Its merged registratio
 
 ## Integration update - October 25, 2026
 
-This preserves the October 8 planning baseline and proposed estimates. Current main `a83e6079bddbc1b45580817fff7c62d5603d9f78` includes profile/resumes (#77), layout (#80), PostgreSQL (#81), navigation (#79), jobs UI (#82) and applications (#83). Recruiter #78 remains open; PR #76 is this planning PR and has not merged. Merged implementation is not evidence of final acceptance. Follow current task/QA records for remaining work and owner handoffs.
+This preserves the October 8 planning baseline and proposed estimates. Verified main `da0257ce7f8140f757646dad25e04675e8b0fcdb` includes profile/resumes (#77/#84), layout (#80), PostgreSQL (#81), navigation (#79), jobs UI (#82), applications (#83), recruiter workflow (#78) and Jobs-to-Apply wiring (#85). Planning PR #76 also merged. Current integrated tests/builds and browser flow are recorded in `INTEGRATED_VERIFICATION_2026-10-25.md`; QA #86 remains open and personal-record/inline-PDF visual checks remain. No proposed capacity/points are converted into actual hours or team commitments.
 
 ## Goal and scope
 

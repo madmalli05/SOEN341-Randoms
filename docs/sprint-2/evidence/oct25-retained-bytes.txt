@@ -1,0 +1,14 @@
+{
+  "submittedPdfMatchesOriginal": true,
+  "sha256": "cf408bf7a0304d2929fe490e5da083ab92a2a7958265387200dc064ab5656f62",
+  "mime": "application/pdf",
+  "disposition": "attachment; filename=\"synthetic-resume-v1.pdf\"",
+  "applicationStatus": "Rejected",
+  "history": [
+    "Applied",
+    "Under Review",
+    "Interview",
+    "Offered",
+    "Rejected"
+  ]
+}

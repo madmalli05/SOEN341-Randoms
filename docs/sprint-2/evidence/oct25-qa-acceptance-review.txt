@@ -1,0 +1,14 @@
+
+> @careerconnect/server@0.1.0 test
+> npm run db:test:prepare && node --env-file-if-exists=../.env ../node_modules/jest/bin/jest.js --runInBand acceptance-sprint2
+
+
+> @careerconnect/server@0.1.0 db:test:prepare
+> node --env-file-if-exists=../.env --import tsx scripts/prepare-test-db.ts
+
+Prepared isolated PostgreSQL test database 'careerconnect_test'.
+Test Suites: 1 passed, 1 total
+Tests:       18 passed, 18 total
+Snapshots:   0 total
+Time:        5.051 s
+Ran all test suites matching acceptance-sprint2.

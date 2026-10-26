@@ -1,5 +1,7 @@
 # Tudor Mafteuta - Sprint 2 AI Usage Log
 
+Latest continuation: October 25 integrated verification is recorded in AI-007 below. Earlier snapshots and time statements are historical. No October 25 human hours or personal reflection have been supplied.
+
 Team member/responsible person: Tudor Mafteuta (`tudormafteuta`). Project: CareerConnect. Date: 2026-10-22. Tool: Codex desktop assistant, GitHub connector, local Node/Jest/TypeScript/Vite, browser automation, Python/reportlab PDF export. Related: #45, #38, #76; integration branch `feature/issue-45-app-integration`.
 
 This log records the actual current session. It is not a reconstruction of earlier Sprint 2 chats. Output summaries and reflections below are assistant-authored; Tudor's independent review/understanding and personal reflection are pending. No human hours, teammate approval or meeting attendance are inferred from agent activity.
@@ -197,3 +199,29 @@ Prepared `docs/meetings/SPRINT_2_DISCORD_MINUTES.md` entirely from the supplied 
 Compared the minutes with the full previously read export and chronological coordination record. Explicitly attributed the #77 review substitution to Ahmad and treated it only as that specific delegation. No new PR merge was performed. PDF text/render checks cover this documentation-only update.
 
 Decision/reflection: adopted the user's requested source-based minutes format while preserving the limits of the evidence. Tudor can use these minutes to explain the documented Discord planning; any separate live meeting/lab still needs its own actual record.
+
+## AI-007 - Verify merged features and complete remaining integration records
+
+Date/tool/responsible person: October 25, 2026 (America/Toronto), Codex desktop/GitHub connector, Node/npm/PostgreSQL/Jest/Vite, in-app browser and Python/reportlab; Tudor Mafteuta. Related: #45/#38 and review of QA #86.
+
+### Complete user prompt
+
+```text
+Ok so the remaining parts from my teammates have been merged I think check if that's true if it is do the remaining work
+```
+
+### Relevant generated output and decisions
+
+Verified via GitHub that #79/#81/#82/#83/#78/#84/#85/#76 merged, with #86 still open. Fixed application baseline at main `da0257ce7f8140f757646dad25e04675e8b0fcdb`. Actual App already passes selected job ID from Jobs to Applications and controls recruiter navigation from server role; no duplicate feature implementation or unnecessary application-code change was made. Updated stale shared handoff/plan/API-contract/acceptance-matrix/audit, prepared an evidence-based one-page report and saved integrated execution evidence/screenshots. Created a follow-up #45 PR for teammate review; no member PR was merged by this session.
+
+An automatic approval check rejected copying multiple teammates' AI logs into a local checkout. Proceeded with a source-only checkout that excludes those personal logs/contribution files, while preserving remote files unchanged. Only Tudor's authorized personal records are edited/published. No new meeting, teammate hours, personal reflection or approval was invented.
+
+### Actual validation and modifications
+
+Installed locked app dependencies in an isolated local checkout; started PostgreSQL 17.6 from npm embedded-postgres on loopback 55432 with new synthetic demo/test databases. Generated Prisma client, applied migration and seeded synthetic accounts/jobs. Ignored local env/data and a Vite proxy override isolate the execution from earlier demo data. Ran main: 8 server suites / 54 tests and 7 client suites / 39 tests passed; server/client builds passed. Main GitHub CI was green. Copied David's acceptance test only into the local review copy: 18/18 passed against main; tested his .env fallback by direct Jest without preloading env: 18/18 passed; restored main's env file and excluded the QA test from publication. Review findings are a comment, not human approval or a merge.
+
+Browser: synthetic candidate login/profile save, upload v1 PDF, combine search filters/open details, Apply preselected job, submit owned resume/confirmation/Applied, disabled duplicate choice, replace v1 with v2, remove library copy, recruiter login/applicant review retaining original version, status changes through all five values, candidate history, posting create/edit/close, actual API process restart and profile/session recovery. Post-restart HTTP verification matched original submitted PDF bytes and retained five history entries. Candidate View PDF did not expose an inline viewer in this in-app browser; no visual PDF-view success claimed. See `INTEGRATED_VERIFICATION_2026-10-25.md` for exact source, commands, data and evidence boundaries.
+
+### Remaining limitations / reflection
+
+The previously blocked M5-M7 flow now passes on merged main. QA #86's report/body and promised personal records still need refresh, and inline PDF visual viewing remains a browser/manual check. Active acceptance issues are not closed wholesale. Twelve deferred specs remain open/NOT RUN without milestone. Board statuses cannot be independently read by this connector; earlier edits were Tudor-confirmed. October 25 human time, other members' missing records/capacity and exact Moodle submission time remain unconfirmed. Assistant observation: current code inspection avoided duplicating the already-merged Apply fix; direct browser verification distinguishes a merged implementation from an executed end-to-end flow. Tudor's personal reflection is pending.

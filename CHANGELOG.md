@@ -9,6 +9,12 @@
 
 All meaningful repository changes are recorded here. Dates use UTC.
 
+## 2026-10-26 (October 25 in America/Toronto)
+
+- Verified integrated main `da0257ce` after owner-feature and Apply merges; recorded real candidate/recruiter browser execution, fresh database tests/builds and QA review evidence for #45/#38.
+- Reconciled shared handoff, plan, API-contract status, acceptance matrix and delivery audit; finalized the six-section submission-status report with explicit remaining QA/record/inline-viewer limits.
+- Continued Tudor's genuine personal AI/contribution evidence without inventing new human hours or editing teammates' personal logs.
+
 ## 2026-10-22
 
 - Proposed #45 shared workspace navigation, role-gated recruiter page loading and six navigation regression cases without duplicating owner pages.

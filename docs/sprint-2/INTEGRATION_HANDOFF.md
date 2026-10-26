@@ -1,5 +1,15 @@
 # Sprint 2 integration handoff - Tudor (#45)
 
+## Current handoff - October 25, 2026
+
+Verified main `da0257ce7f8140f757646dad25e04675e8b0fcdb` now contains all four owner pages, PostgreSQL roles/persistence and Jobs-to-Apply wiring. #79/#81/#82/#83/#78/#84/#85/#76 merged. The old missing-page and role-policy blockers below are historical. No duplicate implementation is needed: App passes `onApply(jobId)` into JobsPage, stores the selected ID and passes it to ApplicationsPage; direct navigation and account changes clear it. RecruiterDashboard receives the authenticated server role/company. Public registration creates only job seekers; recruiter demo uses controlled seed.
+
+Executed on current main: 54 server tests, 39 client tests, both builds, real candidate submission, recruiter applicant review/all statuses, posting create/edit/close, resume replacement/removal and actual API restart with original submitted bytes retained. David's 18 API acceptance cases also passed independently. See [integrated verification](INTEGRATED_VERIFICATION_2026-10-25.md) for precise environment, evidence and limitations.
+
+Outstanding: inline PDF visual viewer check, final QA #86 records/review, missing personal records/capacity, current-session human time and final handoff review. #45 remains In Progress pending follow-up PR review and these external items. Board status is not independently readable through this connector; October 22 edits were user-confirmed and new recommended statuses are in DELIVERY_AUDIT. No member PR was merged by this session.
+
+## Historical October 22 snapshot
+
 Snapshot: 2026-10-22. Starting main: `6d85c9a5b2ca12450fcabdb76351feacb276d6d2` (merged #77). Related tracker: #38. Planning PR #76 is still open and requires teammate review; David's review was requested during this session. No member PR was merged by this work.
 
 ## Shared navigation

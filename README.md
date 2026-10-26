@@ -4,6 +4,8 @@ CareerConnect is a web-based job-search and application-tracking platform for SO
 
 ## Sprint 2 implementation status
 
+October 25 verification on main `da0257ce`: all four feature pages and Jobs-to-Apply are integrated. Fresh tests passed 54 server and 39 client cases, both builds, and the real candidate-to-recruiter status flow. See [integrated verification](docs/sprint-2/INTEGRATED_VERIFICATION_2026-10-25.md) for evidence, seeded demo use, and remaining inline-PDF visual/QA/personal-record checks. The paragraphs below describe the earlier implementation handoff; final acceptance is not implied by merge state.
+
 Current main includes registration/login, PostgreSQL-backed profile/resume metadata, private filesystem resume bytes, immutable versions, jobs search and application submission/status tracking (#77/#80/#81/#79/#82/#83). Merged PR #78 authorizes access to exact submitted versions. The #39 follow-up adds actual server-restart verification and reliable local test environment loading. Recruiter workflow PR #78 is merged. Browser acceptance and peer review remain outstanding; implementation is not final sprint acceptance.
 
 Profiles and resume files survive server restarts when the same database and file directory are retained. See [profile/storage contract](docs/sprint-2/PROFILE_RESUME_STORAGE.md) and [Ahmad's execution evidence](docs/sprint-2/AHMAD_PROFILE_ACCEPTANCE.md) for tested behavior and remaining checks.

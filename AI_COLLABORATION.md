@@ -4,6 +4,8 @@ Read this file before another human or AI assistant continues the project.
 
 ## Current Sprint 2 handoff (2026-10-22)
 
+Superseded by the October 25 snapshot: main `da0257ce7f8140f757646dad25e04675e8b0fcdb` contains the merged foundation, all owner pages, recruiter role flow and Jobs-to-Apply integration. See `docs/sprint-2/INTEGRATED_VERIFICATION_2026-10-25.md`, current DELIVERY_AUDIT and INTEGRATION_HANDOFF. QA #86 remains open, inline PDF visual viewing is not verified in this browser, and personal-record/review gaps remain. Preserve other members' personal logs and the historical entries below; never infer hours, approvals or complete acceptance from merge state.
+
 The Sprint 1 snapshots below are historical. Continue Sprint 2 using tracker #38, Tudor task #45 and `docs/sprint-2/INTEGRATION_HANDOFF.md` / `DELIVERY_AUDIT.md`. Main `6d85c9a` includes #77's local durable profile/resume storage; it does not yet include PostgreSQL, jobs/applications or server roles. Planning PR #76 and recruiter PR #78 are open at this snapshot; no approval/merge is implied. Preserve future tests as NOT RUN and log actual AI use, human time and remaining dependencies. Do not treat the historical in-memory contract or validation counts below as current.
 
 ## Project state
