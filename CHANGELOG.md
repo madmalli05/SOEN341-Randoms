@@ -63,3 +63,7 @@ All meaningful repository changes are recorded here. Dates use UTC.
 - AI collaboration and cross-assistant handoff protocol
 - Contribution, decision, meeting, risk, process, and Sprint 1 documents
 - GitHub templates, AI logs, ten AI-generated candidates, five specification-derived base stories, 15 story Issues, and ten setup/compliance Issues
+
+## 2026-10-26 — Sprint 2 delivery record refresh (#45 / #87)
+
+Reconciled merged planning and final QA with current main, finalized the one-page report and seven-owner checklist, preserved historical browser evidence and added fresh 72-server/39-client/build results. #45 remains In Progress pending peer review and external record/submission details.

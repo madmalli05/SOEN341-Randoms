@@ -1,5 +1,18 @@
 # Sprint 2 Plan
 
+## Current delivery status — October 26, 2026
+
+This section supersedes the dated October 25/22 snapshots below. Main `0e15d322f36973eb123affd106dcb2b40d21c159` includes merged planning #76, all owner feature PRs #77/#78/#79/#80/#81/#82/#83/#84/#85 and final QA #86. No conflict remains to resolve on merged #79/#76. Continue the existing open follow-up #87, update it with current main, and retain David's review request.
+
+David's [final acceptance](ACCEPTANCE_RESULTS.md) records 72 server/39 client tests, both builds, nine browser passes and M7 partial; [Tudor's complementary run](INTEGRATED_VERIFICATION_2026-10-25.md) covers all five statuses and restart retention. David's Chrome PDF visual check resolves the team-wide PDF-view uncertainty, while Tudor's historical in-app viewer limitation remains accurately recorded. Current main's application source is unchanged from Tudor's tested `da0257ce`; authentication, server roles, layout and real owner exports are preserved.
+
+All seven Sprint 2 AI Markdown/PDF pairs are present. David's contribution record is also merged. Actual hours: Tudor approximately 2 total earlier hours; David approximately 3–4 total. Other hours/availability remain unconfirmed; standalone Amal/Soudabeh contribution records were not located. Only Tudor's personal records are edited here. Full owner actions, board/manual steps and submission limitations: [DELIVERY_CHECKLIST](DELIVERY_CHECKLIST.md).
+
+Issues #39/#40/#45 remain open; #41–44 are closed. #45 remains In Progress pending #87 review, records and submission. Twelve deferred specifications #58–59/#64–67/#70–75 remain open, future-sprint/NOT RUN, without milestone; the existing milestone is preserved. Project changes are user-confirmed historically, not independently read/edited here.
+
+Tudor confirms the due date is Monday, October 26 (today). Exact Moodle/TA cutoff time and submission procedure remain unconfirmed. Discord minutes document asynchronous coordination, not a fabricated live meeting. Dependency advisories remain documented risks.
+
+
 **Planning snapshot:** October 8, 2026 · **Course-slide target:** October 26, 2026 · **Baseline:** `main` 6333ad7
 
 Sprint 1 is complete and TA-approved (reported by Ahmad). Its merged registration/login, profile/resume prototype and passing CI are the baseline. Sprint 2 extends them; it does not reopen Sprint 1.

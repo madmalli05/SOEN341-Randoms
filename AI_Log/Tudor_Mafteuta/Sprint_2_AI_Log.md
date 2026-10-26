@@ -225,3 +225,43 @@ Browser: synthetic candidate login/profile save, upload v1 PDF, combine search f
 ### Remaining limitations / reflection
 
 The previously blocked M5-M7 flow now passes on merged main. QA #86's report/body and promised personal records still need refresh, and inline PDF visual viewing remains a browser/manual check. Active acceptance issues are not closed wholesale. Twelve deferred specs remain open/NOT RUN without milestone. Board statuses cannot be independently read by this connector; earlier edits were Tudor-confirmed. October 25 human time, other members' missing records/capacity and exact Moodle submission time remain unconfirmed. Assistant observation: current code inspection avoided duplicating the already-merged Apply fix; direct browser verification distinguishes a merged implementation from an executed end-to-end flow. Tudor's personal reflection is pending.
+
+## AI-008 - Reconcile final merged QA and delivery readiness
+
+Date/tool/responsible person: October 26, 2026 (America/Toronto), Codex desktop, GitHub connector, Node/npm/PostgreSQL and Python/reportlab; Tudor Mafteuta.
+
+### Complete user prompt
+
+```text
+Heres another prompt ahmad sent me to send you to make sure everything is ready for sprint 2 Complete my remaining Sprint 2 integration/delivery work as Tudor in https://github.com/madmalli05/SOEN341-Randoms, issue #45 and existing PR #79.
+
+Inspect current main, issues #38–#45, merged PRs #77/#80/#81, open planning PR #76, recruiter PR #78, my PR #79 and current delivery records. Continue existing work and verify live GitHub state before updating records.
+
+Remaining work:
+1. Update my branch with current main and resolve PR #79’s conflicts, preserving database-backed authentication, user.role and Ahmad’s resume layout fix.
+2. Integrate the owners’ actual Profile, Jobs, Applications and Recruiter exports into the shared navigation. Coordinate Apply/jobId handling with Amal and Soudabeh. Replace temporary pending pages as features become available.
+3. Verify login/session restoration, role-appropriate navigation, refresh, logout, feature errors and the complete candidate/recruiter flow in the browser. Server authorization remains mandatory.
+4. Coordinate planning PR #76’s conflict resolution with Ahmad. It is currently open, despite the foundation handoff saying it merged. Reconcile the planning/API documents with the implemented contract and arrange David’s review.
+5. Refresh tracker #38, delivery audit and handoff records to show the database and profile/layout merges accurately. Keep incomplete application/recruiter integration and acceptance visible.
+6. Update the existing Project’s cards/statuses and verify milestone assignments. Remove deferred specifications #58–#59/#64–#67/#70–#75 from Sprint 2’s milestone while leaving them open and deferred. If access is unavailable, give exact manual steps without claiming the edits happened.
+7. Collect actual availability, contribution hours and evidence from all seven members. Audit personal AI logs/PDFs and identify specific missing items. Preserve Discord coordination as asynchronous evidence; do not invent meeting attendance or minutes.
+8. Finalize the one-page report with objectives, implemented features, innovation, challenges/resolutions, contributions and repo link, using David’s final acceptance evidence. Verify current Moodle/TA submission instructions and the deadline.
+
+Update PR #79 and request David’s review. Review David’s QA PR when ready. Update my genuine AI log/PDF and supplied human hours. Do not self-merge or mark #45 Done while integration, records or acceptance remain incomplete. Return PR links and a precise owner-by-owner delivery checklist.
+```
+
+### Clarification and actual output
+
+Asked for exact Moodle/TA deadline and confirmed teammate hours/availability. Tudor replied: "It's due on monday so today". Recorded October 26 date only; exact cutoff and submission rules remain unverified. No new human hours supplied.
+
+Live GitHub shows #76/#79 already merged and #86 now merged into main 0e15d322. Continued open #87 instead of recreating merged PRs. Current main changes only QA/docs relative to the previously browser-tested application baseline da0257ce. Preserved database authentication, server roles, layout and owner exports. Reconciled shared records, one-page six-section report and seven-owner checklist using David's final acceptance plus Tudor's prior complementary run. All seven AI Markdown/PDF pairs are present; standalone Amal/Soudabeh contribution records were not located. Personal logs audited read-only; only Tudor's edited.
+
+David records 72 server and 39 client tests/builds, 9/10 browser passes with M7 partial, and successful PDF visual viewing in Chrome. Tudor's earlier run supplies all statuses and restart retention. No browser retry was attempted after the user said no need to retry. Our earlier COMMENT review of #86 is not an approval. Dependency advisories remain open risks.
+
+### Decisions, limitations and reflection
+
+Merge current main into Tudor's delivery branch; preserve other members' files through the current-main tree and request David's review. Do not self-merge or close #45. Project API remains unavailable; exact manual steps are in DELIVERY_CHECKLIST. Deferred tests remain open/NOT RUN/no milestone. Asynchronous Discord minutes are retained without inventing attendance. Teammate availability and most hours require actual owner confirmation. Assistant observation: checking live state prevented unnecessary conflict resolution on already merged PRs and corrected the stale QA/PDF blockers. Tudor's own final reflection remains pending.
+
+### Fresh final validation
+
+Re-ran current main with the merged QA test and env loader: 9 server suites / 72 tests and 7 client suites / 39 tests passed; both builds passed. The initial sandbox run failed before tests with loopback EACCES; the permitted isolated local-database rerun passed. Saved exact output as evidence/oct26-main-tests.txt and oct26-main-build.txt. Reverified all seven task owners/milestone assignments and all twelve deferred issue labels/open/no-milestone state through live issue metadata. Checked the generated six-section report fits one page; visually inspected report and final log pages.

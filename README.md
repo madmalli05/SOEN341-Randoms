@@ -4,8 +4,6 @@ CareerConnect is a web-based job-search and application-tracking platform for SO
 
 ## Sprint 2 implementation status
 
-October 25 verification on main `da0257ce`: all four feature pages and Jobs-to-Apply are integrated. Fresh tests passed 54 server and 39 client cases, both builds, and the real candidate-to-recruiter status flow. See [integrated verification](docs/sprint-2/INTEGRATED_VERIFICATION_2026-10-25.md) for evidence, seeded demo use, and remaining inline-PDF visual/QA/personal-record checks. The paragraphs below describe the earlier implementation handoff; final acceptance is not implied by merge state.
-
 Current main includes registration/login, PostgreSQL-backed profile/resume metadata, private filesystem resume bytes, immutable versions, jobs search and application submission/status tracking (#77/#80/#81/#79/#82/#83). Merged PR #78 authorizes access to exact submitted versions. The #39 follow-up adds actual server-restart verification and reliable local test environment loading. Recruiter workflow PR #78 is merged. Browser acceptance and peer review remain outstanding; implementation is not final sprint acceptance.
 
 Profiles and resume files survive server restarts when the same database and file directory are retained. See [profile/storage contract](docs/sprint-2/PROFILE_RESUME_STORAGE.md) and [Ahmad's execution evidence](docs/sprint-2/AHMAD_PROFILE_ACCEPTANCE.md) for tested behavior and remaining checks.
@@ -28,9 +26,9 @@ Job seekers often spread resumes, saved postings, application records, deadlines
 
 ## Run the current app
 
-Use Node.js 22.12+ or a compatible newer version; this follow-up was tested on Node.js 24.22.1. Docker Desktop must be installed and running for the Compose commands below.
+Requires Node.js 20.19 or newer in the 20.x line, 22.12 or newer in the 22.x line, or 24 or newer (the minimum shared by Prisma 7 and Vite 7; see #31). Check with `node -v`. Tested on Node.js 24.22.1 and 24.14.1. Docker Desktop must be installed and running for the Compose commands below.
 
-PostgreSQL is required for the Sprint 2 foundation. Copy `.env.example` to `.env`, replace the local placeholder passwords, and run:
+PostgreSQL is required for the Sprint 2 foundation (Docker Desktop is the simplest way to run it). Copy `.env.example` to `.env` (`cp .env.example .env` on macOS/Linux, `Copy-Item .env.example .env` in Windows PowerShell), replace the local placeholder passwords on any shared machine, and run:
 
 ```bash
 docker compose up -d postgres postgres-test
@@ -47,6 +45,8 @@ Open http://localhost:5173. The API runs at http://localhost:3001.
 npm test
 npm run build
 ```
+
+`npm test` resets and uses only the isolated test database named in `TEST_DATABASE_URL` (read from `.env`; the name must end in `_test`), so keep `docker compose up -d postgres-test` running.
 
 See [server setup and data migration](server/README.md) for normal startup, isolated test-database safeguards, deliberate reset instructions, and the non-destructive legacy JSON import.
 
@@ -89,4 +89,9 @@ See [Ahmad's demo guide](docs/sprint-1/AHMAD_PROFILE_RESUME_DEMO.md), [User stor
 
 ## Registration/login and Lab 2 demo
 
-See [the updated Mac startup and demonstration guide](docs/lab-2/RUN_AND_DEMO.md). Complete the PostgreSQL setup above before `npm run dev`, then open http://localhost:5173. Accounts, session records, profiles and resume metadata are persisted in PostgreSQL; resume bytes stay in the configured private filesystem directory. Session expiration/logout still apply. Use synthetic accounts/documents for the demo.
+See [the updated Mac startup and demonstration guide](docs/lab-2/RUN_AND_DEMO.md). Complete the PostgreSQL setup above before `npm run dev`, then open http://localhost:5173. Accounts, session records, profiles and resume metadata are persisted in PostgreSQL; resume bytes stay in the configured private filesystem directory. Session expiration/logout still apply. Use synthetic accounts/documents for the demo. The seed provides `jobseeker@example.com` and `recruiter@example.com` (demo password `Demo-password-123`).
+
+
+## Sprint 2 delivery
+
+See [final QA acceptance](docs/sprint-2/ACCEPTANCE_RESULTS.md), [one-page report](docs/sprint-2/SUMMARY_REPORT.pdf) and [owner delivery checklist](docs/sprint-2/DELIVERY_CHECKLIST.md). Integration is merged; follow-up PR #87 awaits peer review.

@@ -1,0 +1,29 @@
+
+> careerconnect@0.1.0 test
+> npm run test --workspace server && npm run test --workspace client
+
+
+> @careerconnect/server@0.1.0 test
+> npm run db:test:prepare && node --env-file-if-exists=../.env ../node_modules/jest/bin/jest.js --runInBand
+
+
+> @careerconnect/server@0.1.0 db:test:prepare
+> node --env-file-if-exists=../.env --import tsx scripts/prepare-test-db.ts
+
+Prepared isolated PostgreSQL test database 'careerconnect_test'.
+
+Test Suites: 9 passed, 9 total
+Tests:       72 passed, 72 total
+Snapshots:   0 total
+Time:        31.73 s
+Ran all test suites.
+
+> @careerconnect/client@0.1.0 test
+> jest --runInBand
+
+
+Test Suites: 7 passed, 7 total
+Tests:       39 passed, 39 total
+Snapshots:   0 total
+Time:        20.126 s
+Ran all test suites.

@@ -1,27 +1,27 @@
 # CareerConnect - Sprint 2 Summary Report
 
-**Delivery snapshot: October 25, 2026.** Verified application: main `da0257ce`. Core features are integrated; final QA review and record gaps are stated below.
+**Delivery snapshot: October 26, 2026.** Current main `0e15d322`; integrated features delivered. Final delivery follow-up #87 awaits peer review.
 
 ## 1. Sprint Objectives
 
-Deliver persistent profiles/resumes, searchable job listings/details, and job application submission with Applied, Under Review, Interview, Offered and Rejected tracking. Begin recruiter posting/applicant management. Maintain traceable planning, acceptance specifications, CI, minutes and individual AI/contribution evidence.
+Deliver persistent profiles/resumes, searchable jobs/details, and application submission with Applied, Under Review, Interview, Offered and Rejected tracking. Begin recruiter posting/applicant management. Maintain traceable planning, acceptance, CI, coordination and individual contribution/AI evidence.
 
 ## 2. Features and Functionality Implemented
 
-Merged work provides PostgreSQL-backed accounts/sessions/profile/resume metadata, private resume files, immutable replacement versions, jobs filtering/details, application confirmation/history, and recruiter-owned posting/applicant/status controls. Shared navigation connects the real pages; Jobs-to-Apply preselects the selected job. Browser verification covered submission through recruiter decisions and candidate history, posting create/edit/close, resume replacement/removal and API restart recovery. Original submitted PDF bytes remained available to the authorized recruiter.
+PostgreSQL-backed accounts/sessions and server roles support real Profile, Jobs, Applications and Recruiter pages through shared navigation. Jobs-to-Apply preselects the job; candidates select a resume, confirm submission and track history. Recruiters manage owned postings/applicants and statuses; server authorization enforces isolation. PDF upload/view/download, replacement/removal and restart persistence have execution evidence. Ahmad's resume layout fix is preserved.
 
 ## 3. Team Innovation and Original Features
 
-Resume-version retention protects an application's original submission when the candidate later replaces or removes a library resume. This is a delivered workflow design; no claim of novel invention is made. Planned AI resume feedback, skills comparison, company profiles, reminders and saved jobs remain future-sprint scope; they are not presented as delivered innovation.
+Immutable resume versions retain the original application attachment after candidates replace or remove their library copy. This is a delivered workflow design, without a claim of novel invention. AI resume feedback, skills comparison, company profiles, reminders and saved jobs remain future-sprint scope.
 
 ## 4. Challenges and Resolutions
 
-Shared database/role interfaces and the disconnected Apply entry point were resolved through merged foundation/recruiter/application work and PR #85. Fresh main checks passed 54 server and 39 client tests plus both builds; an independent review run of 18 QA API cases also passed. Previously blocked application/recruiter browser checks now pass. Inline PDF visual viewing remains to be confirmed in a browser with a PDF viewer. QA PR #86 is still open and its report needs the current-main results; dependency audit advisories and incomplete personal records are recorded, not silently resolved.
+Shared database/role interfaces and disconnected Apply navigation were reconciled in merged owner/foundation PRs and #85. Planning #76 and QA #86 are merged. David's final acceptance records 72 server and 39 client tests plus successful builds; his browser matrix has nine passes and a partial M7. Tudor's complementary integrated run covers all five statuses and restart recovery, including original submitted PDF bytes. David records successful PDF visual viewing in Chrome. Dependency advisories remain documented risks; no broad security upgrade is claimed.
 
 ## 5. Team Contributions
 
-Ahmad: profile/resume storage and restart verification (#77/#84); Haroune: database/roles/jobs API (#81); Amal: jobs UI and Apply handoff (#82/#85); Soudabeh: application submission/status (#83); Maliheh: recruiter workflow/integration (#78); David: proposed integrated acceptance/setup/QA evidence (#86, open); Tudor: merged navigation (#79), tracking/Discord minutes, independent integration verification and this report. Tudor reported approximately two hours for the earlier work; no new human hours are inferred. Six members' Sprint 2 AI Markdown/PDF files are in main; David's promised records and some standalone contribution/time records remain outstanding.
+Ahmad: profile/resumes/layout and planning (#77/#80/#84/#76). Haroune: database/auth/roles/jobs API (#81). Amal: jobs UI and Apply handoff (#82/#85). Soudabeh: applications/status/history (#83). Maliheh: recruiter workflow (#78). David: integrated QA, setup and final acceptance (#86). Tudor: navigation (#79), independent integration verification, tracking, asynchronous Discord minutes and delivery/report records (#87). All seven Sprint 2 AI Markdown/PDF pairs are present. Tudor reports approximately 2 total earlier hours; David reports 3–4. Other hours/availability remain unconfirmed; Amal/Soudabeh standalone contribution records were not located.
 
 ## 6. Repository Reference
 
-https://github.com/madmalli05/SOEN341-Randoms - tracker #38, assigned tasks #39-45. Evidence: `docs/sprint-2/INTEGRATED_VERIFICATION_2026-10-25.md`; source-based Discord minutes are in `docs/meetings/`. Twelve future test specifications remain open/NOT RUN with no milestone. The existing October 26 milestone is unchanged; confirm exact Moodle/TA submission time. This summary reports verified delivery and explicit remaining work, not blanket sprint approval.
+https://github.com/madmalli05/SOEN341-Randoms — tracker #38; tasks #39–45. Evidence: ACCEPTANCE_RESULTS.md and INTEGRATED_VERIFICATION_2026-10-25.md under docs/sprint-2. DELIVERY_CHECKLIST.md lists owner actions. Twelve deferred specifications remain open/NOT RUN without milestone. Tudor confirms the deadline is Monday, October 26; exact Moodle/TA cutoff and submission procedure remain unverified. #45 stays In Progress pending review and remaining records/submission.
