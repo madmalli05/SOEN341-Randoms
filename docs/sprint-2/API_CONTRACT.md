@@ -1,0 +1,41 @@
+# Sprint 2 API and integration contract (proposed)
+
+October 25 reconciliation: main `a83e6079bddbc1b45580817fff7c62d5603d9f78` includes the PostgreSQL foundation and application routes. The contract below records shared interfaces and remaining agreed targets. Recruiter CRUD/listing is still pending PR #78. The content route's recruiter access for retained submitted versions is a #39 follow-up target; baseline main still restricts it to the active candidate library. Do not claim either pending behavior is already merged.
+
+This contract is a working proposal to prevent parallel branches from inventing incompatible interfaces. Haroune owns the database/auth wiring and should publish any necessary revision in the first foundation PR; all feature owners consume the agreed contract. Use JSON API under `/api`. Existing session cookie auth remains: authenticated user id and role come from the server session, never from a client-supplied owner id. All IDs are opaque strings. Dates are ISO-8601 UTC.
+
+## Roles
+
+- `job_seeker`: default role at public registration.
+- `recruiter`: assigned only through a controlled seed/admin action for this local academic demo; public signup cannot choose the role.
+- unauthenticated: only register/login/logout and public active-job listing/detail.
+
+## Candidate profile and resume
+
+- `GET/PUT /api/profile`: profile fields `fullName, headline, location, skills[]`; authenticated owner only. PUT validates and persists.
+- `GET /api/resumes`: array of owned, non-archived resume metadata and versions.
+- `POST /api/resumes`: multipart `resume`, PDF/DOCX only, <=5 MiB; returns resume id + current version id.
+- `POST /api/resumes/:id/versions`: replace by creating immutable version; failed upload leaves old current version intact.
+- `GET /api/resumes/:id/versions/:versionId/content`: owner access requires an active library entry. The #39 follow-up permits a recruiter only when a submitted application for a posting they own references that exact version, including archived entries. This never grants access to unsubmitted replacements. `?view=1` renders PDFs inline; default and DOCX responses are attachments, private/no-store and nosniff.
+- `DELETE /api/resumes/:id`: owner only. Do not remove a version still referenced by submitted applications; use safe archival/retention behavior.
+
+Metadata: `{id, originalName, mimeType, size, uploadedAt, currentVersionId}`. Application stores `resumeVersionId` so a later replacement cannot silently alter an already-submitted application.
+
+## Job postings/search
+
+- `GET /api/jobs?keyword=&location=&category=&page=&limit=`: active postings, optional combined case-insensitive search/filters, stable pagination. Returns `{jobs, pagination: {page, limit, total, totalPages}}`.
+- `GET /api/jobs/:id`: only active public posting; 404 for absent/closed.
+- Public job fields follow `JobRepository` and the jobs UI types; shared database models also track ownership and timestamps.
+- Pending #43 recruiter-owned create/edit/close: `POST /api/recruiter/jobs`, `PATCH /api/recruiter/jobs/:id`, ownership enforced on server.
+
+## Applications/status
+
+- `POST /api/jobs/:jobId/applications` with `{resumeId, resumeVersionId, coverLetter?}`: authenticated candidate, active job, owned resume version, duplicate prevention by candidate/job uniqueness. A duplicate returns 409 with the existing application ID; a successful 201 returns `id`, `status`, `submittedAt` and `confirmation`.
+- `GET /api/applications`: current candidate's applications only.
+- `GET /api/applications/:id`: candidate owner or recruiter owner of the referenced posting.
+- `PATCH /api/applications/:id/status` with `{status}`: only recruiter owning posting. Allowed values exactly `Applied | Under Review | Interview | Offered | Rejected`; initial status Applied. Current implementation accepts the five values and rejects a repeated current status with 409; it does not define an additional transition graph. Persist append-only status history `[{status, changedAt, changedBy}]`.
+- Pending #43 recruiter starter: `GET /api/recruiter/jobs/:jobId/applications`, only posting owner; return applicant summary and submitted resume version reference/content authorized through same ownership check.
+
+## Error behavior and integration
+
+Use consistent JSON errors `{error: string, code?: string}`: 400 invalid data; 401 missing session; 403 role/ownership failure; 404 missing/closed/private object; 409 duplicate/invalid transition; 413 oversized upload. Do not disclose whether an unknown email exists during login. Tests use synthetic fixtures only. Feature modules should export routers/components; only Tudor changes shared client navigation/App shell. Don't edit Prisma schema outside Haroune's migration PR; request schema changes through issue comments and linked PR review.

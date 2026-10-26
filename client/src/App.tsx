@@ -7,7 +7,9 @@ const RecruiterDashboard = lazy(() => import("./features/recruiter/RecruiterDash
 
 export { ProfilePage } from "./features/profile/ProfilePage";
 
-export type FeaturePages = Partial<Record<"jobs" | "applications", ComponentType>> & {
+export type FeaturePages = {
+  jobs?: ComponentType<{ onApply?: (jobId: string) => void }>;
+  applications?: ComponentType<{ jobId?: string }>;
   recruiter?: ComponentType<{ role: UserRole; companyName?: string }>;
 };
 type Page = "profile" | "jobs" | "applications" | "recruiter";
@@ -30,9 +32,11 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState<Page>("profile");
+  const [applicationJobId, setApplicationJobId] = useState<string>();
 
   const openAccount = (account: User | null) => {
     setUser(account);
+    setApplicationJobId(undefined);
     setPage(account?.role === "recruiter" ? "recruiter" : "profile");
   };
 
@@ -103,7 +107,7 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
         <button onClick={() => void logout()} disabled={busy}>Log out</button>
       </nav>
       <nav className="workspace-nav" aria-label="Workspace">
-        {allowed.map(item => <button key={item} type="button" aria-current={activePage === item ? "page" : undefined} onClick={() => setPage(item)}>{labels[item]}</button>)}
+        {allowed.map(item => <button key={item} type="button" aria-current={activePage === item ? "page" : undefined} onClick={() => { setApplicationJobId(undefined); setPage(item); }}>{labels[item]}</button>)}
       </nav>
       {error && <p role="alert" className="message error">{error}</p>}
       <FeatureBoundary key={`${user.id}:${activePage}`}>
@@ -113,7 +117,11 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
               ? <pages.recruiter role="recruiter" companyName={user.companyName} />
               : <RecruiterDashboard role="recruiter" companyName={user.companyName} />
             : Feature
-              ? <Feature />
+              ? activePage === "jobs" && pages.jobs
+                ? <pages.jobs onApply={jobId => { setApplicationJobId(jobId); setPage("applications"); }} />
+                : activePage === "applications" && pages.applications
+                  ? <pages.applications key={applicationJobId ?? "direct"} jobId={applicationJobId} />
+                  : <Feature />
               : <main><h1>{labels[activePage]}</h1><p role="status">This section is being prepared. Please check back soon.</p></main>}
         </Suspense>
       </FeatureBoundary>
