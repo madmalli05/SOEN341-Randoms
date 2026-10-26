@@ -164,6 +164,12 @@ describe("AT-US04-1 (#52): upload, view, replace and remove an owned resume", ()
     const pdfBytes = Buffer.from("%PDF-1.4 synthetic resume v1");
     const first = await upload(agent, "resume-v1.pdf", "application/pdf", pdfBytes);
     expect((await content(agent, first.id, first.currentVersionId).expect(200)).body).toEqual(pdfBytes);
+    // "View PDF" (?view=1) must be served inline so the browser can display it; plain download stays an attachment.
+    const viewed = await agent.get(`/api/resumes/${first.id}/versions/${first.currentVersionId}/content?view=1`).buffer(true).parse(readBytes).expect(200);
+    expect(viewed.headers["content-type"]).toMatch(/^application\/pdf/);
+    expect(viewed.headers["content-disposition"]).toMatch(/^inline/);
+    const downloaded = await content(agent, first.id, first.currentVersionId).expect(200);
+    expect(downloaded.headers["content-disposition"]).toMatch(/^attachment/);
 
     const docxBytes = Buffer.from("synthetic docx resume v2");
     const replaced = (await agent.post(`/api/resumes/${first.id}/versions`)
