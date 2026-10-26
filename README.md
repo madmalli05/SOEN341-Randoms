@@ -34,9 +34,9 @@ Job seekers often spread resumes, saved postings, application records, deadlines
 
 ## Run the Sprint 1 prototype
 
-Requires Node.js 20 or newer.
+Requires Node.js 20.19 or newer in the 20.x line, 22.12 or newer in the 22.x line, or 24 or newer (the minimum shared by Prisma 7 and Vite 7; see #31). Check with `node -v`.
 
-PostgreSQL is required for the Sprint 2 foundation. Copy `.env.example` to `.env`, replace the local placeholder passwords, and run:
+PostgreSQL is required for the Sprint 2 foundation (Docker Desktop is the simplest way to run it). Copy `.env.example` to `.env` (`cp .env.example .env` on macOS/Linux, `Copy-Item .env.example .env` in Windows PowerShell), replace the local placeholder passwords on any shared machine, and run:
 
 ```bash
 docker compose up -d postgres postgres-test
@@ -53,6 +53,8 @@ Open http://localhost:5173. The API runs at http://localhost:3001.
 npm test
 npm run build
 ```
+
+`npm test` resets and uses only the isolated test database named in `TEST_DATABASE_URL` (read from `.env`; the name must end in `_test`), so keep `docker compose up -d postgres-test` running.
 
 See [server setup and data migration](server/README.md) for normal startup, isolated test-database safeguards, deliberate reset instructions, and the non-destructive legacy JSON import.
 
@@ -95,4 +97,4 @@ See [Ahmad's demo guide](docs/sprint-1/AHMAD_PROFILE_RESUME_DEMO.md), [User stor
 
 ## Registration/login and Lab 2 demo
 
-See [the Mac startup and TA demonstration guide](docs/lab-2/RUN_AND_DEMO.md). From the repository root, run `npm ci`, then `npm run dev`, and open http://localhost:5173. Create a synthetic demo account to access your profile and resumes. Accounts persist locally; sessions, profile changes and resume metadata reset when the server restarts. Resume file contents are not retained yet.
+See [the Mac startup and TA demonstration guide](docs/lab-2/RUN_AND_DEMO.md). The Lab 2 guide describes the earlier `feature/lab2-registration-login` branch, which ran without a database. On current `main`, complete the PostgreSQL setup above first, then run `npm run dev` and open http://localhost:5173. Create a synthetic demo account, or use the seeded `jobseeker@example.com` / `recruiter@example.com` accounts (demo password `Demo-password-123`). Accounts, sessions, profiles and resume metadata are stored in PostgreSQL and persist across server restarts.

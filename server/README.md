@@ -1,13 +1,13 @@
 # CareerConnect server and PostgreSQL setup
 
-The server requires Node.js 20+ and PostgreSQL. Prisma owns the checked-in schema and migrations; application repositories use the PostgreSQL driver. Resume bytes remain in private filesystem storage while PostgreSQL stores ownership, metadata, immutable version references and application relations.
+The server requires Node.js 20.19 or newer in the 20.x line, 22.12 or newer in the 22.x line, or 24 or newer (the minimum shared by Prisma 7 and Vite 7; see #31), and PostgreSQL. Prisma owns the checked-in schema and migrations; application repositories use the PostgreSQL driver. Resume bytes remain in private filesystem storage while PostgreSQL stores ownership, metadata, immutable version references and application relations.
 
 ## First run
 
 From the repository root:
 
 ```sh
-cp .env.example .env
+cp .env.example .env            # Windows PowerShell: Copy-Item .env.example .env
 # Replace each placeholder in the POSTGRES_* and matching *_DATABASE_URL values before using a shared machine.
 docker compose up -d postgres postgres-test
 npm ci
@@ -23,7 +23,7 @@ Normal startup after the first run is `docker compose up -d postgres` followed b
 
 ## Test database and deliberate resets
 
-`TEST_DATABASE_URL` must name a database ending in `_test`. The test preparation script refuses any other database name, drops only that database's `public` schema, and reapplies the committed migration. Run:
+`TEST_DATABASE_URL` must name a database ending in `_test`. Server tests read it from the environment or, if it is not set, from the repository `.env`. The test preparation script refuses any other database name, drops only that database's `public` schema, and reapplies the committed migration. Run:
 
 ```sh
 docker compose up -d postgres-test

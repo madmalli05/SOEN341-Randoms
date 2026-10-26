@@ -1,5 +1,7 @@
 # Lab 2: run CareerConnect on a Mac
 
+> **Historical guide.** This describes the Sprint 1 Lab 2 branch `feature/lab2-registration-login`, which ran without a database. Current `main` (Sprint 2) requires PostgreSQL: follow the setup in the [README](../../README.md) and [server/README.md](../../server/README.md) instead. Node.js must be 20.19+ (20.x), 22.12+ (22.x) or 24+.
+
 ## Start
 
 1. Install Node.js 22 (22.12 or newer) from https://nodejs.org/en/download if needed. Open a new Terminal after installation.
