@@ -23,6 +23,18 @@ it("rejects duplicate emails including alternate case, bad input, and invalid cr
   const missing = await request(app).post("/api/auth/login").send({ ...details, email: "missing@example.com" }).expect(401);
   expect(wrong.body).toEqual(missing.body);
 });
+it("rejects public role or company assignment during job-seeker registration", async () => {
+  const app = createApp();
+  await request(app).post("/api/auth/register")
+    .send({ ...details, role: "recruiter", companyName: "Example Labs" })
+    .expect(400);
+  await request(app).post("/api/auth/register")
+    .send({ ...details, email: "company@example.com", companyName: "Example Labs" })
+    .expect(400);
+  await request(app).post("/api/auth/register")
+    .send({ ...details, email: "role@example.com", role: "administrator" })
+    .expect(400);
+});
 it("protects all profile and resume operations before login", async () => {
   const app = createApp();
   await request(app).get("/api/profile").expect(401);
@@ -52,11 +64,6 @@ it("persists salted password hashes and restores a database-backed session in a 
   const restarted = createApp({ db });
   await request(restarted).get("/api/auth/me").set("Cookie", cookie).expect(200);
   await request(restarted).post("/api/auth/login").send(details).expect(200);
-});
-it("ignores public role escalation by rejecting unrecognized registration fields", async () => {
-  const response = await request(createApp()).post("/api/auth/register").send({ ...details, role: "recruiter", companyName: "Injected Corp" }).expect(400);
-  expect(response.body.error).toBeTruthy();
-  expect((await database().query(`SELECT 1 FROM "User" WHERE email = $1`, [details.email])).rowCount).toBe(0);
 });
 it("rejects cross-origin writes and throttles repeated login attempts", async () => {
   const app = createApp();

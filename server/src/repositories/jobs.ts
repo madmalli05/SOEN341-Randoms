@@ -4,7 +4,11 @@ export type JobRecord = {
   id: string; title: string; companyName: string; location: string; category: string;
   description: string; workplaceType?: string; status: "active" | "closed"; createdAt: string; updatedAt: string;
 };
+export type OwnedJobRecord = JobRecord & { ownerId: string };
+export type JobInput = Pick<JobRecord, "title" | "companyName" | "location" | "category" | "description" | "workplaceType">;
+export type JobUpdate = Partial<Omit<JobInput, "companyName"> & Pick<JobRecord, "status">>;
 type JobRow = Omit<JobRecord, "createdAt" | "updatedAt"> & { createdAt: Date; updatedAt: Date };
+type OwnedJobRow = JobRow & { ownerId: string };
 const publicJob = (job: JobRow): JobRecord => ({
   ...job, createdAt: job.createdAt.toISOString(), updatedAt: job.updatedAt.toISOString(),
   ...(job.workplaceType ? { workplaceType: job.workplaceType } : {})
@@ -41,5 +45,67 @@ export class JobRepository {
        FROM "Job" WHERE id = $1 AND status = 'active'`, [id]
     );
     return result.rows[0] ? publicJob(result.rows[0]) : null;
+  }
+
+  async listForOwner(ownerId: string): Promise<OwnedJobRecord[]> {
+    const result = await this.db.query<OwnedJobRow>(
+      `SELECT id, "ownerId", title, "companyName", location, category, description, "workplaceType", status, "createdAt", "updatedAt"
+       FROM "Job" WHERE "ownerId" = $1 ORDER BY "createdAt" DESC, id ASC`,
+      [ownerId]
+    );
+    return result.rows.map(row => ({ ...publicJob(row), ownerId: row.ownerId }));
+  }
+
+  async findOwned(ownerId: string, id: string): Promise<OwnedJobRecord | null> {
+    const result = await this.db.query<OwnedJobRow>(
+      `SELECT id, "ownerId", title, "companyName", location, category, description, "workplaceType", status, "createdAt", "updatedAt"
+       FROM "Job" WHERE "ownerId" = $1 AND id = $2`,
+      [ownerId, id]
+    );
+    const row = result.rows[0];
+    return row ? { ...publicJob(row), ownerId: row.ownerId } : null;
+  }
+
+  async create(ownerId: string, fields: JobInput): Promise<OwnedJobRecord> {
+    const result = await this.db.query<OwnedJobRow>(
+      `INSERT INTO "Job" (id, "ownerId", title, "companyName", location, category, description, "workplaceType", status, "createdAt", "updatedAt")
+       VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, 'active', NOW(), NOW())
+       RETURNING id, "ownerId", title, "companyName", location, category, description, "workplaceType", status, "createdAt", "updatedAt"`,
+      [ownerId, fields.title, fields.companyName, fields.location, fields.category, fields.description, fields.workplaceType ?? null]
+    );
+    const row = result.rows[0];
+    return { ...publicJob(row), ownerId: row.ownerId };
+  }
+
+  async updateOwned(ownerId: string, id: string, fields: JobUpdate): Promise<OwnedJobRecord | null> {
+    const columns: Array<[keyof JobUpdate, string]> = [
+      ["title", "title"],
+      ["description", "description"],
+      ["location", "location"],
+      ["category", "category"],
+      ["workplaceType", `"workplaceType"`],
+      ["status", "status"]
+    ];
+    const entries = columns.filter(([key]) => fields[key] !== undefined);
+    if (!entries.length) return null;
+    const values: unknown[] = [ownerId, id];
+    const updates = entries.map(([key, column]) => {
+      values.push(fields[key]);
+      const cast = key === "status" ? `::"JobStatus"` : "";
+      return `${column} = $${values.length}${cast}`;
+    });
+    updates.push(`"updatedAt" = NOW()`);
+    const result = await this.db.query<OwnedJobRow>(
+      `UPDATE "Job" SET ${updates.join(", ")} WHERE "ownerId" = $1 AND id = $2
+       RETURNING id, "ownerId", title, "companyName", location, category, description, "workplaceType", status, "createdAt", "updatedAt"`,
+      values
+    );
+    const row = result.rows[0];
+    return row ? { ...publicJob(row), ownerId: row.ownerId } : null;
+  }
+
+  async deleteOwned(ownerId: string, id: string): Promise<boolean> {
+    const result = await this.db.query(`DELETE FROM "Job" WHERE "ownerId" = $1 AND id = $2`, [ownerId, id]);
+    return Boolean(result.rowCount);
   }
 }

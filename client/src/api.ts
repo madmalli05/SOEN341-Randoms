@@ -16,14 +16,15 @@ export type ResumeRecord = {
   versions: Array<{ id: string; originalName: string; mimeType: string; size: number; uploadedAt: string }>;
 };
 
+export type UserRole = "job_seeker" | "recruiter";
+export type User = { id: string; fullName: string; email: string; role?: UserRole; companyName?: string };
+
 const parse = async <T,>(response: Response): Promise<T> => {
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(body.error ?? "Request failed.");
   return body as T;
 };
 
-// Role comes only from the authenticated server response. Older accounts may omit it.
-export type User = { id: string; fullName: string; email: string; role?: "job_seeker" | "recruiter" };
 export const api = {
   me: async (): Promise<User | null> => {
     const response = await fetch("/api/auth/me");
@@ -65,4 +66,3 @@ export const api = {
     if (!response.ok) throw new Error("Could not remove the resume.");
   }
 };
-
