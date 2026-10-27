@@ -90,3 +90,8 @@ See [Ahmad's demo guide](docs/sprint-1/AHMAD_PROFILE_RESUME_DEMO.md), [User stor
 ## Registration/login and Lab 2 demo
 
 See [the updated Mac startup and demonstration guide](docs/lab-2/RUN_AND_DEMO.md). Complete the PostgreSQL setup above before `npm run dev`, then open http://localhost:5173. Accounts, session records, profiles and resume metadata are persisted in PostgreSQL; resume bytes stay in the configured private filesystem directory. Session expiration/logout still apply. Use synthetic accounts/documents for the demo. The seed provides `jobseeker@example.com` and `recruiter@example.com` (demo password `Demo-password-123`).
+
+
+## Sprint 2 delivery
+
+See [final QA acceptance](docs/sprint-2/ACCEPTANCE_RESULTS.md), [one-page report](docs/sprint-2/SUMMARY_REPORT.pdf) and [owner delivery checklist](docs/sprint-2/DELIVERY_CHECKLIST.md). Integration is merged; follow-up PR #87 awaits peer review.

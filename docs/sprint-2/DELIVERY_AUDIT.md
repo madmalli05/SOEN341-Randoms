@@ -1,5 +1,40 @@
 # Sprint 2 delivery audit and board instructions
 
+## Current delivery status — October 26, 2026
+
+This section supersedes the dated October 25/22 snapshots below. Main `0e15d322f36973eb123affd106dcb2b40d21c159` includes merged planning #76, all owner feature PRs #77/#78/#79/#80/#81/#82/#83/#84/#85 and final QA #86. No conflict remains to resolve on merged #79/#76. Continue the existing open follow-up #87, update it with current main, and retain David's review request.
+
+David's [final acceptance](ACCEPTANCE_RESULTS.md) records 72 server/39 client tests, both builds, nine browser passes and M7 partial; [Tudor's complementary run](INTEGRATED_VERIFICATION_2026-10-25.md) covers all five statuses and restart retention. David's Chrome PDF visual check resolves the team-wide PDF-view uncertainty, while Tudor's historical in-app viewer limitation remains accurately recorded. Current main's application source is unchanged from Tudor's tested `da0257ce`; authentication, server roles, layout and real owner exports are preserved.
+
+All seven Sprint 2 AI Markdown/PDF pairs are present. David's contribution record is also merged. Actual hours: Tudor approximately 2 total earlier hours; David approximately 3–4 total. Other hours/availability remain unconfirmed; standalone Amal/Soudabeh contribution records were not located. Only Tudor's personal records are edited here. Full owner actions, board/manual steps and submission limitations: [DELIVERY_CHECKLIST](DELIVERY_CHECKLIST.md).
+
+Issues #39/#40/#45 remain open; #41–44 are closed. #45 remains In Progress pending #87 review, records and submission. Twelve deferred specifications #58–59/#64–67/#70–75 remain open, future-sprint/NOT RUN, without milestone; the existing milestone is preserved. Project changes are user-confirmed historically, not independently read/edited here.
+
+Tudor confirms the due date is Monday, October 26 (today). Exact Moodle/TA cutoff time and submission procedure remain unconfirmed. Discord minutes document asynchronous coordination, not a fabricated live meeting. Dependency advisories remain documented risks.
+
+
+## Historical delivery snapshot - October 25, 2026
+
+Main `da0257ce7f8140f757646dad25e04675e8b0fcdb` contains merged #79/#81/#82/#83/#78/#84/#85/#76, plus #77/#80. Core owner pages and real roles now work. Main CI passed; fresh local validation passed 54 server/39 client tests and both builds, plus 18 independently run QA API cases. Browser results and exact limitations: [integrated verification](INTEGRATED_VERIFICATION_2026-10-25.md).
+
+| Task | Current evidence / issue state | Tracking recommendation |
+|---|---|---|
+| #39 Ahmad | #77/#84 merged; issue open for visual browser acceptance. Upload/replace/remove, restart and submitted bytes verified here; inline viewer remains. | In Progress |
+| #40 Haroune | #81 merged, PostgreSQL/roles/jobs active and tested; issue still open with stale Todo body; definition-of-done/record review outstanding. | In Progress; do not infer Done from merge alone |
+| #41 Amal | #82/#85 merged; issue closed. Jobs filtering/details/Apply preselection now browser-verified. | Issue closed; verify records/acceptance evidence before asserting full completion |
+| #42 Soudabeh | #83 merged; issue closed. Submission/five statuses/history now browser-verified. | Issue closed; same final evidence caveat |
+| #43 Maliheh | #78 merged; issue closed. Recruiter applicant/status and posting lifecycle verified. | Issue closed; personal time/review/evidence gaps remain in task record |
+| #44 David | QA #86 open; API cases independently pass; report/body and personal records need refresh. | In Progress |
+| #45 Tudor | #79 merged; follow-up evidence/report/handoff PR prepared from current main. | In Progress pending follow-up review and external records |
+
+Do not edit or reconstruct teammates' personal AI logs. Main has Sprint 2 AI Markdown/PDF for Ahmad, Haroune, Amal, Soudabeh, Maliheh and Tudor; David's is promised in open #86 but absent from main at this snapshot. Standalone Sprint 2 contribution files are present for Ahmad, Haroune, Maliheh and Tudor; Amal/Soudabeh/David still need their contribution/time evidence located or supplied. File presence is not verification of every logged claim. Tudor's existing approximate 2-hour report remains; no additional hours invented.
+
+Milestone cleanup reverified: #58-59/#64-67/#70-75 all open, future-sprint/NOT RUN, no milestone. Preserve milestone 1 and its due value. October 22 board edits were confirmed by Tudor; current board statuses cannot be read/changed by this connector. If still Todo, set #40/#44 to In Progress based on merged foundation/open QA; keep #39/#45 In Progress. Confirm the actual board before claiming changes. Closed #41-43 should be reconciled with final evidence rather than blindly reopening/closing tasks.
+
+The one-page SUMMARY_REPORT is now an October 25 submission-status summary, with delivered features and explicit remaining QA/record gaps. The existing Discord minutes document the actual asynchronous discussion; no new meeting, approval or deadline change is invented.
+
+## Historical October 22 audit and procedure
+
 Verified on 2026-10-22 using main `6d85c9a`, issues #1-78, open PRs #76/#78, #77 review/merge evidence and GitHub Actions. This is a dated evidence snapshot; no board state is asserted.
 
 ## Seven assigned work packages

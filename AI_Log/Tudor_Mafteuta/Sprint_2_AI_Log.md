@@ -1,5 +1,7 @@
 # Tudor Mafteuta - Sprint 2 AI Usage Log
 
+Latest continuation: October 25 integrated verification is recorded in AI-007 below. Earlier snapshots and time statements are historical. No October 25 human hours or personal reflection have been supplied.
+
 Team member/responsible person: Tudor Mafteuta (`tudormafteuta`). Project: CareerConnect. Date: 2026-10-22. Tool: Codex desktop assistant, GitHub connector, local Node/Jest/TypeScript/Vite, browser automation, Python/reportlab PDF export. Related: #45, #38, #76; integration branch `feature/issue-45-app-integration`.
 
 This log records the actual current session. It is not a reconstruction of earlier Sprint 2 chats. Output summaries and reflections below are assistant-authored; Tudor's independent review/understanding and personal reflection are pending. No human hours, teammate approval or meeting attendance are inferred from agent activity.
@@ -197,3 +199,69 @@ Prepared `docs/meetings/SPRINT_2_DISCORD_MINUTES.md` entirely from the supplied 
 Compared the minutes with the full previously read export and chronological coordination record. Explicitly attributed the #77 review substitution to Ahmad and treated it only as that specific delegation. No new PR merge was performed. PDF text/render checks cover this documentation-only update.
 
 Decision/reflection: adopted the user's requested source-based minutes format while preserving the limits of the evidence. Tudor can use these minutes to explain the documented Discord planning; any separate live meeting/lab still needs its own actual record.
+
+## AI-007 - Verify merged features and complete remaining integration records
+
+Date/tool/responsible person: October 25, 2026 (America/Toronto), Codex desktop/GitHub connector, Node/npm/PostgreSQL/Jest/Vite, in-app browser and Python/reportlab; Tudor Mafteuta. Related: #45/#38 and review of QA #86.
+
+### Complete user prompt
+
+```text
+Ok so the remaining parts from my teammates have been merged I think check if that's true if it is do the remaining work
+```
+
+### Relevant generated output and decisions
+
+Verified via GitHub that #79/#81/#82/#83/#78/#84/#85/#76 merged, with #86 still open. Fixed application baseline at main `da0257ce7f8140f757646dad25e04675e8b0fcdb`. Actual App already passes selected job ID from Jobs to Applications and controls recruiter navigation from server role; no duplicate feature implementation or unnecessary application-code change was made. Updated stale shared handoff/plan/API-contract/acceptance-matrix/audit, prepared an evidence-based one-page report and saved integrated execution evidence/screenshots. Created a follow-up #45 PR for teammate review; no member PR was merged by this session.
+
+An automatic approval check rejected copying multiple teammates' AI logs into a local checkout. Proceeded with a source-only checkout that excludes those personal logs/contribution files, while preserving remote files unchanged. Only Tudor's authorized personal records are edited/published. No new meeting, teammate hours, personal reflection or approval was invented.
+
+### Actual validation and modifications
+
+Installed locked app dependencies in an isolated local checkout; started PostgreSQL 17.6 from npm embedded-postgres on loopback 55432 with new synthetic demo/test databases. Generated Prisma client, applied migration and seeded synthetic accounts/jobs. Ignored local env/data and a Vite proxy override isolate the execution from earlier demo data. Ran main: 8 server suites / 54 tests and 7 client suites / 39 tests passed; server/client builds passed. Main GitHub CI was green. Copied David's acceptance test only into the local review copy: 18/18 passed against main; tested his .env fallback by direct Jest without preloading env: 18/18 passed; restored main's env file and excluded the QA test from publication. Review findings are a comment, not human approval or a merge.
+
+Browser: synthetic candidate login/profile save, upload v1 PDF, combine search filters/open details, Apply preselected job, submit owned resume/confirmation/Applied, disabled duplicate choice, replace v1 with v2, remove library copy, recruiter login/applicant review retaining original version, status changes through all five values, candidate history, posting create/edit/close, actual API process restart and profile/session recovery. Post-restart HTTP verification matched original submitted PDF bytes and retained five history entries. Candidate View PDF did not expose an inline viewer in this in-app browser; no visual PDF-view success claimed. See `INTEGRATED_VERIFICATION_2026-10-25.md` for exact source, commands, data and evidence boundaries.
+
+### Remaining limitations / reflection
+
+The previously blocked M5-M7 flow now passes on merged main. QA #86's report/body and promised personal records still need refresh, and inline PDF visual viewing remains a browser/manual check. Active acceptance issues are not closed wholesale. Twelve deferred specs remain open/NOT RUN without milestone. Board statuses cannot be independently read by this connector; earlier edits were Tudor-confirmed. October 25 human time, other members' missing records/capacity and exact Moodle submission time remain unconfirmed. Assistant observation: current code inspection avoided duplicating the already-merged Apply fix; direct browser verification distinguishes a merged implementation from an executed end-to-end flow. Tudor's personal reflection is pending.
+
+## AI-008 - Reconcile final merged QA and delivery readiness
+
+Date/tool/responsible person: October 26, 2026 (America/Toronto), Codex desktop, GitHub connector, Node/npm/PostgreSQL and Python/reportlab; Tudor Mafteuta.
+
+### Complete user prompt
+
+```text
+Heres another prompt ahmad sent me to send you to make sure everything is ready for sprint 2 Complete my remaining Sprint 2 integration/delivery work as Tudor in https://github.com/madmalli05/SOEN341-Randoms, issue #45 and existing PR #79.
+
+Inspect current main, issues #38–#45, merged PRs #77/#80/#81, open planning PR #76, recruiter PR #78, my PR #79 and current delivery records. Continue existing work and verify live GitHub state before updating records.
+
+Remaining work:
+1. Update my branch with current main and resolve PR #79’s conflicts, preserving database-backed authentication, user.role and Ahmad’s resume layout fix.
+2. Integrate the owners’ actual Profile, Jobs, Applications and Recruiter exports into the shared navigation. Coordinate Apply/jobId handling with Amal and Soudabeh. Replace temporary pending pages as features become available.
+3. Verify login/session restoration, role-appropriate navigation, refresh, logout, feature errors and the complete candidate/recruiter flow in the browser. Server authorization remains mandatory.
+4. Coordinate planning PR #76’s conflict resolution with Ahmad. It is currently open, despite the foundation handoff saying it merged. Reconcile the planning/API documents with the implemented contract and arrange David’s review.
+5. Refresh tracker #38, delivery audit and handoff records to show the database and profile/layout merges accurately. Keep incomplete application/recruiter integration and acceptance visible.
+6. Update the existing Project’s cards/statuses and verify milestone assignments. Remove deferred specifications #58–#59/#64–#67/#70–#75 from Sprint 2’s milestone while leaving them open and deferred. If access is unavailable, give exact manual steps without claiming the edits happened.
+7. Collect actual availability, contribution hours and evidence from all seven members. Audit personal AI logs/PDFs and identify specific missing items. Preserve Discord coordination as asynchronous evidence; do not invent meeting attendance or minutes.
+8. Finalize the one-page report with objectives, implemented features, innovation, challenges/resolutions, contributions and repo link, using David’s final acceptance evidence. Verify current Moodle/TA submission instructions and the deadline.
+
+Update PR #79 and request David’s review. Review David’s QA PR when ready. Update my genuine AI log/PDF and supplied human hours. Do not self-merge or mark #45 Done while integration, records or acceptance remain incomplete. Return PR links and a precise owner-by-owner delivery checklist.
+```
+
+### Clarification and actual output
+
+Asked for exact Moodle/TA deadline and confirmed teammate hours/availability. Tudor replied: "It's due on monday so today". Recorded October 26 date only; exact cutoff and submission rules remain unverified. No new human hours supplied.
+
+Live GitHub shows #76/#79 already merged and #86 now merged into main 0e15d322. Continued open #87 instead of recreating merged PRs. Current main changes only QA/docs relative to the previously browser-tested application baseline da0257ce. Preserved database authentication, server roles, layout and owner exports. Reconciled shared records, one-page six-section report and seven-owner checklist using David's final acceptance plus Tudor's prior complementary run. All seven AI Markdown/PDF pairs are present; standalone Amal/Soudabeh contribution records were not located. Personal logs audited read-only; only Tudor's edited.
+
+David records 72 server and 39 client tests/builds, 9/10 browser passes with M7 partial, and successful PDF visual viewing in Chrome. Tudor's earlier run supplies all statuses and restart retention. No browser retry was attempted after the user said no need to retry. Our earlier COMMENT review of #86 is not an approval. Dependency advisories remain open risks.
+
+### Decisions, limitations and reflection
+
+Merge current main into Tudor's delivery branch; preserve other members' files through the current-main tree and request David's review. Do not self-merge or close #45. Project API remains unavailable; exact manual steps are in DELIVERY_CHECKLIST. Deferred tests remain open/NOT RUN/no milestone. Asynchronous Discord minutes are retained without inventing attendance. Teammate availability and most hours require actual owner confirmation. Assistant observation: checking live state prevented unnecessary conflict resolution on already merged PRs and corrected the stale QA/PDF blockers. Tudor's own final reflection remains pending.
+
+### Fresh final validation
+
+Re-ran current main with the merged QA test and env loader: 9 server suites / 72 tests and 7 client suites / 39 tests passed; both builds passed. The initial sandbox run failed before tests with loopback EACCES; the permitted isolated local-database rerun passed. Saved exact output as evidence/oct26-main-tests.txt and oct26-main-build.txt. Reverified all seven task owners/milestone assignments and all twelve deferred issue labels/open/no-milestone state through live issue metadata. Checked the generated six-section report fits one page; visually inspected report and final log pages.
