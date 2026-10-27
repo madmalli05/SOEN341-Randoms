@@ -1,3 +1,9 @@
+## Current status update — October 27, 2026
+
+Issues #38–#45 are closed. Core Sprint 2 implementation and the 18 in-scope API acceptance cases are documented as complete. PR #89 added Amal's individual contribution record. Individual contribution records now include rounded approximate effort totals of about 40 hours combined; the course did not require minute-by-minute tracking.
+
+The October 26 checklist below is a historical snapshot. Its earlier statements that tasks #38/#39/#40/#45 remain open, contribution records are missing, or effort totals are unavailable are superseded by the current issue states and linked individual records. Issue closure does not claim every PR received a formal review or that Moodle submission occurred. Follow Moodle for the exact upload cutoff and instructions.
+
 # Sprint 2 delivery checklist — October 26, 2026
 
 Live baseline: main `0e15d322f36973eb123affd106dcb2b40d21c159`. PRs #76/#77/#78/#79/#80/#81/#82/#83/#84/#85/#86 are merged. PR #87 is the remaining Tudor delivery follow-up; no self-merge or blanket approval is claimed.
