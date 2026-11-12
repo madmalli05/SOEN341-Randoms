@@ -7,5 +7,6 @@ describe("generateMatchSuggestions",()=>{const old=process.env.GEMINI_API_KEY;be
  it("rejects unsupported skills and invented evidence",async()=>{const f=jest.fn().mockResolvedValue(response(200,envelope(JSON.stringify({matches:[{skill:"Leadership",requirement:"Lead a team"}],gaps:[]}))));await expect(generateMatchSuggestions(input,f)).rejects.toMatchObject({kind:"invalid_output"});});
  it.each([[429,"rate_limit"],[403,"credentials"],[503,"unavailable"]] as const)("maps provider status %s",async(status,kind)=>{await expect(generateMatchSuggestions(input,jest.fn().mockResolvedValue(response(status,{})))).rejects.toMatchObject({kind});});
  it("rejects malformed provider output",async()=>{await expect(generateMatchSuggestions(input,jest.fn().mockResolvedValue(response(200,envelope("not json"))))).rejects.toMatchObject({kind:"invalid_output"});});
+ it("maps provider timeout to a recoverable error",async()=>{const timeout=Object.assign(new Error("deadline"),{name:"TimeoutError"});await expect(generateMatchSuggestions(input,jest.fn().mockRejectedValue(timeout))).rejects.toMatchObject({kind:"timeout"});});
  it("does not call provider without a key",async()=>{delete process.env.GEMINI_API_KEY;const f=jest.fn();await expect(generateMatchSuggestions(input,f)).rejects.toMatchObject({kind:"unconfigured"});expect(f).not.toHaveBeenCalled();});
 });
