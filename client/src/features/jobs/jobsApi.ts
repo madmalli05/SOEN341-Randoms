@@ -5,6 +5,11 @@ export type Job = {
 };
 export type Filters = { keyword: string; location: string; category: string };
 export type JobResults = { jobs: Job[]; pagination: { page: number; limit: number; total: number; totalPages: number } };
+export type MatchSuggestions = {
+  matches: Array<{ skill: string; requirement: string }>;
+  gaps: Array<{ requirement: string }>;
+  notice: string;
+};
 async function read<T>(url: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(url, { signal });
   const body = await response.json().catch(() => ({}));
@@ -17,5 +22,15 @@ export const jobsApi = {
     for (const [key, value] of Object.entries(filters)) if (value.trim()) query.set(key, value.trim());
     return read<JobResults>(`/api/jobs?${query}`, signal);
   },
-  detail: (id: string, signal: AbortSignal) => read<Job>(`/api/jobs/${encodeURIComponent(id)}`, signal)
+  detail: (id: string, signal: AbortSignal) => read<Job>(`/api/jobs/${encodeURIComponent(id)}`, signal),
+  async matchSuggestions(jobId: string, resumeId: string): Promise<MatchSuggestions> {
+    const response = await fetch(`/api/jobs/${encodeURIComponent(jobId)}/match-suggestions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ resumeId, consent: true })
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || "Could not generate suggestions. Try again.");
+    return body as MatchSuggestions;
+  }
 };
