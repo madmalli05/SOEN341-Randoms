@@ -14,7 +14,7 @@ export const createMatchSuggestionsRouter=(jobs:JobRepository,generate:Generator
   const job=await jobs.findActive(jobId);if(!job){response.status(404).json({error:"Active job posting not found."});return;}
   const stores=response.locals.stores;const resume=(await stores.resumeStore.list()).find((item:{id:string})=>item.id===parsed.data.resumeId);if(!resume){response.status(404).json({error:"Resume not found."});return;}
   const profile=await stores.profileStore.get();
-  try{const result=await generate({job:{title:job.title,companyName:job.companyName,location:job.location,category:job.category,description:job.description},profile:{headline:profile.headline,skills:profile.skills}});
+  try{const result=await generate({job:{title:job.title,category:job.category,description:job.description},profile:{skills:profile.skills}});
    response.set("Cache-Control","no-store").json({...result,notice:"AI suggestions use only your saved profile skills and this job description. Your uploaded resume file is not sent."});
   }catch(error){if(error instanceof MatchProviderError){const status=error.kind==="unconfigured"?503:error.kind==="rate_limit"?429:502;response.status(status).json({error:messages[error.kind]});return;}throw error;}
  });
