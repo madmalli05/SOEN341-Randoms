@@ -58,7 +58,7 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
 
   const requestSuggestions = async () => {
     if (!job || !resumeId || !aiConsent) return;
-    setMatchBusy(true); setMatchError("");
+    setMatchBusy(true); setMatchError(""); setMatchSuggestions(null);
     try {
       setMatchSuggestions(await jobsApi.matchSuggestions(job.id, resumeId));
     } catch (problem) {
@@ -119,7 +119,7 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
             {resumes.length === 0
               ? <p role="status">Add a resume in Profile &amp; resumes before requesting suggestions.</p>
               : <label>Resume
-                <select value={resumeId} onChange={event => setResumeId(event.target.value)}>
+                <select value={resumeId} onChange={event => { setResumeId(event.target.value); setMatchSuggestions(null); }}>
                   <option value="">Choose a resume</option>
                   {resumes.map(item => <option key={item.id} value={item.id}>{item.originalName}</option>)}
                 </select>
