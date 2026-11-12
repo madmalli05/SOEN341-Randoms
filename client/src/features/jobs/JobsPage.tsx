@@ -53,7 +53,7 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
   useEffect(() => {
     if (!selectedId) return;
     setMatchSuggestions(null); setMatchError(""); setAiConsent(false); setResumeId("");
-    api.listResumes().then(value => setResumes(value)).catch(() => setResumes([]));
+    api.listResumes().then(value => setResumes(Array.isArray(value) ? value : [])).catch(() => setResumes([]));
   }, [selectedId]);
 
   const requestSuggestions = async () => {
