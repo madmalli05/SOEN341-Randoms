@@ -1,0 +1,11 @@
+import {generateMatchSuggestions} from "./matchSuggestions.js";
+const input={profile:{headline:"Student",skills:["TypeScript","PostgreSQL"]},job:{title:"Developer",companyName:"Example",location:"Remote",category:"Engineering",description:"Build TypeScript services and maintain PostgreSQL databases."}};
+const response=(status:number,payload:unknown)=>({ok:status>=200&&status<300,status,json:async()=>payload}) as Response;
+const envelope=(text:string)=>({candidates:[{content:{parts:[{text}]}}]});
+describe("generateMatchSuggestions",()=>{const old=process.env.GEMINI_API_KEY;beforeEach(()=>{process.env.GEMINI_API_KEY="test-only";});afterAll(()=>{if(old===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=old;});
+ it("returns exact profile skills and job evidence",async()=>{const f=jest.fn().mockResolvedValue(response(200,envelope(JSON.stringify({matches:[{skill:"TypeScript",requirement:"Build TypeScript services"}],gaps:[{requirement:"maintain PostgreSQL databases"}]}))));await expect(generateMatchSuggestions(input,f)).resolves.toEqual({matches:[{skill:"TypeScript",requirement:"Build TypeScript services"}],gaps:[{requirement:"maintain PostgreSQL databases"}]});expect(f.mock.calls[0][1].headers["x-goog-api-key"]).toBe("test-only");});
+ it("rejects unsupported skills and invented evidence",async()=>{const f=jest.fn().mockResolvedValue(response(200,envelope(JSON.stringify({matches:[{skill:"Leadership",requirement:"Lead a team"}],gaps:[]}))));await expect(generateMatchSuggestions(input,f)).rejects.toMatchObject({kind:"invalid_output"});});
+ it.each([[429,"rate_limit"],[403,"credentials"],[503,"unavailable"]] as const)("maps provider status %s",async(status,kind)=>{await expect(generateMatchSuggestions(input,jest.fn().mockResolvedValue(response(status,{})))).rejects.toMatchObject({kind});});
+ it("rejects malformed provider output",async()=>{await expect(generateMatchSuggestions(input,jest.fn().mockResolvedValue(response(200,envelope("not json"))))).rejects.toMatchObject({kind:"invalid_output"});});
+ it("does not call provider without a key",async()=>{delete process.env.GEMINI_API_KEY;const f=jest.fn();await expect(generateMatchSuggestions(input,f)).rejects.toMatchObject({kind:"unconfigured"});expect(f).not.toHaveBeenCalled();});
+});
