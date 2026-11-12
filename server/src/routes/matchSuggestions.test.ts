@@ -5,7 +5,7 @@ import type {MatchInput,MatchResult} from "../ai/matchSuggestions.js";
 const jobId="58f8bdf4-6fb8-48d8-b5cd-c03950f44799",resumeId="aeccfdd5-5835-4b58-b560-c4123c313b93";
 const job={id:jobId,title:"Developer",companyName:"Example",location:"Remote",category:"Engineering",description:"Build TypeScript services.",status:"active" as const,createdAt:"",updatedAt:""};
 const result:MatchResult={matches:[{skill:"TypeScript",requirement:"Build TypeScript services"}],gaps:[]};
-function appFor(role="job_seeker",resumes=[{id:resumeId}],generate=jest.fn<Promise<MatchResult>,[MatchInput]>().mockResolvedValue(result),activeJob:typeof job|null=job){
+function appFor(role:"job_seeker"|"recruiter"="job_seeker",resumes=[{id:resumeId,originalName:"resume.pdf",mimeType:"application/pdf",size:1,uploadedAt:"",currentVersionId:resumeId,versions:[]}],generate=jest.fn<Promise<MatchResult>,[MatchInput]>().mockResolvedValue(result),activeJob:typeof job|null=job){
  const app=express();app.use(express.json());app.use((_,res,next)=>{res.locals.account={role};res.locals.stores={resumeStore:{list:async()=>resumes},profileStore:{get:async()=>({skills:["TypeScript"]})}};next();});app.use("/api/jobs",createMatchSuggestionsRouter({findActive:async()=>activeJob} as never,generate));return{app,generate};
 }
 describe("match suggestion authorization",()=>{
