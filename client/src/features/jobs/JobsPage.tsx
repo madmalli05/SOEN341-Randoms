@@ -140,7 +140,7 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
                 : <p>No direct skill match was identified from the saved profile.</p>}
               <h5>Requirements to review</h5>
               {matchSuggestions.gaps.length
-                ? <ul>{matchSuggestions.gaps.map((item, index) => <li key={index)}>Review “{item.requirement}”; your saved profile does not list a matching skill.</li>)}</ul>
+                ? <ul>{matchSuggestions.gaps.map((item, index) => <li key={index}>Review “{item.requirement}”; your saved profile does not list a matching skill.</li>)}</ul>
                 : <p>No additional explicit requirement gap was returned.</p>}
               <button type="button" onClick={() => setMatchSuggestions(null)}>Dismiss suggestions</button>
             </div>}
