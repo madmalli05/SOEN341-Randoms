@@ -1,5 +1,5 @@
 import { z } from "zod";
-export type MatchInput = { job: { title: string; companyName: string; location: string; category: string; description: string }; profile: { headline: string; skills: string[] } };
+export type MatchInput = { job: { title: string; category: string; description: string }; profile: { skills: string[] } };
 const outputSchema=z.object({matches:z.array(z.object({skill:z.string(),requirement:z.string()}).strict()).max(8),gaps:z.array(z.object({requirement:z.string()}).strict()).max(8)}).strict();
 export type MatchResult=z.infer<typeof outputSchema>;
 export class MatchProviderError extends Error { constructor(readonly kind:"unconfigured"|"timeout"|"rate_limit"|"credentials"|"unavailable"|"invalid_output"){super(kind);} }
