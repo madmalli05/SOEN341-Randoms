@@ -1,5 +1,5 @@
 import {generateMatchSuggestions} from "./matchSuggestions.js";
-const input={profile:{headline:"Student",skills:["TypeScript","PostgreSQL"]},job:{title:"Developer",companyName:"Example",location:"Remote",category:"Engineering",description:"Build TypeScript services and maintain PostgreSQL databases."}};
+const input={profile:{skills:["TypeScript","PostgreSQL"]},job:{title:"Developer",category:"Engineering",description:"Build TypeScript services and maintain PostgreSQL databases."}};
 const response=(status:number,payload:unknown)=>({ok:status>=200&&status<300,status,json:async()=>payload}) as Response;
 const envelope=(text:string)=>({candidates:[{content:{parts:[{text}]}}]});
 describe("generateMatchSuggestions",()=>{const old=process.env.GEMINI_API_KEY;beforeEach(()=>{process.env.GEMINI_API_KEY="test-only";});afterAll(()=>{if(old===undefined)delete process.env.GEMINI_API_KEY;else process.env.GEMINI_API_KEY=old;});
