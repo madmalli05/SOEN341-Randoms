@@ -8,6 +8,7 @@ import { ApplicationTracking } from "./repositories/applicationTracking.js";
 import { JobRepository } from "./repositories/jobs.js";
 import { createRecruiterRouter } from "./routes/recruiter.js";
 import { createJobsRouter } from "./routes/jobs.js";
+import { createMatchSuggestionsRouter } from "./routes/matchSuggestions.js";
 import { createApplicationsRouter } from "./routes/applications.js";
 import { profileRouter } from "./routes/profile.js";
 import { resumesRouter } from "./routes/resumes.js";
@@ -126,6 +127,8 @@ export const createApp = (options: AppOptions = {}) => {
     response.locals.stores = createUserStore(db, account.id, options.dataDirectory);
     next();
   });
+  app.use("/api/jobs", createMatchSuggestionsRouter(jobs));
+
   const jobSeekerOnly: RequestHandler = (_request, response, next) => {
     if (response.locals.account.role !== "job_seeker") {
       response.status(403).json({ error: "Job seeker access is required." });
