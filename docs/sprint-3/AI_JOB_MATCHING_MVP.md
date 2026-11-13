@@ -31,6 +31,20 @@ Use a synthetic job-seeker account, a synthetic profile with a skill, a test res
 
 Automated tests use a mocked provider. Do not use real resumes, real keys, or real provider calls in tests. They live in server/test/match-suggestions.test.ts (adapter validation and error mapping, plus real-database API tests for consent, ownership, role, inactive jobs, missing skills, no persistence and every provider error) and client/src/features/jobs/MatchSuggestions.test.tsx.
 
+## Executed checks (November 13, 2026)
+
+Tested code commit `5c3aa2c` on branch `feat/issue-92-ai-job-matching`, base `main` `cf87131`. macOS, Node 24.21.0, npm 11.19.0, PostgreSQL 17 (Docker Compose), AI-assisted execution (Claude Code); no human manual QA is claimed.
+
+| Check | Result |
+|---|---|
+| `npm test` (server) | PASS: 10 suites / 96 tests, including 24 in `server/test/match-suggestions.test.ts` |
+| `npm test` (client) | PASS: 8 suites / 42 tests, including 3 in `MatchSuggestions.test.tsx` |
+| `npm run build` | PASS: server `tsc` and client `tsc` + Vite build |
+| Mutation check | Disabling the resume-ownership check made the foreign-resume test fail, then the check was restored |
+| Browser, case 3 | Seeded synthetic job seeker on local `npm run dev`: Generate stayed disabled with no resume chosen and with a resume but no consent; enabled only with both |
+| Browser, case 5 (no key) | POST returned 503; page showed "AI suggestions are not configured yet. You can still search and apply." and Apply stayed enabled. Screenshot: `evidence/ai-matching-unconfigured.jpg` |
+| Browser, cases 1, 2, 4, 6 | NOT RUN in a browser: they need a real provider key. Cases 4 and 6 are covered by the automated API tests above. |
+
 ## Sprint 4 continuation
 
 Finish the course-required AI feature and teammate review; decide whether to extract PDF/DOCX text and send any resume content; obtain team confirmation for the proposed D-003 change; settle provider retention/deployment policy; add controlled provider integration tests; run synthetic-data browser acceptance; and update final privacy documentation. This MVP does not claim those Sprint 4 items are complete.
