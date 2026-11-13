@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { api, type ResumeRecord } from "../../api";
 import { jobsApi, type Filters, type Job, type JobResults, type MatchSuggestions } from "./jobsApi";
 import "./jobs.css";
@@ -26,6 +26,8 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
   const [matchSuggestions, setMatchSuggestions] = useState<MatchSuggestions | null>(null);
   const [matchBusy, setMatchBusy] = useState(false);
   const [matchError, setMatchError] = useState("");
+  // Increments whenever the selected job changes or a new request starts, so a late reply is dropped.
+  const matchRequest = useRef(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -52,19 +54,22 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
 
   useEffect(() => {
     if (!selectedId) return;
-    setMatchSuggestions(null); setMatchError(""); setAiConsent(false); setResumeId("");
+    matchRequest.current++;
+    setMatchSuggestions(null); setMatchError(""); setMatchBusy(false); setAiConsent(false); setResumeId("");
     api.listResumes().then(value => setResumes(Array.isArray(value) ? value : [])).catch(() => setResumes([]));
   }, [selectedId]);
 
   const requestSuggestions = async () => {
     if (!job || !resumeId || !aiConsent) return;
+    const request = ++matchRequest.current;
     setMatchBusy(true); setMatchError(""); setMatchSuggestions(null);
     try {
-      setMatchSuggestions(await jobsApi.matchSuggestions(job.id, resumeId));
+      const result = await jobsApi.matchSuggestions(job.id, resumeId);
+      if (request === matchRequest.current) setMatchSuggestions(result);
     } catch (problem) {
-      setMatchError(problem instanceof Error ? problem.message : "Could not generate suggestions. Try again.");
+      if (request === matchRequest.current) setMatchError(problem instanceof Error ? problem.message : "Could not generate suggestions. Try again.");
     } finally {
-      setMatchBusy(false);
+      if (request === matchRequest.current) setMatchBusy(false);
     }
   };
   const search = (event: FormEvent) => {

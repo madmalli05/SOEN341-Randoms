@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { JobsPage } from "./JobsPage";
 
 // Issue #92 UI acceptance with a mocked API; no real provider, key or resume is used.
@@ -66,4 +66,28 @@ it("does not call the AI endpoint when the user has no resume", async () => {
   expect(await screen.findByText(/Add a resume in Profile/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Generate suggestions" })).toBeDisabled();
   expect(suggestionCalls()).toHaveLength(0);
+});
+
+it("drops a late reply for a job that is no longer selected", async () => {
+  const other = { ...job, id: "job-two", title: "Backend developer" };
+  let resolveLate: (value: Response) => void = () => undefined;
+  fetchMock.mockImplementation((url: string) => {
+    if (url === "/api/jobs?page=1&limit=20") return reply({ jobs: [job, other], pagination: { page: 1, limit: 20, total: 2, totalPages: 1 } });
+    if (url === "/api/jobs/job%2Fone") return reply(job);
+    if (url === "/api/jobs/job-two") return reply(other);
+    if (url === "/api/resumes") return reply([resume]);
+    if (url.endsWith("/match-suggestions")) return new Promise<Response>(resolve => { resolveLate = resolve; });
+    throw new Error("Unexpected URL " + url);
+  });
+  render(<JobsPage />);
+  fireEvent.click(await screen.findByRole("button", { name: "View details for Frontend developer" }));
+  fireEvent.change(await screen.findByLabelText("Resume"), { target: { value: resume.id } });
+  fireEvent.click(screen.getByLabelText(/Send my saved profile skills/));
+  fireEvent.click(screen.getByRole("button", { name: "Generate suggestions" }));
+  expect(await screen.findByRole("button", { name: "Generating…" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "View details for Backend developer" }));
+  expect(await screen.findByRole("heading", { name: "Backend developer" })).toBeInTheDocument();
+  await act(async () => { resolveLate({ ok: true, status: 200, json: async () => ({ matches: [{ skill: "TypeScript", requirement: "use TypeScript" }], gaps: [], notice: "late" }) } as Response); });
+  expect(screen.queryByRole("heading", { name: "Possible matches" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Generate suggestions" })).toBeInTheDocument();
 });
