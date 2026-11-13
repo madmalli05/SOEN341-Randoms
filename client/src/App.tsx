@@ -9,13 +9,14 @@ const RecruiterDashboard = lazy(() => import("./features/recruiter/RecruiterDash
 export { ProfilePage } from "./features/profile/ProfilePage";
 
 export type FeaturePages = {
+  analytics?: ComponentType;
   jobs?: ComponentType<{ onApply?: (jobId: string) => void }>;
   applications?: ComponentType<{ jobId?: string }>;
   recruiter?: ComponentType<{ role: UserRole; companyName?: string }>;
   notifications?: ComponentType<{ role: UserRole; onNavigate?: (target: NoticeTarget) => void; onUnreadChange?: (count: number) => void }>;
 };
-type Page = "profile" | "jobs" | "applications" | "recruiter" | "notifications";
-const labels: Record<Page, string> = { profile: "Profile & resumes", jobs: "Jobs", applications: "My applications", recruiter: "Recruiter dashboard", notifications: "Notifications" };
+type Page = "profile" | "jobs" | "applications" | "recruiter" | "analytics" | "notifications";
+const labels: Record<Page, string> = { analytics: "Analytics", profile: "Profile & resumes", jobs: "Jobs", applications: "My applications", recruiter: "Recruiter dashboard", notifications: "Notifications" };
 
 class FeatureBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -111,7 +112,7 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
 
   if (loading) return <main><p role="status">Loading your account…</p></main>;
   if (user) {
-    const allowed: Page[] = user.role === "recruiter" ? ["recruiter", "notifications"] : ["profile", "jobs", "applications", "notifications"];
+    const allowed: Page[] = user.role === "recruiter" ? ["recruiter", "notifications"] : ["profile", "jobs", "applications", "analytics", "notifications"];
     const activePage = allowed.includes(page) ? page : allowed[0];
     const Feature = activePage === "profile" ? ProfilePage : activePage === "recruiter" || activePage === "notifications" ? null : pages[activePage];
     return <>

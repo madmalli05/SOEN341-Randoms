@@ -8,14 +8,15 @@ import { ApplicationTracking } from "./repositories/applicationTracking.js";
 import { JobRepository } from "./repositories/jobs.js";
 import { createRecruiterRouter } from "./routes/recruiter.js";
 import { createJobsRouter } from "./routes/jobs.js";
+import { createMatchSuggestionsRouter, type MatchGenerator } from "./routes/matchSuggestions.js";
 import { createApplicationsRouter } from "./routes/applications.js";
 import { createNotificationsRouter } from "./routes/notifications.js";
 import { profileRouter } from "./routes/profile.js";
 import { resumesRouter } from "./routes/resumes.js";
 import { createUserStore } from "./store.js";
 
-// now lets tests pin "today" for posting deadlines (Montreal calendar dates).
-export type AppOptions = { db?: Database; dataDirectory?: string; now?: () => Date };
+// now pins "today" for posting deadlines (#91); matchSuggestions injects a mocked AI provider (#92).
+export type AppOptions = { db?: Database; dataDirectory?: string; now?: () => Date; matchSuggestions?: MatchGenerator };
 
 export const createApp = (options: AppOptions = {}) => {
   const db = options.db ?? database();
@@ -128,6 +129,8 @@ export const createApp = (options: AppOptions = {}) => {
     response.locals.stores = createUserStore(db, account.id, options.dataDirectory);
     next();
   });
+  app.use("/api/jobs", createMatchSuggestionsRouter(jobs, options.matchSuggestions));
+
   const jobSeekerOnly: RequestHandler = (_request, response, next) => {
     if (response.locals.account.role !== "job_seeker") {
       response.status(403).json({ error: "Job seeker access is required." });
