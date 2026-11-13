@@ -6,15 +6,15 @@ Status snapshot: November 13, 2026.
 
 | Story / issue | Owner | Automated acceptance cases | Manual / browser | Status |
 |---|---|---|---|---|
-| #91 posting lifecycle and authorization | Haroune | `acceptance-sprint3.test.ts` › **AT-S3-91**; `posting-lifecycle.test.ts` (11); `RecruiterDashboard.test.tsx` (deadline, reopen and delete-wording cases) | Deadlines and states on the recruiter dashboard ([stack validation](STACK_VALIDATION.md)) | Automated PASS locally at `b8a0d0a`; browser PASS at `2e24b55`. GitHub CI pending on its PR. |
-| #94 recruiter dashboard and applicant review | Maliheh | **AT-S3-94**; `applicant-review.test.ts` (5); `RecruiterDashboard.test.tsx` (counts, filters, stale response, cover letter) | Review, status change, filters and empty state ([stack validation](STACK_VALIDATION.md)) | Automated PASS locally at `b8a0d0a`; browser PASS at `2e24b55`. CI pending. |
-| #93 notifications; US-11 reminders (#11) | Soudabeh | **AT-S3-93**; **AT-US11-1 (#66)**; **AT-US11-2 (#67)**; `notifications.test.ts` (9); `NotificationsPage.test.tsx` (5); notification cases in `Navigation.test.tsx` and `JobsPage.test.tsx` | Reminder, new-application notice and interview invitation ([stack validation](STACK_VALIDATION.md)) | Automated PASS locally at `b8a0d0a`; browser PASS at `2e24b55`. CI pending. |
+| #91 posting lifecycle and authorization | Haroune | `acceptance-sprint3.test.ts` › **AT-S3-91**; `posting-lifecycle.test.ts` (11); `RecruiterDashboard.test.tsx` (deadline, reopen and delete-wording cases) | Deadlines and states on the recruiter dashboard ([stack validation](STACK_VALIDATION.md)) | Automated PASS locally at `22feefa`; browser PASS at `2e24b55`. GitHub CI pending on its PR. |
+| #94 recruiter dashboard and applicant review | Maliheh | **AT-S3-94**; `applicant-review.test.ts` (5); `RecruiterDashboard.test.tsx` (counts, filters, stale response, cover letter) | Review, status change, filters and empty state ([stack validation](STACK_VALIDATION.md)) | Automated PASS locally at `22feefa`; browser PASS at `2e24b55`. CI pending. |
+| #93 notifications; US-11 reminders (#11) | Soudabeh | **AT-S3-93**; **AT-US11-1 (#66)**; **AT-US11-2 (#67)**; `notifications.test.ts` (9); `NotificationsPage.test.tsx` (5); notification cases in `Navigation.test.tsx` and `JobsPage.test.tsx` | Reminder, new-application notice and interview invitation ([stack validation](STACK_VALIDATION.md)) | Automated PASS locally at `22feefa`; browser PASS at `2e24b55`. CI pending. |
 | #92 AI job-matching suggestions (Sprint 3 slice) | Ahmad | `match-suggestions.test.ts` (24, mocked provider); `MatchSuggestions.test.tsx` (3) | Consent gating and missing-key error PASS. Cases that need a real provider key are NOT RUN. ([MVP doc](AI_JOB_MATCHING_MVP.md) on PR #98) | PASS in GitHub CI on PR #98 head `6e84abd` (run 43349364232). Not on this branch. |
 | #96 job-seeker analytics; US-10 (#10, AT #64/#65) | Amal | `application-analytics.test.ts` (8); `AnalyticsPage.test.tsx` (6) | Amal's executed browser checks (`ANALYTICS_VALIDATION.md` on PR #99) | PASS in GitHub CI on PR #99 head `384eb3a` (run 43334073059). Not on this branch. |
 | #95 CI and regression | David | The CI workflow: clean install, `db:deploy` + `db:seed` + schema-drift check, `npm test`, `npm run build`, and a job summary with the commit and each step's outcome | Deploy, seed and drift check run locally against a fresh throwaway database | Local PASS. GitHub run happens on this PR. |
 | #97 integration, board and demo | Tudor | Not code: the integrated flow is covered by AT-S3-91/93/94 | Demo script steps (#97 PR) | NOT RUN until the PRs merge. |
 
-### Executed on `b8a0d0a` (this branch; includes #91, #94, #93)
+### Executed on `22feefa` (this branch; includes #91, #94, #93)
 
 ```text
 npm test (server)  PASS 13 suites / 102 tests
