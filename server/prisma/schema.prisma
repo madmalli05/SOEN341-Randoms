@@ -107,6 +107,8 @@ model Job {
   description   String
   workplaceType String?
   status        JobStatus     @default(active)
+  /// #91: last day (America/Toronto) to apply; null for postings created before Sprint 3.
+  deadline      DateTime?     @db.Date
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
   owner         User          @relation(fields: [ownerId], references: [id], onDelete: Restrict)
@@ -114,6 +116,7 @@ model Job {
 
   @@index([status, createdAt, id])
   @@index([ownerId, status])
+  @@index([status, deadline])
   @@index([location])
   @@index([category])
 }
