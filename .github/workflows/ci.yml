@@ -1,6 +1,7 @@
-# Continuous integration for CareerConnect (Issue #23, TASK-08)
+# Continuous integration for CareerConnect (Issue #23, TASK-08; Sprint 3 #95)
 # Runs on every pull request and on every push to main.
-# Installs dependencies, runs all client + server tests, and builds both apps.
+# Clean checkout -> install -> real Prisma migrations + seed (with a drift check) -> server and client
+# tests -> build of both workspaces. Uses synthetic data only; no personal secrets and no live AI provider.
 # Until the application scaffold (root package.json) is merged, the job passes
 # with a notice so documentation-only PRs are not blocked.
 
@@ -11,11 +12,16 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test-and-build:
     name: Test and build
     runs-on: ubuntu-latest
     services:
+      # Isolated database for the test suites; server/scripts/prepare-test-db.ts resets it.
       postgres:
         image: postgres:17-alpine
         env:
@@ -29,9 +35,25 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 20
+      # Separate database that receives the real `prisma migrate deploy` and seed, as a developer machine would.
+      postgres-deploy:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: careerconnect
+          POSTGRES_USER: careerconnect
+          POSTGRES_PASSWORD: ci-deploy-only
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U careerconnect -d careerconnect"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
     env:
       DATABASE_URL: postgresql://careerconnect:ci-test-only@localhost:5432/careerconnect_test?schema=public
       TEST_DATABASE_URL: postgresql://careerconnect:ci-test-only@localhost:5432/careerconnect_test?schema=public
+      # CI must never call a live AI provider (#92); the suite uses a mocked provider.
+      GEMINI_API_KEY: ""
 
     steps:
       - name: Check out code
@@ -47,11 +69,12 @@ jobs:
             echo "::notice::No root package.json yet; skipping install, test and build."
           fi
 
+      # Prisma 7 supports Node 20.19+, 22.12+ and 24+; 22 is the LTS line documented in RUN_AND_DEMO.md.
       - name: Set up Node.js
         if: steps.app.outputs.present == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -62,12 +85,42 @@ jobs:
         if: steps.app.outputs.present == 'true'
         run: npm run db:generate
 
+      - name: Apply migrations, seed, and check schema drift
+        id: deploy
+        if: steps.app.outputs.present == 'true'
+        env:
+          DATABASE_URL: postgresql://careerconnect:ci-deploy-only@localhost:5433/careerconnect?schema=public
+        run: |
+          npm run db:deploy --workspace server
+          npm run db:seed
+          # Fails if prisma/schema.prisma and the migrations disagree.
+          cd server && npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+
       - name: Run tests (server + client)
+        id: tests
         if: steps.app.outputs.present == 'true'
         run: npm test
         env:
           CI: true
 
       - name: Build (server + client)
+        id: build
         if: steps.app.outputs.present == 'true'
         run: npm run build
+
+      - name: Record result
+        if: always() && steps.app.outputs.present == 'true'
+        run: |
+          {
+            echo "### CareerConnect CI"
+            echo ""
+            echo "| Item | Value |"
+            echo "|---|---|"
+            echo "| Commit | \`${GITHUB_SHA}\` |"
+            echo "| Node | $(node --version) |"
+            echo "| \`db:deploy\` + \`db:seed\` + drift check | ${{ steps.deploy.outcome }} |"
+            echo "| \`npm test\` | ${{ steps.tests.outcome }} |"
+            echo "| \`npm run build\` | ${{ steps.build.outcome }} |"
+            echo ""
+            echo "A step that did not run is reported as \`skipped\`, never as success."
+          } >> "$GITHUB_STEP_SUMMARY"
