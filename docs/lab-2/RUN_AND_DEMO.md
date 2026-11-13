@@ -50,3 +50,7 @@ Accounts, sessions, profiles, resume metadata and application version references
 - Vite `/api/auth/me` proxy `ECONNREFUSED`: the API is not listening; fix its earlier error in the terminal first.
 - `ENOENT ... package.json`: change into the project root.
 - Port already in use: stop the other app instance.
+
+## Sprint 3 application analytics (#96)
+
+See the [analytics demo and acceptance checks](../sprint-3/ANALYTICS_DEMO.md) and [metric/API definitions](../sprint-3/APPLICATION_ANALYTICS.md) for the candidate-only Analytics page. Existing setup and Apply flow are unchanged.

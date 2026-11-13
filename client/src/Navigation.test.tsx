@@ -6,6 +6,7 @@ const mocked = jest.mocked(api);
 const candidate = { id: "alice", fullName: "Alice Tester", email: "alice@example.com" };
 const pages: FeaturePages = {
   jobs: () => <h1>Delivered jobs page</h1>,
+  analytics: () => <h1>Delivered analytics page</h1>,
   applications: () => <h1>Delivered applications page</h1>,
   recruiter: ({ role, companyName }: { role: UserRole; companyName?: string }) =>
     <h1>Delivered recruiter page: {role} at {companyName}</h1>
@@ -80,4 +81,15 @@ it("recovers navigation after a delivered page fails to render", async () => {
     fireEvent.click(screen.getByRole("button", { name: "My applications" }));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Delivered applications page" })).toBeInTheDocument());
   } finally { quiet.mockRestore(); }
+});
+
+it("opens candidate analytics and excludes it from recruiter navigation", async () => {
+  const view = render(<App pages={pages} />);
+  fireEvent.click(await screen.findByRole("button", {name:"Analytics"}));
+  expect(screen.getByRole("heading", {name:"Delivered analytics page"})).toBeInTheDocument();
+  view.unmount();
+  mocked.me.mockResolvedValue({...candidate,role:"recruiter"});
+  render(<App pages={pages} />);
+  await screen.findByRole("heading", {name:/Delivered recruiter page/});
+  expect(screen.queryByRole("button", {name:"Analytics"})).not.toBeInTheDocument();
 });
