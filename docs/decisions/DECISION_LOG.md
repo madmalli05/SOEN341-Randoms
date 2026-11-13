@@ -1,6 +1,6 @@
 # Decision Log
 
-Only record decisions approved by the team. AI suggestions and proposals belong in the AI log until approved.
+Only record decisions approved by the team. AI suggestions and proposals belong in the AI log until approved. The pending Ahmad proposal to amend D-003 is tracked separately in docs/decisions/proposals/D-003-ai-job-matching.md and is not a team-approved decision.
 
 | ID | Date | Decision | Options considered | Reason | Participants | Related Issue/PR | Status |
 |---|---|---|---|---|---|---|---|
