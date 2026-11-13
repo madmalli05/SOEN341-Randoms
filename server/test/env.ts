@@ -20,4 +20,7 @@ if (!new URL(testUrl).pathname.replace(/^\//, "").endsWith("_test")) {
   throw new Error("TEST_DATABASE_URL must name a database ending in _test.");
 }
 process.env.DATABASE_URL = testUrl;
+// Never let tests reach the real AI provider with a developer's key from .env; AI tests set a placeholder and mock fetch.
+delete process.env.GEMINI_API_KEY;
+delete process.env.GEMINI_MODEL;
 process.env.NODE_ENV = "test";

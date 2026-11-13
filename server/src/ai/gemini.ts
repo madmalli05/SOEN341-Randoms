@@ -7,7 +7,11 @@ export class AiProviderError extends Error {
   }
 }
 
-export const geminiModel = () => process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+// Google retires pinned models for new keys (gemini-2.5-flash returned 404 for a new key on 2026-11-13), so the default
+// is a maintained alias. On 2026-11-13 the free-tier "flash" models were overloaded (503 or no reply in 30 s) while the
+// "flash-lite" alias answered in 1-3 s, so lite is the default. Set GEMINI_MODEL (e.g. gemini-flash-latest) to change it.
+export const DEFAULT_GEMINI_MODEL = "gemini-flash-lite-latest";
+export const geminiModel = () => process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
 
 /** Send one prompt and return the model's JSON reply, or throw AiProviderError. Nothing is sent without a key. */
 export async function callGeminiJson(prompt: string, fetcher: typeof fetch = fetch, timeoutMs = 12_000): Promise<unknown> {
@@ -29,13 +33,20 @@ export async function callGeminiJson(prompt: string, fetcher: typeof fetch = fet
     if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) throw new AiProviderError("timeout");
     throw new AiProviderError("unavailable");
   }
-  if (response.status === 429) throw new AiProviderError("rate_limit");
-  if (response.status === 401 || response.status === 403) throw new AiProviderError("credentials");
-  if (!response.ok) throw new AiProviderError("unavailable");
+  if (!response.ok) {
+    // Log only the HTTP status and Google's error code (never the prompt, the reply or the key) so failures can be diagnosed.
+    const code = await response.json().then((body: { error?: { status?: string } }) => body?.error?.status ?? "", () => "");
+    console.warn(`Gemini request failed: HTTP ${response.status} ${code} (model ${geminiModel()})`.trim());
+    // 503 UNAVAILABLE is Google's "model overloaded" reply, which is temporary, so it is reported as busy like a 429.
+    if (response.status === 429 || response.status === 503) throw new AiProviderError("rate_limit");
+    if (response.status === 401 || response.status === 403) throw new AiProviderError("credentials");
+    throw new AiProviderError("unavailable");
+  }
 
   try {
-    const envelope = await response.json() as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
-    const output = envelope.candidates?.[0]?.content?.parts?.[0]?.text;
+    const envelope = await response.json() as { candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }> };
+    // Newer models can split a reply into several parts; join the answer parts and skip any "thought" parts.
+    const output = envelope.candidates?.[0]?.content?.parts?.filter(part => !part.thought).map(part => part.text ?? "").join("");
     if (!output) throw new Error("empty output");
     return JSON.parse(output);
   } catch {

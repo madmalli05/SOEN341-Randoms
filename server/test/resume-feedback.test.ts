@@ -106,6 +106,50 @@ describe("generateResumeFeedback provider adapter", () => {
     await expect(generateResumeFeedback(input, fetcher)).rejects.toMatchObject({ kind: "unconfigured" });
     expect(fetcher).not.toHaveBeenCalled();
   });
+
+  it("treats Google's 503 'high demand' as busy and logs only the status, never the content", async () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const overloaded = reply(503, { error: { status: "UNAVAILABLE", message: "This model is currently experiencing high demand." } });
+      await expect(generateResumeFeedback(input, jest.fn().mockResolvedValue(overloaded))).rejects.toMatchObject({ kind: "rate_limit" });
+      const retired = reply(404, { error: { status: "NOT_FOUND", message: "This model is no longer available to new users." } });
+      await expect(generateResumeFeedback(input, jest.fn().mockResolvedValue(retired))).rejects.toMatchObject({ kind: "unavailable" });
+      expect(warn.mock.calls.map(call => String(call[0]))).toEqual([
+        expect.stringMatching(/^Gemini request failed: HTTP 503 UNAVAILABLE \(model .+\)$/),
+        expect.stringMatching(/^Gemini request failed: HTTP 404 NOT_FOUND \(model .+\)$/)
+      ]);
+      expect(JSON.stringify(warn.mock.calls)).not.toMatch(/scheduling|test-only-placeholder/);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("joins multi-part replies and skips thought parts", async () => {
+    const text = JSON.stringify(valid);
+    const parts = [{ text: "thinking about it", thought: true }, { text: text.slice(0, 20) }, { text: text.slice(20) }];
+    const fetcher = jest.fn().mockResolvedValue(reply(200, { candidates: [{ content: { parts } }] }));
+    await expect(generateResumeFeedback(input, fetcher)).resolves.toEqual(valid);
+  });
+
+  it("uses Google's maintained flash-lite alias unless GEMINI_MODEL pins another model", async () => {
+    const original = process.env.GEMINI_MODEL;
+    const url = async () => {
+      const fetcher = jest.fn().mockResolvedValue(reply(200, envelope(valid)));
+      await generateResumeFeedback(input, fetcher);
+      return String(fetcher.mock.calls[0][0]);
+    };
+    try {
+      delete process.env.GEMINI_MODEL;
+      expect(await url()).toContain("/models/gemini-flash-lite-latest:generateContent");
+      process.env.GEMINI_MODEL = "  ";
+      expect(await url()).toContain("/models/gemini-flash-lite-latest:generateContent");
+      process.env.GEMINI_MODEL = "gemini-3.8-flash";
+      expect(await url()).toContain("/models/gemini-3.8-flash:generateContent");
+    } finally {
+      if (original === undefined) delete process.env.GEMINI_MODEL;
+      else process.env.GEMINI_MODEL = original;
+    }
+  });
 });
 
 describe("AI resume feedback routes", () => {

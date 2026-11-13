@@ -64,3 +64,26 @@ No live model call, real key or real resume was used.
 - A live-key browser run of the manual acceptance steps.
 - QA execution records on #70 and #71.
 - Ahmad's own hours and reflection.
+
+## Session 4 (November 13, 2026): live test of US-13 with Ahmad's free key
+
+**Prompt.** Ahmad added a free Gemini API key and asked the assistant to test.
+
+**Findings.**
+- The first request failed. Google answered 404 for the default `gemini-2.5-flash`: it is no longer offered to new keys.
+- After switching to `gemini-flash-latest`, Google answered 503 "high demand", and the app wrongly showed "could not reach".
+- The lighter `gemini-flash-lite-latest` alias answered in 1–3 s.
+- Separately, the app's preview had started from the old session folder, so it had no key. The assistant ran the dev server from the new folder instead.
+
+**Changes accepted.**
+- Default model is now `gemini-flash-lite-latest`.
+- Google's 503 is reported as "busy".
+- Failures log only the HTTP status and Google's error code.
+- Multi-part replies are joined.
+- Tests can no longer pick up a real key from `.env`.
+- 3 tests added; docs updated.
+
+**Validation actually run.**
+- Live feedback on the synthetic resume worked: 2 strengths and 3 improvements, every quote found in the resume.
+- Server 170/170 and client 76/76 tests, both builds.
+- The server log was checked: no resume text.
