@@ -9,8 +9,8 @@ These three features are stacked branches: #94 builds on #91, and #93 builds on 
 
 | Command | Result |
 |---|---|
-| `npm test` (server) | PASS: 13 suites / 97 tests (72 existing + 11 lifecycle + 5 applicant review + 9 notifications) |
-| `npm test` (client) | PASS: 9 suites / 56 tests |
+| `npm test` (server) | PASS: 12 suites / 97 tests (72 existing + 11 lifecycle + 5 applicant review + 9 notifications) |
+| `npm test` (client) | PASS: 8 suites / 56 tests |
 | `npm run build` | PASS: server `tsc`; client `tsc` + Vite build |
 | `npm run db:deploy` on the dev database | Both new migrations applied |
 | `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma` | Empty migration (no drift) |
