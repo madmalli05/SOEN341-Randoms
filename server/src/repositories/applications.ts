@@ -1,4 +1,5 @@
 import type { Database } from "../database.js";
+import { localDate } from "./jobs.js";
 
 export const APPLICATION_STATUSES = ["Applied", "Under Review", "Interview", "Offered", "Rejected"] as const;
 export type ApplicationStatus = typeof APPLICATION_STATUSES[number];
@@ -6,14 +7,16 @@ export type ApplicationStatus = typeof APPLICATION_STATUSES[number];
 export class ApplicationRepository {
   constructor(private readonly db: Database) {}
 
-  async submit(input: { candidateId: string; jobId: string; resumeVersionId: string; coverLetter?: string }) {
+  /** `today` is the Montreal calendar date used for the deadline check (defaults to the real current date). */
+  async submit(input: { candidateId: string; jobId: string; resumeVersionId: string; coverLetter?: string; today?: string }) {
     const client = await this.db.connect();
     try {
       await client.query("BEGIN");
       const eligible = await client.query(
         `SELECT 1 FROM "Job" j JOIN "ResumeVersion" v ON v.id = $3 JOIN "Resume" r ON r.id = v."resumeId"
-         WHERE j.id = $2 AND j.status = 'active' AND r."ownerId" = $1 AND r."deletedAt" IS NULL`,
-        [input.candidateId, input.jobId, input.resumeVersionId]
+         WHERE j.id = $2 AND j.status = 'active' AND r."ownerId" = $1 AND r."deletedAt" IS NULL
+           AND (j.deadline IS NULL OR j.deadline >= $4::date)`,
+        [input.candidateId, input.jobId, input.resumeVersionId, input.today ?? localDate(new Date())]
       );
       if (!eligible.rowCount) {
         await client.query("ROLLBACK");

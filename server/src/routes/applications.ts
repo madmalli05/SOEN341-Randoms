@@ -34,7 +34,7 @@ export const createApplicationsRouter = (db: Database, jobs: JobRepository) => {
     const jobId = String(request.params.jobId);
     const job = uuid.safeParse(jobId).success ? await jobs.findActive(jobId) : null;
     if (!job) {
-      response.status(404).json({ error: "This job posting is closed or does not exist." });
+      response.status(404).json({ error: "This job posting is closed, past its application deadline, or does not exist." });
       return;
     }
     // getVersion only finds versions of this account's own, non-removed resumes.
@@ -51,6 +51,7 @@ export const createApplicationsRouter = (db: Database, jobs: JobRepository) => {
       candidateId: account.id,
       jobId,
       resumeVersionId: parsed.data.resumeVersionId,
+      today: jobs.today(),
       ...(parsed.data.coverLetter ? { coverLetter: parsed.data.coverLetter } : {})
     });
     // Checks above passed, so a null here means a simultaneous duplicate request won.

@@ -13,12 +13,13 @@ import { profileRouter } from "./routes/profile.js";
 import { resumesRouter } from "./routes/resumes.js";
 import { createUserStore } from "./store.js";
 
-export type AppOptions = { db?: Database; dataDirectory?: string };
+// now lets tests pin "today" for posting deadlines (Montreal calendar dates).
+export type AppOptions = { db?: Database; dataDirectory?: string; now?: () => Date };
 
 export const createApp = (options: AppOptions = {}) => {
   const db = options.db ?? database();
   const auth = new AuthStore(db);
-  const jobs = new JobRepository(db);
+  const jobs = new JobRepository(db, options.now);
   const applicationTracking = new ApplicationTracking(db);
   const attempts = new Map<string, { count: number; until: number }>();
   const app = express();
