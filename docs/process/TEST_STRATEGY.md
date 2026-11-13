@@ -105,3 +105,11 @@ Manual browser verification of these stories is recorded in [Final Demo Verifica
 - Tests for authentication integration, persistence (PostgreSQL/Prisma), job postings, search, applications
 - Gemini features tested with the API mocked
 - Deployment checks (Vercel / Render) after merges to `main`
+
+
+## Sprint 3 update (#95)
+
+- CI now also applies the real Prisma migrations and seed to a separate database and fails on schema drift (`prisma migrate diff --exit-code`). It pins Node 22, blanks `GEMINI_API_KEY`, and writes the commit plus each step's outcome to the job summary.
+- `server/scripts/prepare-test-db.ts` applies every migration folder in order, not only the first one.
+- Time-dependent features (posting deadlines, reminders) take an injectable clock through `createApp({ now })`, so Montreal date boundaries and daylight saving are tested deterministically.
+- `server/test/acceptance-sprint3.test.ts` holds the cross-feature Sprint 3 acceptance cases. The story-to-test map and PASS/NOT RUN status are in [docs/sprint-3/ACCEPTANCE_MATRIX.md](../sprint-3/ACCEPTANCE_MATRIX.md).
