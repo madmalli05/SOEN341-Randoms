@@ -28,7 +28,8 @@ Environment: macOS, Node 24.21.0, npm 11.19.0, PostgreSQL 17 (Docker Compose). A
 
 ## Open specifications (NOT RUN)
 
-- AT-US13-1/2 (#70, #71, AI resume feedback) and AT-US14-1/2 (#72, #73, skills comparison). They depend on the team's D-003 decision about whether job matching (#92) replaces resume feedback as the AI feature.
+- AT-US13-1/2 (#70, #71, AI resume feedback): automated tests were added with US-13 (see docs/sprint-3/AI_RESUME_FEEDBACK.md); they stay NOT RUN here until the PR is merged and QA records the execution on that commit. Live-provider steps need a test key.
+- AT-US14-1/2 (#72, #73, skills comparison): future scope. The D-003 proposal to replace resume feedback with job matching was withdrawn on 2026-11-13.
 - AT-US07-1/2 (#58, #59, saved jobs) and AT-US15-1/2 (#74, #75, company profiles) remain future scope.
 
 ## Rules applied
