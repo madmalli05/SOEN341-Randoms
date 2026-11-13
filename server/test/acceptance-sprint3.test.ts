@@ -56,15 +56,17 @@ describe("AT-S3-91 (#91): recruiter posting lifecycle end to end", () => {
     const jobId = await createPosting(owner, "2026-11-20");
     const first = await seeker("first@example.com", "First Seeker");
     const second = await seeker("second@example.com", "Second Seeker");
+    const third = await seeker("third@example.com", "Third Seeker");
 
     await first.apply(jobId).expect(201);
     await owner.patch(`/api/recruiter/jobs/${jobId}`).send({ status: "closed" }).expect(200);
     await second.apply(jobId).expect(404);
     await owner.delete(`/api/recruiter/jobs/${jobId}`).expect(409);
     await owner.patch(`/api/recruiter/jobs/${jobId}`).send({ status: "active" }).expect(200);
+    await third.apply(jobId).expect(201); // reopened postings accept applications again
     clock = new Date("2026-11-21T05:30:00Z"); // after Nov 20 ends in Montreal
     await second.apply(jobId).expect(404);
-    expect((await owner.get("/api/recruiter/jobs").expect(200)).body[0]).toMatchObject({ acceptingApplications: false, applicantCount: 1 });
+    expect((await owner.get("/api/recruiter/jobs").expect(200)).body[0]).toMatchObject({ acceptingApplications: false, applicantCount: 2 });
   });
 });
 
@@ -122,7 +124,8 @@ describe("AT-US11-2 (#67): respect disabled and dismissed reminders", () => {
     const jobId = await createPosting(owner, "2026-11-20");
     const disabled = await seeker("disabled@example.com", "Disabled Seeker");
     const dismissed = await seeker("dismissed@example.com", "Dismissed Seeker");
-    for (const person of [disabled, dismissed]) await person.agent.put(`/api/jobs/${jobId}/reminder`).expect(200);
+    const expiring = await seeker("expiring@example.com", "Expiring Seeker");
+    for (const person of [disabled, dismissed, expiring]) await person.agent.put(`/api/jobs/${jobId}/reminder`).expect(200);
     await disabled.agent.put("/api/notifications/preferences").send({ deadlineReminders: false }).expect(200);
 
     clock = new Date("2026-11-19T15:00:00Z");
@@ -131,7 +134,10 @@ describe("AT-US11-2 (#67): respect disabled and dismissed reminders", () => {
     await dismissed.agent.delete(`/api/notifications/${reminder.id}`).expect(204);
     expect(await types(dismissed.agent)).toEqual([]);
 
+    // A reminder that was shown before the deadline must disappear once the deadline day ends.
+    expect(await types(expiring.agent)).toEqual(["deadline_reminder"]);
     clock = new Date("2026-11-21T06:00:00Z"); // expired
+    expect(await types(expiring.agent)).toEqual([]);
     await disabled.agent.put("/api/notifications/preferences").send({ deadlineReminders: true }).expect(200);
     expect(await types(disabled.agent)).toEqual([]);
     expect(await types(dismissed.agent)).toEqual([]);
