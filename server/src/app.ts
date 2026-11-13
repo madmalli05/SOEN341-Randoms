@@ -14,13 +14,13 @@ import { profileRouter } from "./routes/profile.js";
 import { resumesRouter } from "./routes/resumes.js";
 import { createUserStore } from "./store.js";
 
-// matchSuggestions lets tests inject a mocked AI provider; production uses the server-side Gemini adapter.
-export type AppOptions = { db?: Database; dataDirectory?: string; matchSuggestions?: MatchGenerator };
+// now pins "today" for posting deadlines (#91); matchSuggestions injects a mocked AI provider (#92).
+export type AppOptions = { db?: Database; dataDirectory?: string; now?: () => Date; matchSuggestions?: MatchGenerator };
 
 export const createApp = (options: AppOptions = {}) => {
   const db = options.db ?? database();
   const auth = new AuthStore(db);
-  const jobs = new JobRepository(db);
+  const jobs = new JobRepository(db, options.now);
   const applicationTracking = new ApplicationTracking(db);
   const attempts = new Map<string, { count: number; until: number }>();
   const app = express();

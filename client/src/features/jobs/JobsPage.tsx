@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { api, type ResumeRecord } from "../../api";
-import { jobsApi, type Filters, type Job, type JobResults, type MatchSuggestions } from "./jobsApi";
+import { formatDeadline, jobsApi, type Filters, type Job, type JobResults, type MatchSuggestions } from "./jobsApi";
 import "./jobs.css";
 
 const emptyFilters: Filters = { keyword: "", location: "", category: "" };
@@ -100,6 +100,7 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
           {results.jobs.length === 0 && <p className="empty">No jobs match your filters. Try another search or clear the filters.</p>}
           <ul className="jobs-list">{results.jobs.map(item => <li key={item.id}><article>
             <h3>{item.title}</h3><p>{item.companyName} · {item.location}</p><span className="tag">{item.category}</span>
+            {item.deadline && <p className="job-deadline">Apply by {formatDeadline(item.deadline)}</p>}
             <button className="job-open" aria-pressed={selectedId === item.id} onClick={() => setSelectedId(item.id)}>View details for {item.title}</button>
           </article></li>)}</ul>
           {results.pagination.totalPages > 1 && <nav aria-label="Job result pages">
@@ -116,6 +117,7 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
         {selectedId && detailError && <div role="alert"><p>{detailError}</p><button onClick={() => setDetailRetry(value => value + 1)}>Retry details</button></div>}
         {selectedId && job && !detailLoading && !detailError && <article><h3>{job.title}</h3><p>{job.companyName} · {job.location}</p>
           <p>{job.category}{job.workplaceType ? ` · ${job.workplaceType}` : ""}</p>
+          {job.deadline && <p className="job-deadline">Apply by {formatDeadline(job.deadline)} (end of day, Montreal time)</p>}
           <h4>Description</h4><p className="job-description">{job.description}</p>
           <button className="primary" disabled={job.status !== "active"} onClick={apply}>Apply for this job</button>
           {job.status === "active" && <section className="match-suggestions" aria-label="Optional AI job match suggestions">

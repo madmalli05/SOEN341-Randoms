@@ -215,6 +215,22 @@ describe("persistence and failures", () => {
     }
   });
 
+  it("returns UTC timestamps that do not depend on the server process time zone", async () => {
+    const previous = process.env.TZ;
+    process.env.TZ = "America/Toronto"; // pg would otherwise read timestamp(3) columns as local time
+    try {
+      const owner = await recruiter(app, "tz-owner@example.com");
+      const before = Date.now();
+      const created = (await owner.post("/api/recruiter/jobs").send(posting()).expect(201)).body;
+      expect(created.createdAt).toMatch(/Z$/);
+      expect(Math.abs(Date.parse(created.createdAt) - before)).toBeLessThan(60_000);
+      const listed = (await request(app).get(`/api/jobs/${created.id}`).expect(200)).body;
+      expect(listed.createdAt).toBe(created.createdAt);
+    } finally {
+      if (previous === undefined) delete process.env.TZ; else process.env.TZ = previous;
+    }
+  });
+
   it("formats deadlines independently of the server's own time zone", () => {
     expect(localDate(new Date("2026-11-21T04:59:00Z"))).toBe("2026-11-20");
     expect(localDate(new Date("2026-11-21T05:00:00Z"))).toBe("2026-11-21");
