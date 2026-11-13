@@ -26,21 +26,24 @@ enum ApplicationStatus {
 }
 
 model User {
-  id                  String                   @id @default(uuid()) @db.Uuid
-  email               String                   @unique
-  fullName            String
-  passwordSalt        String
-  passwordHash        String
-  role                UserRole                 @default(job_seeker)
-  companyName         String?
-  createdAt           DateTime                 @default(now())
-  updatedAt           DateTime                 @updatedAt
-  profile             Profile?
-  resumes             Resume[]
-  jobs                Job[]
-  applications        Application[]            @relation("CandidateApplications")
-  statusChanges       ApplicationStatusEvent[] @relation("StatusChangedBy")
-  sessions            Session[]
+  id                     String                   @id @default(uuid()) @db.Uuid
+  email                  String                   @unique
+  fullName               String
+  passwordSalt           String
+  passwordHash           String
+  role                   UserRole                 @default(job_seeker)
+  companyName            String?
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+  profile                Profile?
+  resumes                Resume[]
+  jobs                   Job[]
+  applications           Application[]            @relation("CandidateApplications")
+  statusChanges          ApplicationStatusEvent[] @relation("StatusChangedBy")
+  sessions               Session[]
+  notifications          Notification[]
+  notificationPreference NotificationPreference?
+  jobReminders           JobReminder[]
 
   @@index([role])
 }
@@ -98,22 +101,27 @@ model ResumeVersion {
 }
 
 model Job {
-  id            String        @id @default(uuid()) @db.Uuid
-  ownerId       String        @db.Uuid
+  id            String         @id @default(uuid()) @db.Uuid
+  ownerId       String         @db.Uuid
   title         String
   companyName   String
   location      String
   category      String
   description   String
   workplaceType String?
-  status        JobStatus     @default(active)
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  owner         User          @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  status        JobStatus      @default(active)
+  /// #91: last day (America/Toronto) to apply; null for postings created before Sprint 3.
+  deadline      DateTime?      @db.Date
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  owner         User           @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   applications  Application[]
+  notifications Notification[]
+  reminders     JobReminder[]
 
   @@index([status, createdAt, id])
   @@index([ownerId, status])
+  @@index([status, deadline])
   @@index([location])
   @@index([category])
 }
@@ -131,6 +139,7 @@ model Application {
   job             Job                      @relation(fields: [jobId], references: [id], onDelete: Restrict)
   resumeVersion   ResumeVersion            @relation(fields: [resumeVersionId], references: [id], onDelete: Restrict)
   statusHistory   ApplicationStatusEvent[]
+  notifications   Notification[]
 
   @@unique([candidateId, jobId])
   @@index([jobId, submittedAt])
@@ -148,4 +157,47 @@ model ApplicationStatusEvent {
   changedBy     User?             @relation("StatusChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
 
   @@index([applicationId, changedAt])
+}
+
+/// #93: one in-app notification per domain event and recipient.
+model Notification {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  recipientId   String       @db.Uuid
+  /// application_received | status_changed | interview_invited | deadline_reminder (CHECK constraint in SQL)
+  type          String
+  eventKey      String
+  title         String
+  body          String
+  applicationId String?      @db.Uuid
+  jobId         String?      @db.Uuid
+  createdAt     DateTime     @default(now())
+  readAt        DateTime?
+  dismissedAt   DateTime?
+  expiresAt     DateTime?
+  recipient     User         @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  job           Job?         @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([recipientId, eventKey])
+  @@index([recipientId, createdAt])
+}
+
+/// #93: optional notification categories. Transactional notices (status, interview, new application) are always on.
+model NotificationPreference {
+  userId            String   @id @db.Uuid
+  deadlineReminders Boolean  @default(true)
+  updatedAt         DateTime @default(now())
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// #93: a job seeker's opt-in to a deadline reminder for one posting.
+model JobReminder {
+  userId    String   @db.Uuid
+  jobId     String   @db.Uuid
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@id([userId, jobId])
+  @@index([jobId])
 }

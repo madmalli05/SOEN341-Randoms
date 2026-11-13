@@ -75,3 +75,7 @@ footer { color: #7a847d; font-size: .78rem; text-align: center; margin-top: 26px
 .password-requirements li.valid { color: #1b4d3e; }
 .password-requirements li.valid > span { border-color: #1b4d3e; color: white; background: #1b4d3e; }
 @media (max-width: 600px) { .account-bar { justify-content: center; } }
+
+/* #93 unread notifications badge in the workspace navigation */
+.nav-badge { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #25835a; color: #fff; font-size: 0.8rem; line-height: 20px; text-align: center; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

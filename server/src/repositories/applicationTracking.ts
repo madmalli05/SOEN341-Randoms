@@ -1,5 +1,6 @@
 import type { Database } from "../database.js";
 import { APPLICATION_STATUSES, type ApplicationStatus } from "./applications.js";
+import { notifyStatusChanged } from "./notifications.js";
 
 /** #42 read/status queries on top of the shared Application tables.
  * Submission itself uses ApplicationRepository.submit (shared foundation).
@@ -21,10 +22,12 @@ export type ApplicationDetail = {
 type DetailRow = {
   id: string; jobId: string; jobTitle: string; companyName: string; jobOwnerId: string;
   candidateId: string; candidateName: string; candidateLocation: string | null;
-  coverLetter: string | null; status: ApplicationStatus; submittedAt: Date;
-  resumeId: string; versionId: string; originalName: string; mimeType: string; size: number; uploadedAt: Date;
+  coverLetter: string | null; status: ApplicationStatus; submittedAt: string;
+  resumeId: string; versionId: string; originalName: string; mimeType: string; size: number; uploadedAt: string;
   history: Array<{ status: ApplicationStatus; changedAt: string; changedBy: string | null }>;
 };
+
+export type ApplicantFilters = { status?: ApplicationStatus; from?: string; to?: string };
 
 export type StatusUpdateResult =
   | { ok: true; application: ApplicationDetail }
@@ -49,14 +52,16 @@ const toDetail = (row: DetailRow): ApplicationDetail => ({
   history: row.history.map((entry) => ({ status: entry.status, changedAt: iso(entry.changedAt), changedBy: entry.changedBy }))
 });
 
+// Timestamps are formatted as UTC ISO strings in SQL: timestamp(3) columns hold UTC, and the pg driver would
+// otherwise read them in the Node process's local time zone.
 // Joins ResumeVersion directly (not through the live Resume), so the submitted
 // version stays visible after the candidate replaces or removes the resume.
 const detailQuery = (where: string) => `
   SELECT a.id, a."jobId", j.title AS "jobTitle", j."companyName", j."ownerId" AS "jobOwnerId",
     a."candidateId", COALESCE(p."fullName", u."fullName") AS "candidateName", p.location AS "candidateLocation",
-    a."coverLetter", a.status, a."submittedAt",
-    v."resumeId", v.id AS "versionId", v."originalName", v."mimeType", v.size, v."createdAt" AS "uploadedAt",
-    COALESCE((SELECT json_agg(json_build_object('status', e.status, 'changedAt', e."changedAt", 'changedBy', e."changedById")
+    a."coverLetter", a.status, to_char(a."submittedAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "submittedAt",
+    v."resumeId", v.id AS "versionId", v."originalName", v."mimeType", v.size, to_char(v."createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "uploadedAt",
+    COALESCE((SELECT json_agg(json_build_object('status', e.status, 'changedAt', to_char(e."changedAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'), 'changedBy', e."changedById")
       ORDER BY e."changedAt", e.id) FROM "ApplicationStatusEvent" e WHERE e."applicationId" = a.id), '[]') AS history
   FROM "Application" a
   JOIN "Job" j ON j.id = a."jobId"
@@ -73,11 +78,18 @@ export class ApplicationTracking {
     return (await this.db.query<DetailRow>(detailQuery(`a."candidateId" = $1`), [candidateId])).rows.map(toDetail);
   }
 
-  async listForJob(jobId: string, recruiterId: string) {
-    const rows = (await this.db.query<DetailRow>(
-      detailQuery(`a."jobId" = $1 AND j."ownerId" = $2`),
-      [jobId, recruiterId]
-    )).rows;
+  /**
+   * Applicants for a recruiter's own posting. #94 filters combine: current status and submission
+   * date range, where dates are Montreal calendar days (inclusive), matching posting deadlines.
+   */
+  async listForJob(jobId: string, recruiterId: string, filters: ApplicantFilters = {}) {
+    const values: unknown[] = [jobId, recruiterId];
+    const conditions = [`a."jobId" = $1`, `j."ownerId" = $2`];
+    const submittedDay = `((a."submittedAt" AT TIME ZONE 'UTC') AT TIME ZONE 'America/Toronto')::date`;
+    if (filters.status) { values.push(filters.status); conditions.push(`a.status::text = $${values.length}`); }
+    if (filters.from) { values.push(filters.from); conditions.push(`${submittedDay} >= $${values.length}::date`); }
+    if (filters.to) { values.push(filters.to); conditions.push(`${submittedDay} <= $${values.length}::date`); }
+    const rows = (await this.db.query<DetailRow>(detailQuery(conditions.join(" AND ")), values)).rows;
     return rows.map(row => ({
       id: row.id,
       candidate: {
@@ -85,10 +97,29 @@ export class ApplicationTracking {
         ...(row.candidateLocation ? { location: row.candidateLocation } : {})
       },
       resume: { id: row.resumeId, versionId: row.versionId, originalName: row.originalName },
+      ...(row.coverLetter ? { coverLetter: row.coverLetter } : {}),
       status: row.status,
       submittedAt: iso(row.submittedAt),
       history: row.history.map(entry => ({ status: entry.status, changedAt: iso(entry.changedAt), changedBy: entry.changedBy }))
     }));
+  }
+
+  /** Applicant totals per status for every posting the recruiter owns, in one query (#94). */
+  async statusCountsForOwner(recruiterId: string) {
+    const result = await this.db.query<{ jobId: string; status: ApplicationStatus; count: number }>(
+      `SELECT a."jobId", a.status::text AS status, COUNT(*)::int AS count
+       FROM "Application" a JOIN "Job" j ON j.id = a."jobId"
+       WHERE j."ownerId" = $1 GROUP BY a."jobId", a.status`,
+      [recruiterId]
+    );
+    const zero = () => Object.fromEntries(APPLICATION_STATUSES.map(status => [status, 0])) as Record<ApplicationStatus, number>;
+    const counts = new Map<string, Record<ApplicationStatus, number>>();
+    for (const row of result.rows) {
+      const entry = counts.get(row.jobId) ?? zero();
+      entry[row.status] = row.count;
+      counts.set(row.jobId, entry);
+    }
+    return (jobId: string) => counts.get(jobId) ?? zero();
   }
 
   async findExisting(candidateId: string, jobId: string) {
@@ -132,10 +163,12 @@ export class ApplicationTracking {
       }
       if (row.status === status) { await client.query("ROLLBACK"); return { ok: false, reason: "same_status" }; }
       await client.query(`UPDATE "Application" SET status = $2, "updatedAt" = NOW() WHERE id = $1`, [id, status]);
-      await client.query(
-        `INSERT INTO "ApplicationStatusEvent" (id, "applicationId", status, "changedAt", "changedById") VALUES (gen_random_uuid(), $1, $2, NOW(), $3)`,
+      const event = await client.query<{ id: string }>(
+        `INSERT INTO "ApplicationStatusEvent" (id, "applicationId", status, "changedAt", "changedById") VALUES (gen_random_uuid(), $1, $2, NOW(), $3) RETURNING id`,
         [id, status, recruiterId]
       );
+      // #93: one candidate notification per status-history row, written atomically with the change.
+      await notifyStatusChanged(client, event.rows[0].id);
       await client.query("COMMIT");
     } catch (error) {
       await client.query("ROLLBACK");

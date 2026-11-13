@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Database } from "../database.js";
 import { APPLICATION_STATUSES, ApplicationRepository } from "../repositories/applications.js";
 import { ApplicationTracking } from "../repositories/applicationTracking.js";
+import { ApplicationAnalytics } from "../repositories/applicationAnalytics.js";
 import type { JobRepository } from "../repositories/jobs.js";
 
 const applySchema = z.object({
@@ -34,7 +35,7 @@ export const createApplicationsRouter = (db: Database, jobs: JobRepository) => {
     const jobId = String(request.params.jobId);
     const job = uuid.safeParse(jobId).success ? await jobs.findActive(jobId) : null;
     if (!job) {
-      response.status(404).json({ error: "This job posting is closed or does not exist." });
+      response.status(404).json({ error: "This job posting is closed, past its application deadline, or does not exist." });
       return;
     }
     // getVersion only finds versions of this account's own, non-removed resumes.
@@ -51,6 +52,7 @@ export const createApplicationsRouter = (db: Database, jobs: JobRepository) => {
       candidateId: account.id,
       jobId,
       resumeVersionId: parsed.data.resumeVersionId,
+      today: jobs.today(),
       ...(parsed.data.coverLetter ? { coverLetter: parsed.data.coverLetter } : {})
     });
     // Checks above passed, so a null here means a simultaneous duplicate request won.
@@ -65,6 +67,25 @@ export const createApplicationsRouter = (db: Database, jobs: JobRepository) => {
 
   router.get("/applications", async (_request, response) => {
     response.json(await tracking.listForCandidate(response.locals.account.id));
+  });
+
+  // Keep the static analytics path ahead of the existing application-ID route.
+  router.get("/applications/analytics", async (request, response) => {
+    if (response.locals.account.role !== "job_seeker") {
+      response.status(403).json({ error: "Analytics is available to job seekers only." });
+      return;
+    }
+    const parsed = z.object({
+      range: z.enum(["30d", "90d", "365d", "all"]).default("30d"),
+      status: z.enum(APPLICATION_STATUSES).optional(),
+      page: z.coerce.number().int().min(1).max(1000000).default(1)
+    }).strict().safeParse(request.query);
+    if (!parsed.success) {
+      response.status(400).json({ error: "Use range 30d, 90d, 365d or all, an existing status, and a positive page." });
+      return;
+    }
+    response.set("Cache-Control", "private, no-store");
+    response.json(await new ApplicationAnalytics(db).get(response.locals.account.id, parsed.data));
   });
 
   router.get("/applications/:id", async (request, response) => {

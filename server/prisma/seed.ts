@@ -1,6 +1,7 @@
 import { scrypt, randomBytes } from "node:crypto";
 import { promisify } from "node:util";
 import { createDatabase } from "../src/database.js";
+import { localDate } from "../src/repositories/jobs.js";
 
 const derive = promisify(scrypt);
 const db = createDatabase();
@@ -33,15 +34,26 @@ const jobs = [
   ["20000000-0000-4000-8000-000000000002", "Quality Assurance Intern", "Toronto, ON", "Quality Assurance", "Create reliable automated tests for candidate workflows.", "Remote", "active", "2026-10-19T12:00:00Z"],
   ["20000000-0000-4000-8000-000000000003", "Archived Demo Role", "Montreal, QC", "Software", "A closed posting used to verify public visibility rules.", "On-site", "closed", "2026-10-18T12:00:00Z"]
 ] as const;
-for (const job of jobs) {
+// #91: demo deadlines are relative to the day the seed runs (Montreal calendar dates) so they never go stale.
+const deadlineIn = (days: number) => localDate(new Date(Date.now() + days * 86_400_000));
+// The QA internship closes tomorrow so the seeded deadline reminder (#93) is due as soon as the job seeker signs in.
+const deadlines = [deadlineIn(45), deadlineIn(1), deadlineIn(30)];
+for (const [index, job] of jobs.entries()) {
   await db.query(
-    `INSERT INTO "Job" (id, "ownerId", title, "companyName", location, category, description, "workplaceType", status, "createdAt", "updatedAt")
-     VALUES ($1, $2, $3, 'CareerConnect Demo Labs', $4, $5, $6, $7, $8, $9, $9)
+    `INSERT INTO "Job" (id, "ownerId", title, "companyName", location, category, description, "workplaceType", status, deadline, "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, 'CareerConnect Demo Labs', $4, $5, $6, $7, $8, $10::date, $9, $9)
      ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, location = EXCLUDED.location, category = EXCLUDED.category,
-       description = EXCLUDED.description, "workplaceType" = EXCLUDED."workplaceType", status = EXCLUDED.status, "updatedAt" = NOW()`,
-    [job[0], recruiterId, job[1], job[2], job[3], job[4], job[5], job[6], job[7]]
+       description = EXCLUDED.description, "workplaceType" = EXCLUDED."workplaceType", status = EXCLUDED.status,
+       deadline = EXCLUDED.deadline, "updatedAt" = NOW()`,
+    [job[0], recruiterId, job[1], job[2], job[3], job[4], job[5], job[6], job[7], deadlines[index]]
   );
 }
+
+// #93: the synthetic job seeker asked to be reminded about the QA internship deadline.
+await db.query(
+  `INSERT INTO "JobReminder" ("userId", "jobId") VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+  ["10000000-0000-4000-8000-000000000002", "20000000-0000-4000-8000-000000000002"]
+);
 
 console.log("Seeded synthetic recruiter, job seeker, and representative jobs. Demo password: Demo-password-123");
 await db.end();

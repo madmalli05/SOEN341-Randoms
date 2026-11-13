@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEventHandler } from "react";
+import { useEffect, useRef, useState, type FormEventHandler } from "react";
 import type { UserRole } from "../../api";
-import { APPLICATION_STATUSES, recruiterApi, resumeContentUrl, type Applicant, type ApplicationStatus, type JobInput, type JobPosting } from "./api";
+import { APPLICATION_STATUSES, formatDeadline, noApplicantFilters, recruiterApi, resumeContentUrl, type Applicant, type ApplicantFilters, type ApplicationStatus, type JobInput, type JobPosting } from "./api";
 // @ts-ignore CSS is bundled by the build system
 import "./recruiter.css";
 
@@ -9,8 +9,13 @@ const emptyJob: JobInput = {
   description: "",
   location: "",
   category: "",
-  workplaceType: "Remote"
+  workplaceType: "Remote",
+  deadline: ""
 };
+
+/** Today's date in Montreal, the time zone deadlines are defined in (#91). */
+const montrealToday = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
 const categories = ["Technology", "Engineering", "Design", "Marketing", "Sales", "Operations"];
 const isWorkplaceType = (value: string): value is JobInput["workplaceType"] =>
@@ -22,12 +27,20 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
   const [jobs, setJobs] = useState<JobPosting[]>([]);
   const [job, setJob] = useState<JobInput>(emptyJob);
   const [editingId, setEditingId] = useState<string | null>(null);
+  // The saved deadline of the posting being edited: it may already be past and can be kept unchanged.
+  const [savedDeadline, setSavedDeadline] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [deletingPosting, setDeletingPosting] = useState<JobPosting | null>(null);
   const [selectedJob, setSelectedJob] = useState<string | null>(null);
   const [applicants, setApplicants] = useState<Applicant[]>([]);
   const [applicantsError, setApplicantsError] = useState("");
   const [applicantsLoading, setApplicantsLoading] = useState(false);
+  const [filters, setFilters] = useState<ApplicantFilters>(noApplicantFilters);
+  const [applicantsReload, setApplicantsReload] = useState(0);
+  const filtersActive = Boolean(filters.status || filters.from || filters.to);
+  // Latest posting and filters, read after an async status change so a reply never edits a list the user left.
+  const view = useRef({ selectedJob, filters });
+  view.current = { selectedJob, filters };
   const [updatingApplicationId, setUpdatingApplicationId] = useState<string | null>(null);
   const [statusError, setStatusError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -43,6 +56,26 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
       .catch((problem: Error) => setError(problem.message))
       .finally(() => setLoading(false));
   }, [role]);
+
+  // Loads applicants for the selected posting whenever it or the filters change; stale responses are ignored.
+  useEffect(() => {
+    if (!selectedJob) return;
+    let current = true;
+    setApplicants([]);
+    setApplicantsError("");
+    setApplicantsLoading(true);
+    recruiterApi.listApplicants(selectedJob, filters)
+      .then(result => {
+        if (!current) return;
+        setApplicants(result);
+        if (!filters.status && !filters.from && !filters.to) {
+          setJobs(items => items.map(item => item.id === selectedJob ? { ...item, applicantCount: result.length } : item));
+        }
+      })
+      .catch(problem => { if (current) setApplicantsError(problem instanceof Error ? problem.message : "Could not load applicants."); })
+      .finally(() => { if (current) setApplicantsLoading(false); });
+    return () => { current = false; };
+  }, [selectedJob, filters, applicantsReload]);
 
   useEffect(() => {
     if (!notice) return;
@@ -89,8 +122,10 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
     setError("");
     setNotice("");
     try {
+      // Postings created before Sprint 3 may have no deadline; only send one when the recruiter set it.
+      const { deadline, ...rest } = job;
       const saved = editingId
-        ? await recruiterApi.updateJob(editingId, job)
+        ? await recruiterApi.updateJob(editingId, deadline ? job : rest)
         : await recruiterApi.createJob(job);
       setJobs(current => editingId
         ? current.map(item => item.id === saved.id ? { ...saved, applicantCount: item.applicantCount } : item)
@@ -110,9 +145,11 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
       description: posting.description,
       location: posting.location,
       category: posting.category,
-      workplaceType: posting.workplaceType
+      workplaceType: posting.workplaceType,
+      deadline: posting.deadline ?? ""
     });
     setEditingId(posting.id);
+    setSavedDeadline(posting.deadline ?? "");
     setNotice("");
     setError("");
     setModalOpen(true);
@@ -157,31 +194,27 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
     }
   };
 
-  const viewApplicants = async (posting: JobPosting) => {
+  const viewApplicants = (posting: JobPosting) => {
     setSelectedJob(posting.id);
-    setApplicants([]);
-    setApplicantsError("");
-    setApplicantsLoading(true);
-    try {
-      const result = await recruiterApi.listApplicants(posting.id);
-      setApplicants(result);
-      setJobs(current => current.map(item => item.id === posting.id
-        ? { ...item, applicantCount: result.length }
-        : item));
-    } catch (problem) {
-      setApplicantsError(problem instanceof Error ? problem.message : "Could not load applicants.");
-    } finally {
-      setApplicantsLoading(false);
-    }
+    setFilters(noApplicantFilters);
+    setApplicantsReload(value => value + 1);
   };
 
   const changeApplicantStatus = async (applicant: Applicant, status: ApplicationStatus) => {
+    const jobId = selectedJob;
     setUpdatingApplicationId(applicant.id);
     setStatusError("");
     try {
       const updated = await recruiterApi.updateApplicationStatus(applicant.id, status);
-      setApplicants(current => current.map(item => item.id === applicant.id
-        ? { ...item, status: updated.status, history: updated.history }
+      if (view.current.selectedJob === jobId) {
+        const activeStatus = view.current.filters.status;
+        setApplicants(current => current
+          .map(item => item.id === applicant.id ? { ...item, status: updated.status, history: updated.history } : item)
+          // An applicant that no longer matches the status filter leaves the filtered list.
+          .filter(item => !activeStatus || item.status === activeStatus));
+      }
+      setJobs(current => current.map(item => item.id === jobId && item.statusCounts
+        ? { ...item, statusCounts: { ...item.statusCounts, [applicant.status]: item.statusCounts[applicant.status] - 1, [updated.status]: item.statusCounts[updated.status] + 1 } }
         : item));
     } catch (problem) {
       setStatusError(problem instanceof Error ? problem.message : "Could not update the application status.");
@@ -245,14 +278,25 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
                     <h3>{posting.title}</h3>
                     <p>{posting.companyName} · {posting.location}</p>
                     <p className="recruiter-posting-meta">{posting.category} · {posting.workplaceType}</p>
-                    <p className="recruiter-posted-date">Posted {new Date(posting.createdAt).toLocaleDateString()}</p>
+                    <p className="recruiter-posted-date">
+                      Posted {new Date(posting.createdAt).toLocaleDateString()}
+                      {posting.deadline && <> · Apply by {formatDeadline(posting.deadline)}</>}
+                    </p>
                     <div className="recruiter-badges">
                       <span className={`recruiter-status ${posting.status}`}>{posting.status === "active" ? "Active" : "Closed"}</span>
+                      {posting.status === "active" && !posting.acceptingApplications &&
+                        <span className="recruiter-status deadline-passed">Deadline passed</span>}
                       <span className="recruiter-applicant-count">{posting.applicantCount} {posting.applicantCount === 1 ? "applicant" : "applicants"}</span>
                     </div>
+                    {posting.statusCounts && posting.applicantCount > 0 && (
+                      <ul className="recruiter-status-counts" aria-label={`Applicants by status for ${posting.title}`}>
+                        {APPLICATION_STATUSES.filter(status => posting.statusCounts![status] > 0).map(status =>
+                          <li key={status}>{status}: {posting.statusCounts![status]}</li>)}
+                      </ul>
+                    )}
                   </div>
                   <div className="recruiter-actions">
-                    <button className="recruiter-view-applicants" type="button" disabled={busy} onClick={() => void viewApplicants(posting)}>View applicants</button>
+                    <button className="recruiter-view-applicants" type="button" disabled={busy} onClick={() => viewApplicants(posting)}>View applicants</button>
                     <button className="recruiter-edit" type="button" disabled={busy} onClick={() => edit(posting)}>Edit</button>
                     <details className="recruiter-options">
                       <summary aria-label={`Options for ${posting.title}`} title="Posting options">···</summary>
@@ -283,10 +327,36 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
               <span className="recruiter-empty-icon" aria-hidden="true">📋</span>
               <p>Select a job posting from the left to review its candidate pipeline.</p>
             </div>
-          ) : applicantsLoading ? (
+          ) : (
+            <>
+            <form className="recruiter-applicant-filters" aria-label="Filter applicants" onSubmit={event => event.preventDefault()}>
+              <label>Status
+                <select value={filters.status} onChange={event => {
+                  const value = event.target.value;
+                  setFilters({ ...filters, status: value === "" || isApplicationStatus(value) ? value : "" });
+                }}>
+                  <option value="">All statuses</option>
+                  {APPLICATION_STATUSES.map(status => <option key={status} value={status}>{status}</option>)}
+                </select>
+              </label>
+              <label>Submitted from
+                <input type="date" value={filters.from} max={filters.to || undefined} onChange={event => setFilters({ ...filters, from: event.target.value })} />
+              </label>
+              <label>Submitted to
+                <input type="date" value={filters.to} min={filters.from || undefined} onChange={event => setFilters({ ...filters, to: event.target.value })} />
+              </label>
+              <button type="button" disabled={!filtersActive} onClick={() => setFilters(noApplicantFilters)}>Clear filters</button>
+              <small>Dates are Montreal calendar days.</small>
+            </form>
+          {applicantsLoading ? (
             <p role="status">Loading applicants…</p>
           ) : applicantsError ? (
-            <p role="alert">{applicantsError}</p>
+            <div role="alert"><p>{applicantsError}</p><button type="button" onClick={() => setApplicantsReload(value => value + 1)}>Retry</button></div>
+          ) : applicants.length === 0 && filtersActive ? (
+            <div className="recruiter-empty-applicants">
+              <h3>No applicants match these filters</h3>
+              <button type="button" onClick={() => setFilters(noApplicantFilters)}>Clear filters</button>
+            </div>
           ) : applicants.length === 0 ? (
             <div className="recruiter-empty-applicants">
               <span className="recruiter-empty-icon" aria-hidden="true">✦</span>
@@ -304,6 +374,12 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
                     {applicant.candidate.location && <p>{applicant.candidate.location}</p>}
                     <p><a href={resumeContentUrl(applicant.resume)}>View submitted resume: {applicant.resume.originalName} · version {applicant.resume.versionId}</a></p>
                     <p>Status: {applicant.status} · submitted {new Date(applicant.submittedAt).toLocaleDateString()}</p>
+                    {applicant.coverLetter && (
+                      <details>
+                        <summary>Cover letter</summary>
+                        <p className="recruiter-cover-letter">{applicant.coverLetter}</p>
+                      </details>
+                    )}
                     <label>
                       Application status
                       <select
@@ -331,6 +407,8 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
               ))}
             </>
           )}
+            </>
+          )}
         </section>
       </section>
 
@@ -342,7 +420,7 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
           <section className="card recruiter-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="recruiter-delete-heading">
             <h2 id="recruiter-delete-heading">Delete job posting?</h2>
             <p className="recruiter-confirm-text">
-              Are you sure you want to permanently delete <strong>"{deletingPosting.title}"</strong>? All applicant history for this job will be lost.
+              Are you sure you want to permanently delete <strong>"{deletingPosting.title}"</strong>? This cannot be undone. Postings that already have applicants cannot be deleted; close them instead so their applications are kept.
             </p>
             {error && <p className="message error" role="alert">{error}</p>}
             <div className="recruiter-confirm-actions">
@@ -397,6 +475,10 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
                     <option value="Hybrid">Hybrid</option>
                     <option value="On-site">On-site</option>
                   </select>
+                </label>
+                <label>Application deadline
+                  <input type="date" required={!editingId || Boolean(job.deadline)} min={editingId && job.deadline === savedDeadline ? undefined : montrealToday()} value={job.deadline} onChange={event => setJob({ ...job, deadline: event.target.value })} />
+                  <small className="recruiter-field-hint">Applications close at the end of this day, Montreal time.</small>
                 </label>
                 <label>Category
                   <select required value={job.category} onChange={event => setJob({ ...job, category: event.target.value })}>
