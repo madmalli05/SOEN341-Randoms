@@ -26,6 +26,8 @@ type DetailRow = {
   history: Array<{ status: ApplicationStatus; changedAt: string; changedBy: string | null }>;
 };
 
+export type ApplicantFilters = { status?: ApplicationStatus; from?: string; to?: string };
+
 export type StatusUpdateResult =
   | { ok: true; application: ApplicationDetail }
   | { ok: false; reason: "not_found" | "forbidden" | "same_status" };
@@ -73,11 +75,18 @@ export class ApplicationTracking {
     return (await this.db.query<DetailRow>(detailQuery(`a."candidateId" = $1`), [candidateId])).rows.map(toDetail);
   }
 
-  async listForJob(jobId: string, recruiterId: string) {
-    const rows = (await this.db.query<DetailRow>(
-      detailQuery(`a."jobId" = $1 AND j."ownerId" = $2`),
-      [jobId, recruiterId]
-    )).rows;
+  /**
+   * Applicants for a recruiter's own posting. #94 filters combine: current status and submission
+   * date range, where dates are Montreal calendar days (inclusive), matching posting deadlines.
+   */
+  async listForJob(jobId: string, recruiterId: string, filters: ApplicantFilters = {}) {
+    const values: unknown[] = [jobId, recruiterId];
+    const conditions = [`a."jobId" = $1`, `j."ownerId" = $2`];
+    const submittedDay = `((a."submittedAt" AT TIME ZONE 'UTC') AT TIME ZONE 'America/Toronto')::date`;
+    if (filters.status) { values.push(filters.status); conditions.push(`a.status::text = $${values.length}`); }
+    if (filters.from) { values.push(filters.from); conditions.push(`${submittedDay} >= $${values.length}::date`); }
+    if (filters.to) { values.push(filters.to); conditions.push(`${submittedDay} <= $${values.length}::date`); }
+    const rows = (await this.db.query<DetailRow>(detailQuery(conditions.join(" AND ")), values)).rows;
     return rows.map(row => ({
       id: row.id,
       candidate: {
@@ -85,10 +94,29 @@ export class ApplicationTracking {
         ...(row.candidateLocation ? { location: row.candidateLocation } : {})
       },
       resume: { id: row.resumeId, versionId: row.versionId, originalName: row.originalName },
+      ...(row.coverLetter ? { coverLetter: row.coverLetter } : {}),
       status: row.status,
       submittedAt: iso(row.submittedAt),
       history: row.history.map(entry => ({ status: entry.status, changedAt: iso(entry.changedAt), changedBy: entry.changedBy }))
     }));
+  }
+
+  /** Applicant totals per status for every posting the recruiter owns, in one query (#94). */
+  async statusCountsForOwner(recruiterId: string) {
+    const result = await this.db.query<{ jobId: string; status: ApplicationStatus; count: number }>(
+      `SELECT a."jobId", a.status::text AS status, COUNT(*)::int AS count
+       FROM "Application" a JOIN "Job" j ON j.id = a."jobId"
+       WHERE j."ownerId" = $1 GROUP BY a."jobId", a.status`,
+      [recruiterId]
+    );
+    const zero = () => Object.fromEntries(APPLICATION_STATUSES.map(status => [status, 0])) as Record<ApplicationStatus, number>;
+    const counts = new Map<string, Record<ApplicationStatus, number>>();
+    for (const row of result.rows) {
+      const entry = counts.get(row.jobId) ?? zero();
+      entry[row.status] = row.count;
+      counts.set(row.jobId, entry);
+    }
+    return (jobId: string) => counts.get(jobId) ?? zero();
   }
 
   async findExisting(candidateId: string, jobId: string) {
