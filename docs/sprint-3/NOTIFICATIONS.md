@@ -20,7 +20,7 @@ Each notification stores an `eventKey` that identifies its domain event: `applic
 ## Deadline reminders and time zone
 
 - A job seeker opts in per posting with **Remind me before the deadline** on the job details (`PUT /api/jobs/:id/reminder`). This is only available for open postings that have a deadline.
-- The reminder becomes due on the deadline day or the day before, by Montreal calendar date (`America/Toronto`, including daylight saving). Its title is "Application deadline tomorrow" or "Applications close today".
+- The reminder becomes due on the deadline day or the day before, by Montreal calendar date (`America/Toronto`, including daylight saving). Its title is computed when the list is read: "Application deadline tomorrow", or "Applications close today" on the deadline day. If the recruiter changes the deadline, the old reminder stops showing and a new one becomes due for the new date.
 - It expires at the end of the deadline day, Montreal time.
 - It stays hidden or is never created if the seeker turned reminders off, removed the opt-in, already applied, or the posting closed.
 - **Scheduling boundary:** reminders are evaluated on demand whenever the user's notification list or unread count is read, so no background job is needed and tests are deterministic. A user who never opens the app gets the reminder the next time they do, as long as the deadline has not passed.
@@ -43,7 +43,7 @@ All routes need a session and only ever touch the signed-in user's own notificat
 | `GET`/`PUT /api/notifications/preferences` with `{ deadlineReminders }` | Current preferences |
 | `GET`/`PUT`/`DELETE /api/jobs/:id/reminder` | Job seekers only: `{ enabled, deadline }` |
 
-Each notification has `id, type, title, body, applicationId?, jobId?, createdAt, read`. The UI uses `type` to choose where **Open** goes: My applications, Jobs, or the Recruiter dashboard.
+Each notification has `id, type, title, body, applicationId?, jobId?, createdAt, read`. `createdAt` is a UTC ISO string formatted in SQL, so it does not depend on the server's time zone. The UI uses `type` to choose where **Open** goes: My applications, Jobs, or the Recruiter dashboard.
 
 ## Database
 

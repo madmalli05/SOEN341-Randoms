@@ -18,20 +18,22 @@ export type JobRecord = {
 export type OwnedJobRecord = JobRecord & { ownerId: string };
 export type JobInput = Pick<JobRecord, "title" | "companyName" | "location" | "category" | "description" | "workplaceType"> & { deadline?: string };
 export type JobUpdate = Partial<Omit<JobInput, "companyName"> & Pick<JobRecord, "status">>;
-type JobRow = Omit<JobRecord, "createdAt" | "updatedAt" | "deadline"> & { createdAt: Date; updatedAt: Date; deadline: string | null };
+type JobRow = Omit<JobRecord, "deadline"> & { deadline: string | null };
 type OwnedJobRow = JobRow & { ownerId: string };
 
 const publicJob = ({ deadline, ...job }: JobRow): JobRecord => ({
-  ...job, createdAt: job.createdAt.toISOString(), updatedAt: job.updatedAt.toISOString(),
+  ...job,
   ...(job.workplaceType ? { workplaceType: job.workplaceType } : {}),
   ...(deadline ? { deadline } : {})
 });
 
-// $1 is always the caller's "today" (YYYY-MM-DD, Montreal). DATE is formatted in SQL so the pg driver
-// never converts it through the server's local time zone.
+// $1 is always the caller's "today" (YYYY-MM-DD, Montreal). Dates and timestamps are formatted in SQL so the
+// pg driver never reinterprets them in the Node process's local time zone (timestamp(3) columns hold UTC).
+const UTC_ISO = (column: string) => `to_char(${column}, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
 const OPEN = `(status = 'active' AND (deadline IS NULL OR deadline >= $1::date))`;
 const COLUMNS = `id, title, "companyName", location, category, description, "workplaceType", status,
-  to_char(deadline, 'YYYY-MM-DD') AS deadline, ${OPEN} AS "acceptingApplications", "createdAt", "updatedAt"`;
+  to_char(deadline, 'YYYY-MM-DD') AS deadline, ${OPEN} AS "acceptingApplications",
+  ${UTC_ISO(`"createdAt"`)} AS "createdAt", ${UTC_ISO(`"updatedAt"`)} AS "updatedAt"`;
 
 export class JobRepository {
   constructor(private readonly db: Database, private readonly now: () => Date = () => new Date()) {}

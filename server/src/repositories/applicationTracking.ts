@@ -22,8 +22,8 @@ export type ApplicationDetail = {
 type DetailRow = {
   id: string; jobId: string; jobTitle: string; companyName: string; jobOwnerId: string;
   candidateId: string; candidateName: string; candidateLocation: string | null;
-  coverLetter: string | null; status: ApplicationStatus; submittedAt: Date;
-  resumeId: string; versionId: string; originalName: string; mimeType: string; size: number; uploadedAt: Date;
+  coverLetter: string | null; status: ApplicationStatus; submittedAt: string;
+  resumeId: string; versionId: string; originalName: string; mimeType: string; size: number; uploadedAt: string;
   history: Array<{ status: ApplicationStatus; changedAt: string; changedBy: string | null }>;
 };
 
@@ -52,14 +52,16 @@ const toDetail = (row: DetailRow): ApplicationDetail => ({
   history: row.history.map((entry) => ({ status: entry.status, changedAt: iso(entry.changedAt), changedBy: entry.changedBy }))
 });
 
+// Timestamps are formatted as UTC ISO strings in SQL: timestamp(3) columns hold UTC, and the pg driver would
+// otherwise read them in the Node process's local time zone.
 // Joins ResumeVersion directly (not through the live Resume), so the submitted
 // version stays visible after the candidate replaces or removes the resume.
 const detailQuery = (where: string) => `
   SELECT a.id, a."jobId", j.title AS "jobTitle", j."companyName", j."ownerId" AS "jobOwnerId",
     a."candidateId", COALESCE(p."fullName", u."fullName") AS "candidateName", p.location AS "candidateLocation",
-    a."coverLetter", a.status, a."submittedAt",
-    v."resumeId", v.id AS "versionId", v."originalName", v."mimeType", v.size, v."createdAt" AS "uploadedAt",
-    COALESCE((SELECT json_agg(json_build_object('status', e.status, 'changedAt', e."changedAt", 'changedBy', e."changedById")
+    a."coverLetter", a.status, to_char(a."submittedAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "submittedAt",
+    v."resumeId", v.id AS "versionId", v."originalName", v."mimeType", v.size, to_char(v."createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "uploadedAt",
+    COALESCE((SELECT json_agg(json_build_object('status', e.status, 'changedAt', to_char(e."changedAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'), 'changedBy', e."changedById")
       ORDER BY e."changedAt", e.id) FROM "ApplicationStatusEvent" e WHERE e."applicationId" = a.id), '[]') AS history
   FROM "Application" a
   JOIN "Job" j ON j.id = a."jobId"

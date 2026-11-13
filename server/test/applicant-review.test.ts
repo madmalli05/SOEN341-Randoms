@@ -159,3 +159,20 @@ it("keeps applicant details and resumes away from candidates and unrelated recru
   await stranger.get(resumeUrl).expect(404);
   expect((await owner.get(`/api/applications/${applicationId}`).expect(200)).body.status).toBe("Applied");
 });
+
+it("returns submission and history times in UTC regardless of the server time zone", async () => {
+  const jobId = await createPosting(owner, "Backend Developer");
+  const { applicationId } = await applicant("tz@example.com", "Tz", jobId);
+  await submittedAt(applicationId, "2026-11-10T04:30:00Z");
+  await database().query(`UPDATE "ApplicationStatusEvent" SET "changedAt" = '2026-11-10T04:30:00Z' WHERE "applicationId" = $1`, [applicationId]);
+  const previous = process.env.TZ;
+  process.env.TZ = "America/Toronto";
+  try {
+    const [entry] = (await owner.get(`/api/recruiter/jobs/${jobId}/applications`).expect(200)).body;
+    expect(entry.submittedAt).toBe("2026-11-10T04:30:00.000Z");
+    expect(entry.history[0].changedAt).toBe("2026-11-10T04:30:00.000Z");
+    expect((await owner.get(`/api/applications/${applicationId}`).expect(200)).body.submittedAt).toBe("2026-11-10T04:30:00.000Z");
+  } finally {
+    if (previous === undefined) delete process.env.TZ; else process.env.TZ = previous;
+  }
+});

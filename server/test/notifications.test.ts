@@ -10,7 +10,7 @@ import { notifyApplicationReceived, notifyStatusChanged } from "../src/repositor
 const PASSWORD = "Demo-password-123";
 type App = ReturnType<typeof createApp>;
 type Agent = ReturnType<typeof request.agent>;
-type Notice = { id: string; type: string; title: string; body: string; applicationId?: string; jobId?: string; read: boolean };
+type Notice = { id: string; type: string; title: string; body: string; applicationId?: string; jobId?: string; createdAt: string; read: boolean };
 
 let dataDirectory: string;
 let clock: Date;
@@ -159,7 +159,9 @@ describe("deadline reminders", () => {
     expect(due[0].body).toContain("until the end of November 20, 2026 (Montreal time)");
 
     clock = new Date("2026-11-20T15:00:00Z"); // deadline day: evaluating again must not add a second reminder
-    expect((await notices(ada.agent)).notifications.map(item => item.id)).toEqual([due[0].id]);
+    const onDeadlineDay = (await notices(ada.agent)).notifications;
+    expect(onDeadlineDay.map(item => item.id)).toEqual([due[0].id]);
+    expect(onDeadlineDay[0].title).toBe("Applications close today");
     expect((await ada.agent.get("/api/notifications/unread-count").expect(200)).body.unreadCount).toBe(1);
 
     clock = new Date("2026-11-21T05:01:00Z"); // after the end of Nov 20 in Montreal
@@ -216,5 +218,36 @@ describe("deadline reminders", () => {
     await database().query(`UPDATE "Job" SET deadline = NULL WHERE id = $1`, [legacy]);
     await ada.agent.put(`/api/jobs/${legacy}/reminder`).expect(409);
     expect((await ada.agent.get(`/api/jobs/${jobId}/reminder`).expect(200)).body).toEqual({ enabled: false, deadline: "2026-11-20" });
+  });
+
+  it("replaces a reminder when the recruiter changes the deadline", async () => {
+    const ada = await seeker("ada@example.com", "Ada Applicant");
+    await ada.agent.put(`/api/jobs/${jobId}/reminder`).expect(200);
+    clock = new Date("2026-11-19T15:00:00Z");
+    const [old] = (await notices(ada.agent)).notifications;
+    expect(old.body).toContain("November 20, 2026");
+
+    await recruiter.patch(`/api/recruiter/jobs/${jobId}`).send({ deadline: "2026-11-27" }).expect(200);
+    expect((await notices(ada.agent)).notifications).toEqual([]); // old reminder no longer applies, new one not due yet
+    clock = new Date("2026-11-26T15:00:00Z");
+    const [fresh] = (await notices(ada.agent)).notifications;
+    expect(fresh.id).not.toBe(old.id);
+    expect(fresh.body).toContain("November 27, 2026");
+  });
+});
+
+describe("timestamps", () => {
+  it("returns UTC creation times regardless of the server time zone", async () => {
+    const ada = await seeker("ada@example.com", "Ada Applicant");
+    await ada.apply();
+    const [notice] = (await notices(recruiter)).notifications;
+    await database().query(`UPDATE "Notification" SET "createdAt" = '2026-11-13T02:55:00Z' WHERE id = $1`, [notice.id]);
+    const previous = process.env.TZ;
+    process.env.TZ = "America/Toronto";
+    try {
+      expect((await notices(recruiter)).notifications[0].createdAt).toBe("2026-11-13T02:55:00.000Z");
+    } finally {
+      if (previous === undefined) delete process.env.TZ; else process.env.TZ = previous;
+    }
   });
 });
