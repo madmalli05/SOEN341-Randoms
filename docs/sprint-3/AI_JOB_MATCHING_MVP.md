@@ -8,9 +8,11 @@ A signed-in job seeker selects an active job, chooses an owned resume, and opts 
 
 Endpoint: POST /api/jobs/:jobId/match-suggestions
 Body: { "resumeId": "<owned resume UUID>", "consent": true }
-Server-only settings: GEMINI_API_KEY; optional GEMINI_MODEL (defaults to gemini-2.5-flash).
+Server-only settings: GEMINI_API_KEY; optional GEMINI_MODEL (defaults to gemini-2.5-flash). Both are listed, empty, in .env.example. Without a key the endpoint returns 503 with a recoverable message and never contacts the provider.
 
-This MVP uses the selected resume as a consent and ownership gate. It does not read or send the uploaded file. The provider receives the profile headline and skill list plus job title, company, location, category, and description. It receives no email, account ID, application data, or resume bytes. The provider must return JSON pairs. Server validation accepts only skills copied exactly from the profile and requirement phrases copied exactly from the job description; malformed or unsupported output is rejected.
+Responses: 200 suggestions; 400 missing consent, resume choice or saved skills; 401 not signed in; 403 recruiter; 404 unknown/closed job or a resume the user does not own; 429 provider busy; 502 provider timeout, credential, availability or invalid-output failure; 503 provider not configured.
+
+This MVP uses the selected resume as a consent and ownership gate. It does not read or send the uploaded file. The provider receives only the saved profile skill list plus the job title, category, and description. It receives no name, headline, location, email, account ID, company, application data, or resume bytes. If the profile has no saved skills, the request is refused before the provider is called. The provider must return JSON pairs. Server validation accepts only skills copied exactly from the profile and requirement phrases copied exactly from the job description; malformed or unsupported output is rejected.
 
 Results are marked AI suggestions, returned with Cache-Control: no-store, and held only in page state. Dismissal, navigation, or refresh clears them. They are not saved to the database, written into user-authored profile content, used to rank candidates, or allowed to change application status or submit applications. Provider failures show recoverable messages; search and applications remain independent.
 
@@ -27,7 +29,7 @@ Use a synthetic job-seeker account, a synthetic profile with a skill, a test res
 5. Remove the provider key or simulate an outage. Verify a recoverable message and that search/application remain usable.
 6. Verify no suggestion changes application state or creates an application.
 
-Automated tests use a mocked provider. Do not use real resumes, real keys, or real provider calls in tests.
+Automated tests use a mocked provider. Do not use real resumes, real keys, or real provider calls in tests. They live in server/test/match-suggestions.test.ts (adapter validation and error mapping, plus real-database API tests for consent, ownership, role, inactive jobs, missing skills, no persistence and every provider error) and client/src/features/jobs/MatchSuggestions.test.tsx.
 
 ## Sprint 4 continuation
 
