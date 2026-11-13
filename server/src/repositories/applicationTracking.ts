@@ -1,5 +1,6 @@
 import type { Database } from "../database.js";
 import { APPLICATION_STATUSES, type ApplicationStatus } from "./applications.js";
+import { notifyStatusChanged } from "./notifications.js";
 
 /** #42 read/status queries on top of the shared Application tables.
  * Submission itself uses ApplicationRepository.submit (shared foundation).
@@ -160,10 +161,12 @@ export class ApplicationTracking {
       }
       if (row.status === status) { await client.query("ROLLBACK"); return { ok: false, reason: "same_status" }; }
       await client.query(`UPDATE "Application" SET status = $2, "updatedAt" = NOW() WHERE id = $1`, [id, status]);
-      await client.query(
-        `INSERT INTO "ApplicationStatusEvent" (id, "applicationId", status, "changedAt", "changedById") VALUES (gen_random_uuid(), $1, $2, NOW(), $3)`,
+      const event = await client.query<{ id: string }>(
+        `INSERT INTO "ApplicationStatusEvent" (id, "applicationId", status, "changedAt", "changedById") VALUES (gen_random_uuid(), $1, $2, NOW(), $3) RETURNING id`,
         [id, status, recruiterId]
       );
+      // #93: one candidate notification per status-history row, written atomically with the change.
+      await notifyStatusChanged(client, event.rows[0].id);
       await client.query("COMMIT");
     } catch (error) {
       await client.query("ROLLBACK");

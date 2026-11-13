@@ -1,5 +1,6 @@
 import type { Database } from "../database.js";
 import { localDate } from "./jobs.js";
+import { notifyApplicationReceived } from "./notifications.js";
 
 export const APPLICATION_STATUSES = ["Applied", "Under Review", "Interview", "Offered", "Rejected"] as const;
 export type ApplicationStatus = typeof APPLICATION_STATUSES[number];
@@ -41,6 +42,8 @@ export class ApplicationRepository {
          VALUES (gen_random_uuid(), $1, 'Applied', NOW(), $2)`,
         [application.rows[0].id, input.candidateId]
       );
+      // #93: tell the posting's recruiter in the same transaction, so the notice exists exactly when the application does.
+      await notifyApplicationReceived(client, application.rows[0].id);
       await client.query("COMMIT");
       return { ...application.rows[0], submittedAt: application.rows[0].submittedAt.toISOString() };
     } catch (error) {

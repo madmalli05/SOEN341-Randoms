@@ -9,6 +9,7 @@ import { JobRepository } from "./repositories/jobs.js";
 import { createRecruiterRouter } from "./routes/recruiter.js";
 import { createJobsRouter } from "./routes/jobs.js";
 import { createApplicationsRouter } from "./routes/applications.js";
+import { createNotificationsRouter } from "./routes/notifications.js";
 import { profileRouter } from "./routes/profile.js";
 import { resumesRouter } from "./routes/resumes.js";
 import { createUserStore } from "./store.js";
@@ -163,6 +164,7 @@ export const createApp = (options: AppOptions = {}) => {
   app.use("/api/profile", jobSeekerOnly, profileRouter);
   app.use("/api/resumes", jobSeekerOnly, resumesRouter);
   app.use("/api", createApplicationsRouter(db, jobs));
+  app.use("/api", createNotificationsRouter(db, jobs));
   app.use("/api/recruiter", createRecruiterRouter(jobs, applicationTracking));
 
   const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
