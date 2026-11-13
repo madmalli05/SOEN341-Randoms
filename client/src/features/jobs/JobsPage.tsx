@@ -1,5 +1,6 @@
-import { FormEvent, useEffect, useState } from "react";
-import { jobsApi, type Filters, type Job, type JobResults } from "./jobsApi";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { api, type ResumeRecord } from "../../api";
+import { jobsApi, type Filters, type Job, type JobResults, type MatchSuggestions } from "./jobsApi";
 import "./jobs.css";
 
 const emptyFilters: Filters = { keyword: "", location: "", category: "" };
@@ -19,6 +20,14 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
   const [detailError, setDetailError] = useState("");
   const [detailRetry, setDetailRetry] = useState(0);
   const [notice, setNotice] = useState("");
+  const [resumes, setResumes] = useState<ResumeRecord[]>([]);
+  const [resumeId, setResumeId] = useState("");
+  const [aiConsent, setAiConsent] = useState(false);
+  const [matchSuggestions, setMatchSuggestions] = useState<MatchSuggestions | null>(null);
+  const [matchBusy, setMatchBusy] = useState(false);
+  const [matchError, setMatchError] = useState("");
+  // Increments whenever the selected job changes or a new request starts, so a late reply is dropped.
+  const matchRequest = useRef(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -43,6 +52,26 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
     return () => controller.abort();
   }, [selectedId, detailRetry]);
 
+  useEffect(() => {
+    if (!selectedId) return;
+    matchRequest.current++;
+    setMatchSuggestions(null); setMatchError(""); setMatchBusy(false); setAiConsent(false); setResumeId("");
+    api.listResumes().then(value => setResumes(Array.isArray(value) ? value : [])).catch(() => setResumes([]));
+  }, [selectedId]);
+
+  const requestSuggestions = async () => {
+    if (!job || !resumeId || !aiConsent) return;
+    const request = ++matchRequest.current;
+    setMatchBusy(true); setMatchError(""); setMatchSuggestions(null);
+    try {
+      const result = await jobsApi.matchSuggestions(job.id, resumeId);
+      if (request === matchRequest.current) setMatchSuggestions(result);
+    } catch (problem) {
+      if (request === matchRequest.current) setMatchError(problem instanceof Error ? problem.message : "Could not generate suggestions. Try again.");
+    } finally {
+      if (request === matchRequest.current) setMatchBusy(false);
+    }
+  };
   const search = (event: FormEvent) => {
     event.preventDefault(); setSelectedId(null); setPage(1); setFilters({ ...draft });
   };
@@ -89,6 +118,38 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
           <p>{job.category}{job.workplaceType ? ` · ${job.workplaceType}` : ""}</p>
           <h4>Description</h4><p className="job-description">{job.description}</p>
           <button className="primary" disabled={job.status !== "active"} onClick={apply}>Apply for this job</button>
+          {job.status === "active" && <section className="match-suggestions" aria-label="Optional AI job match suggestions">
+            <h4>Optional AI match suggestions</h4>
+            <p>Choose one of your resumes and opt in. The uploaded file stays private; suggestions use your saved profile skills and this job description.</p>
+            {resumes.length === 0
+              ? <p role="status">Add a resume in Profile &amp; resumes before requesting suggestions.</p>
+              : <label>Resume
+                <select value={resumeId} onChange={event => { setResumeId(event.target.value); setMatchSuggestions(null); }}>
+                  <option value="">Choose a resume</option>
+                  {resumes.map(item => <option key={item.id} value={item.id}>{item.originalName}</option>)}
+                </select>
+              </label>}
+            <label className="match-consent">
+              <input type="checkbox" checked={aiConsent} onChange={event => { setAiConsent(event.target.checked); setMatchSuggestions(null); }} />
+              Send my saved profile skills and this job description for an AI suggestion.
+            </label>
+            <button type="button" disabled={!resumeId || !aiConsent || matchBusy || resumes.length === 0} onClick={() => void requestSuggestions()}>
+              {matchBusy ? "Generating…" : matchSuggestions ? "Regenerate suggestions" : "Generate suggestions"}
+            </button>
+            {matchError && <p role="alert">{matchError}</p>}
+            {matchSuggestions && <div aria-live="polite">
+              <p>{matchSuggestions.notice}</p>
+              <h5>Possible matches</h5>
+              {matchSuggestions.matches.length
+                ? <ul>{matchSuggestions.matches.map((item, index) => <li key={index}><strong>{item.skill}</strong> is listed in your profile; the job asks to “{item.requirement}”.</li>)}</ul>
+                : <p>No direct skill match was identified from the saved profile.</p>}
+              <h5>Requirements to review</h5>
+              {matchSuggestions.gaps.length
+                ? <ul>{matchSuggestions.gaps.map((item, index) => <li key={index}>Review “{item.requirement}”; your saved profile does not list a matching skill.</li>)}</ul>
+                : <p>No additional explicit requirement gap was returned.</p>}
+              <button type="button" onClick={() => setMatchSuggestions(null)}>Dismiss suggestions</button>
+            </div>}
+          </section>}
           {job.status !== "active" && <p>This job is no longer accepting applications.</p>}
           {notice && <p role="status">{notice}</p>}
         </article>}

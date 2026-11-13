@@ -8,12 +8,14 @@ import { ApplicationTracking } from "./repositories/applicationTracking.js";
 import { JobRepository } from "./repositories/jobs.js";
 import { createRecruiterRouter } from "./routes/recruiter.js";
 import { createJobsRouter } from "./routes/jobs.js";
+import { createMatchSuggestionsRouter, type MatchGenerator } from "./routes/matchSuggestions.js";
 import { createApplicationsRouter } from "./routes/applications.js";
 import { profileRouter } from "./routes/profile.js";
 import { resumesRouter } from "./routes/resumes.js";
 import { createUserStore } from "./store.js";
 
-export type AppOptions = { db?: Database; dataDirectory?: string };
+// matchSuggestions lets tests inject a mocked AI provider; production uses the server-side Gemini adapter.
+export type AppOptions = { db?: Database; dataDirectory?: string; matchSuggestions?: MatchGenerator };
 
 export const createApp = (options: AppOptions = {}) => {
   const db = options.db ?? database();
@@ -126,6 +128,8 @@ export const createApp = (options: AppOptions = {}) => {
     response.locals.stores = createUserStore(db, account.id, options.dataDirectory);
     next();
   });
+  app.use("/api/jobs", createMatchSuggestionsRouter(jobs, options.matchSuggestions));
+
   const jobSeekerOnly: RequestHandler = (_request, response, next) => {
     if (response.locals.account.role !== "job_seeker") {
       response.status(403).json({ error: "Job seeker access is required." });
