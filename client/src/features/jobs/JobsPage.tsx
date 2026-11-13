@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { formatDeadline, jobsApi, type Filters, type Job, type JobResults } from "./jobsApi";
+import { notificationsApi } from "../notifications/api";
 import "./jobs.css";
 
 const emptyFilters: Filters = { keyword: "", location: "", category: "" };
@@ -15,10 +16,32 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [job, setJob] = useState<Job | null>(null);
+  const [reminder, setReminder] = useState<boolean | null>(null);
+  const [reminderError, setReminderError] = useState("");
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
   const [detailRetry, setDetailRetry] = useState(0);
   const [notice, setNotice] = useState("");
+
+  // #93: whether the job seeker asked to be reminded before this posting's deadline.
+  useEffect(() => {
+    setReminder(null); setReminderError("");
+    if (!job?.deadline) return;
+    let current = true;
+    notificationsApi.reminder(job.id).then(value => { if (current) setReminder(value.enabled); }).catch(() => undefined);
+    return () => { current = false; };
+  }, [job?.id, job?.deadline]);
+
+  const toggleReminder = async () => {
+    if (!job) return;
+    setReminderError("");
+    try {
+      await notificationsApi.setReminder(job.id, !reminder);
+      setReminder(!reminder);
+    } catch (problem) {
+      setReminderError(problem instanceof Error ? problem.message : "Could not update the reminder.");
+    }
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -91,6 +114,13 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
           {job.deadline && <p className="job-deadline">Apply by {formatDeadline(job.deadline)} (end of day, Montreal time)</p>}
           <h4>Description</h4><p className="job-description">{job.description}</p>
           <button className="primary" disabled={job.status !== "active"} onClick={apply}>Apply for this job</button>
+          {job.deadline && reminder !== null && <p className="job-reminder">
+            <button type="button" aria-pressed={reminder} onClick={() => void toggleReminder()}>
+              {reminder ? "Reminder on: turn off" : "Remind me before the deadline"}
+            </button>
+            <small> You'll get an in-app notification the day before and on the deadline day.</small>
+          </p>}
+          {reminderError && <p role="alert">{reminderError}</p>}
           {job.status !== "active" && <p>This job is no longer accepting applications.</p>}
           {notice && <p role="status">{notice}</p>}
         </article>}

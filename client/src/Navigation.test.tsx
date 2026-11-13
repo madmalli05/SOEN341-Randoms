@@ -1,20 +1,27 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App, { FeaturePages } from "./App";
 import { api, type UserRole } from "./api";
+import { notificationsApi } from "./features/notifications/api";
 jest.mock("./api");
+jest.mock("./features/notifications/api", () => ({ notificationsApi: { unreadCount: jest.fn() } }));
 const mocked = jest.mocked(api);
 const candidate = { id: "alice", fullName: "Alice Tester", email: "alice@example.com" };
 const pages: FeaturePages = {
   jobs: () => <h1>Delivered jobs page</h1>,
   applications: () => <h1>Delivered applications page</h1>,
   recruiter: ({ role, companyName }: { role: UserRole; companyName?: string }) =>
-    <h1>Delivered recruiter page: {role} at {companyName}</h1>
+    <h1>Delivered recruiter page: {role} at {companyName}</h1>,
+  notifications: ({ role, onNavigate }) => <>
+    <h1>Delivered notifications page: {role}</h1>
+    <button type="button" onClick={() => onNavigate?.(role === "recruiter" ? "recruiter" : "applications")}>Open related page</button>
+  </>
 };
 beforeEach(() => {
   jest.resetAllMocks();
   mocked.me.mockResolvedValue(candidate);
   mocked.getProfile.mockResolvedValue({ fullName: candidate.fullName, headline: "Student", location: "Montreal", skills: [], updatedAt: "2026-10-22" });
   mocked.listResumes.mockResolvedValue([]);
+  jest.mocked(notificationsApi.unreadCount).mockResolvedValue(0);
 });
 
 it("mounts supplied candidate pages and hides recruiter navigation for legacy and job-seeker sessions", async () => {
@@ -80,4 +87,28 @@ it("recovers navigation after a delivered page fails to render", async () => {
     fireEvent.click(screen.getByRole("button", { name: "My applications" }));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Delivered applications page" })).toBeInTheDocument());
   } finally { quiet.mockRestore(); }
+});
+
+// Sprint 3 #93: notifications navigation for both roles.
+it("offers Notifications to job seekers with an unread badge and opens the related page", async () => {
+  mocked.me.mockResolvedValue({ ...candidate, role: "job_seeker" });
+  jest.mocked(notificationsApi.unreadCount).mockResolvedValue(3);
+  render(<App pages={pages} />);
+  const button = await screen.findByRole("button", { name: /Notifications.*3 unread/ });
+  fireEvent.click(button);
+  expect(screen.getByRole("heading", { name: "Delivered notifications page: job_seeker" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Open related page" }));
+  expect(screen.getByRole("heading", { name: "Delivered applications page" })).toBeInTheDocument();
+});
+
+it("offers Notifications to recruiters without candidate pages and hides the badge at zero", async () => {
+  mocked.me.mockResolvedValue({ ...candidate, role: "recruiter", companyName: "Example Labs" });
+  render(<App pages={pages} />);
+  await screen.findByRole("heading", { name: "Delivered recruiter page: recruiter at Example Labs" });
+  await waitFor(() => expect(notificationsApi.unreadCount).toHaveBeenCalled());
+  fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
+  expect(screen.getByRole("heading", { name: "Delivered notifications page: recruiter" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Jobs" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Open related page" }));
+  expect(screen.getByRole("heading", { name: "Delivered recruiter page: recruiter at Example Labs" })).toBeInTheDocument();
 });
