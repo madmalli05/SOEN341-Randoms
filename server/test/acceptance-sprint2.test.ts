@@ -21,6 +21,7 @@ import request from "supertest";
 import { AuthStore } from "../src/auth.js";
 import { createApp } from "../src/app.js";
 import { database } from "../src/database.js";
+import { localDate } from "../src/repositories/jobs.js";
 
 type App = ReturnType<typeof createApp>;
 type Agent = ReturnType<typeof request.agent>;
@@ -33,7 +34,9 @@ const posting = {
   description: "Synthetic posting used by the Sprint 2 acceptance tests.",
   location: "Montreal, QC",
   category: "Engineering",
-  workplaceType: "Hybrid"
+  workplaceType: "Hybrid",
+  // Sprint 3 (#91) requires a deadline; keep it well in the future so these Sprint 2 cases are unaffected.
+  deadline: localDate(new Date(Date.now() + 30 * 86_400_000))
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- same raw-body parser as profile-resume.test.ts

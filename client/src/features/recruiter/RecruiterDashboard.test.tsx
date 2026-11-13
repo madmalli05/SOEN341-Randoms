@@ -13,6 +13,7 @@ jest.mock("./api", () => ({
     listApplicants: jest.fn(),
     updateApplicationStatus: jest.fn()
   },
+  formatDeadline: (date: string) => `deadline ${date}`,
   resumeContentUrl: (resume: { id: string; versionId: string }) =>
     `/api/resumes/${encodeURIComponent(resume.id)}/versions/${encodeURIComponent(resume.versionId)}/content`
 }));
@@ -26,6 +27,8 @@ const activePosting: JobPosting = {
   category: "Engineering",
   workplaceType: "Hybrid",
   status: "active",
+  deadline: "2099-12-31",
+  acceptingApplications: true,
   createdAt: "2026-10-18T12:00:00.000Z",
   updatedAt: "2026-10-18T12:00:00.000Z",
   applicantCount: 1
@@ -207,12 +210,14 @@ it("clears the success toast after four seconds", async () => {
     fireEvent.change(screen.getByLabelText(/Description/), { target: { value: "Create accessible product experiences." } });
     fireEvent.change(screen.getByLabelText("Location"), { target: { value: "Montreal, QC" } });
     fireEvent.change(screen.getByLabelText("Category"), { target: { value: "Design" } });
+    fireEvent.change(screen.getByLabelText(/Application deadline/), { target: { value: "2099-06-30" } });
     fireEvent.click(screen.getByRole("button", { name: "Create posting" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Posting created.");
     expect(recruiterApi.createJob).toHaveBeenCalledWith(expect.objectContaining({
       category: "Design",
-      workplaceType: "Remote"
+      workplaceType: "Remote",
+      deadline: "2099-06-30"
     }));
     expect(recruiterApi.createJob).toHaveBeenCalledWith(expect.not.objectContaining({ companyName: expect.anything() }));
     act(() => { jest.advanceTimersByTime(4000); });
@@ -229,4 +234,64 @@ it("does not open the posting form when the recruiter has no saved company name"
 
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(screen.getByRole("alert")).toHaveTextContent(/company name is required/i);
+});
+
+// Sprint 3 #91: deadlines and lifecycle wording.
+it("shows the deadline and flags active postings whose deadline has passed", async () => {
+  jest.mocked(recruiterApi.listJobs).mockResolvedValue([
+    activePosting,
+    { ...activePosting, id: "job-2", title: "Expired role", deadline: "2026-01-01", acceptingApplications: false }
+  ]);
+  render(<RecruiterDashboard role="recruiter" companyName="Example Labs" />);
+  await screen.findByRole("heading", { name: "Expired role" });
+  expect(screen.getAllByText(/Apply by deadline/)).toHaveLength(2);
+  expect(screen.getAllByText("Deadline passed")).toHaveLength(1);
+});
+
+it("does not send an empty deadline when editing a posting created before Sprint 3", async () => {
+  const legacy = { ...activePosting, deadline: undefined };
+  jest.mocked(recruiterApi.listJobs).mockResolvedValue([legacy]);
+  jest.mocked(recruiterApi.updateJob).mockResolvedValue({ ...legacy, title: "Renamed" });
+  render(<RecruiterDashboard role="recruiter" companyName="Example Labs" />);
+  await screen.findByRole("heading", { name: "Software Engineer" });
+  fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+  fireEvent.change(screen.getByLabelText("Job title"), { target: { value: "Renamed" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(recruiterApi.updateJob).toHaveBeenCalledWith("job-1", expect.not.objectContaining({ deadline: expect.anything() })));
+});
+
+it("shows the server's reason when a past-deadline posting cannot be reopened", async () => {
+  jest.mocked(recruiterApi.listJobs).mockResolvedValue([{ ...activePosting, status: "closed", acceptingApplications: false, deadline: "2026-01-01" }]);
+  jest.mocked(recruiterApi.updateJob).mockRejectedValue(new Error("The application deadline has passed. Set a new deadline to reopen this posting."));
+  render(<RecruiterDashboard role="recruiter" companyName="Example Labs" />);
+  await screen.findByRole("heading", { name: "Software Engineer" });
+  fireEvent.click(screen.getByLabelText("Options for Software Engineer"));
+  fireEvent.click(screen.getByRole("button", { name: "Reopen posting" }));
+  expect(await screen.findByText(/Set a new deadline to reopen/)).toBeInTheDocument();
+});
+
+it("explains that postings with applicants are closed, not deleted", async () => {
+  render(<RecruiterDashboard role="recruiter" companyName="Example Labs" />);
+  await screen.findByRole("heading", { name: "Software Engineer" });
+  fireEvent.click(screen.getByLabelText("Options for Software Engineer"));
+  fireEvent.click(screen.getByRole("button", { name: "Delete posting" }));
+  expect(screen.getByText(/cannot be deleted; close them instead/)).toBeInTheDocument();
+  expect(screen.queryByText(/All applicant history for this job will be lost/)).not.toBeInTheDocument();
+});
+
+it("lets a recruiter edit other fields of a posting whose deadline already passed", async () => {
+  const expired = { ...activePosting, deadline: "2026-01-01", acceptingApplications: false };
+  jest.mocked(recruiterApi.listJobs).mockResolvedValue([expired]);
+  jest.mocked(recruiterApi.updateJob).mockResolvedValue({ ...expired, title: "Renamed" });
+  render(<RecruiterDashboard role="recruiter" companyName="Example Labs" />);
+  await screen.findByRole("heading", { name: "Software Engineer" });
+  fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+  const deadline = screen.getByLabelText(/Application deadline/) as HTMLInputElement;
+  expect(deadline.min).toBe("");
+  fireEvent.change(deadline, { target: { value: "2026-01-02" } });
+  expect(deadline.min).not.toBe("");
+  fireEvent.change(deadline, { target: { value: "2026-01-01" } });
+  fireEvent.change(screen.getByLabelText("Job title"), { target: { value: "Renamed" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(recruiterApi.updateJob).toHaveBeenCalledWith("job-1", expect.objectContaining({ title: "Renamed", deadline: "2026-01-01" })));
 });

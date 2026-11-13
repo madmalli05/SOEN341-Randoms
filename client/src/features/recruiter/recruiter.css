@@ -283,3 +283,4 @@
   .recruiter-editor-actions { gap: 10px; }
   .recruiter-toast { top: 12px; right: 16px; }
 }
+.recruiter-status.deadline-passed { background: #fdecea; color: #8a1c13; }

@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "../src/app.js";
 import { database } from "../src/database.js";
+import { localDate } from "../src/repositories/jobs.js";
 
 const password = "Correct-password-123";
 const posting = {
@@ -11,7 +12,9 @@ const posting = {
   description: "Build useful software with a collaborative engineering team.",
   location: "Montreal, QC",
   category: "Engineering",
-  workplaceType: "Hybrid"
+  workplaceType: "Hybrid",
+  // Sprint 3 (#91) requires a deadline; keep it well in the future so these Sprint 2 cases are unaffected.
+  deadline: localDate(new Date(Date.now() + 30 * 86_400_000))
 };
 
 let dataDirectory: string;

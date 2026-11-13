@@ -12,6 +12,10 @@ export type JobPosting = {
   category: string;
   workplaceType: WorkplaceType;
   status: JobStatus;
+  /** Last day to apply (YYYY-MM-DD, Montreal time); absent on postings created before Sprint 3. */
+  deadline?: string;
+  /** False when the posting is closed or its deadline has passed. */
+  acceptingApplications: boolean;
   createdAt: string;
   updatedAt: string;
   applicantCount: number;
@@ -29,7 +33,11 @@ export type Applicant = {
 export const resumeContentUrl = (resume: Applicant["resume"]) =>
   `/api/resumes/${encodeURIComponent(resume.id)}/versions/${encodeURIComponent(resume.versionId)}/content`;
 
-export type JobInput = Omit<JobPosting, "id" | "companyName" | "status" | "createdAt" | "updatedAt" | "applicantCount">;
+export type JobInput = Omit<JobPosting, "id" | "companyName" | "status" | "deadline" | "acceptingApplications" | "createdAt" | "updatedAt" | "applicantCount"> & { deadline: string };
+
+/** Formats a YYYY-MM-DD deadline as a readable date without shifting it through the viewer's time zone. */
+export const formatDeadline = (date: string) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString(undefined, { timeZone: "UTC", dateStyle: "medium" });
 
 const parse = async <T,>(response: Response): Promise<T> => {
   const body = await response.json().catch(() => ({}));
