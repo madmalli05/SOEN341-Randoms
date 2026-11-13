@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEventHandler } from "react";
+import { useEffect, useRef, useState, type FormEventHandler } from "react";
 import type { UserRole } from "../../api";
 import { APPLICATION_STATUSES, formatDeadline, noApplicantFilters, recruiterApi, resumeContentUrl, type Applicant, type ApplicantFilters, type ApplicationStatus, type JobInput, type JobPosting } from "./api";
 // @ts-ignore CSS is bundled by the build system
@@ -38,6 +38,9 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
   const [filters, setFilters] = useState<ApplicantFilters>(noApplicantFilters);
   const [applicantsReload, setApplicantsReload] = useState(0);
   const filtersActive = Boolean(filters.status || filters.from || filters.to);
+  // Latest posting and filters, read after an async status change so a reply never edits a list the user left.
+  const view = useRef({ selectedJob, filters });
+  view.current = { selectedJob, filters };
   const [updatingApplicationId, setUpdatingApplicationId] = useState<string | null>(null);
   const [statusError, setStatusError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -198,15 +201,19 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
   };
 
   const changeApplicantStatus = async (applicant: Applicant, status: ApplicationStatus) => {
+    const jobId = selectedJob;
     setUpdatingApplicationId(applicant.id);
     setStatusError("");
     try {
       const updated = await recruiterApi.updateApplicationStatus(applicant.id, status);
-      setApplicants(current => current
-        .map(item => item.id === applicant.id ? { ...item, status: updated.status, history: updated.history } : item)
-        // An applicant that no longer matches the status filter leaves the filtered list.
-        .filter(item => !filters.status || item.status === filters.status));
-      setJobs(current => current.map(item => item.id === selectedJob && item.statusCounts
+      if (view.current.selectedJob === jobId) {
+        const activeStatus = view.current.filters.status;
+        setApplicants(current => current
+          .map(item => item.id === applicant.id ? { ...item, status: updated.status, history: updated.history } : item)
+          // An applicant that no longer matches the status filter leaves the filtered list.
+          .filter(item => !activeStatus || item.status === activeStatus));
+      }
+      setJobs(current => current.map(item => item.id === jobId && item.statusCounts
         ? { ...item, statusCounts: { ...item.statusCounts, [applicant.status]: item.statusCounts[applicant.status] - 1, [updated.status]: item.statusCounts[updated.status] + 1 } }
         : item));
     } catch (problem) {
