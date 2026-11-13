@@ -1,6 +1,6 @@
 # Sprint 3 demo script (#97)
 
-This script runs once all Sprint 3 PRs are merged (see [SPRINT_PLAN.md](SPRINT_PLAN.md)). Before that, use the branch named for each step. Every account and record is synthetic.
+All Sprint 3 feature PRs are merged, so run this on current `main` (see [SPRINT_PLAN.md](SPRINT_PLAN.md)). Every account and record is synthetic.
 
 ## Setup (about 5 minutes)
 
@@ -37,7 +37,7 @@ Optional AI: put a test `GEMINI_API_KEY` in `.env` (server only). Without one, s
 | 7 | Recruiter | Notifications → **Open recruiter dashboard** | "New application …" opens the dashboard and the badge clears | #93 |
 | 8 | Recruiter | **View applicants** on the QA internship | Cover letter, exact resume version link and status history | #94 |
 | 9 | Recruiter | Change status to **Interview**; filter by Interview, then by Offered | Counts update. Interview shows the applicant; Offered shows "No applicants match these filters" with Clear. | #94 |
-| 10 | Recruiter | **Post a New Job** with yesterday's date as the deadline | Inline error naming the deadline field. Then save it with a future date. | #91 |
+| 10 | Recruiter | **Post a New Job** with yesterday's date as the deadline | The date picker does not allow past dates (the browser blocks submit). The server also rejects them, with a field error naming the deadline, if the browser check is bypassed. Then save with a future date. | #91 |
 | 11 | Recruiter | Close the new posting; try **Delete** on the QA internship | Closed postings leave public search. Delete is refused because the posting has applicants; the dialog explains to close it instead. | #91 |
 | 12 | Job seeker | Notifications | "Interview invitation" from CareerConnect Demo Labs; Open goes to My applications showing Interview | #93, #94 |
 

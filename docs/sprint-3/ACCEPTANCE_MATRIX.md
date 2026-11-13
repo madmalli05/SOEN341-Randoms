@@ -1,8 +1,10 @@
 # Sprint 3 acceptance matrix (#95)
 
-Owner: David (#95). Each Sprint 3 story is mapped to at least one executable acceptance test. **PASS** means the case was actually executed and passed at the commit shown. **NOT RUN** means it was specified but not executed. Nothing here is verified on merged `main` yet: every feature is still in an open PR.
+Owner: David (#95). Each Sprint 3 story is mapped to at least one executable acceptance test. **PASS** means the case was actually executed and passed at the commit shown. **NOT RUN** means it was specified but not executed. Rows below record where each case first passed; the merged-main run above supersedes them for automated cases.
 
 Status snapshot: November 13, 2026.
+
+**Merged-main run:** all feature PRs (#98–#103) are merged. On `main` at `37b1cf4`, `npm test` passed 15 suites / 138 server tests and 10 suites / 69 client tests, and `npm run build` passed. That covers every automated case in the table below, including #92's and #96's suites, now on `main`. Manual browser cases are as listed per row. The merged-main browser check was a smoke test of navigation, jobs, analytics and notifications, not the full demo script.
 
 | Story / issue | Owner | Automated acceptance cases | Manual / browser | Status |
 |---|---|---|---|---|
