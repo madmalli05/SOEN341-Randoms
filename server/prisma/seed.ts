@@ -36,7 +36,8 @@ const jobs = [
 ] as const;
 // #91: demo deadlines are relative to the day the seed runs (Montreal calendar dates) so they never go stale.
 const deadlineIn = (days: number) => localDate(new Date(Date.now() + days * 86_400_000));
-const deadlines = [deadlineIn(45), deadlineIn(2), deadlineIn(30)];
+// The QA internship closes tomorrow so the seeded deadline reminder (#93) is due as soon as the job seeker signs in.
+const deadlines = [deadlineIn(45), deadlineIn(1), deadlineIn(30)];
 for (const [index, job] of jobs.entries()) {
   await db.query(
     `INSERT INTO "Job" (id, "ownerId", title, "companyName", location, category, description, "workplaceType", status, deadline, "createdAt", "updatedAt")
@@ -47,6 +48,12 @@ for (const [index, job] of jobs.entries()) {
     [job[0], recruiterId, job[1], job[2], job[3], job[4], job[5], job[6], job[7], deadlines[index]]
   );
 }
+
+// #93: the synthetic job seeker asked to be reminded about the QA internship deadline.
+await db.query(
+  `INSERT INTO "JobReminder" ("userId", "jobId") VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+  ["10000000-0000-4000-8000-000000000002", "20000000-0000-4000-8000-000000000002"]
+);
 
 console.log("Seeded synthetic recruiter, job seeker, and representative jobs. Demo password: Demo-password-123");
 await db.end();

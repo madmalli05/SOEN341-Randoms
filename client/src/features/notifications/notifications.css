@@ -1,0 +1,19 @@
+.notifications-controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+.notifications-controls [role="group"] { display: flex; gap: 8px; }
+.notifications-controls button { width: auto; padding: 10px 14px; }
+.notifications-controls button[aria-pressed="true"] { background: #25835a; color: #fff; }
+.notifications-preferences { margin-top: 16px; }
+.notifications-toggle { display: flex; gap: 10px; align-items: flex-start; }
+.notifications-toggle input { width: auto; margin-top: 4px; }
+.notifications-note { color: #4b5b50; font-size: 0.9rem; }
+.notifications-page > .card + .card, .notifications-page > [role="alert"] + .card { margin-top: 16px; }
+.notifications-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.notifications-list li { border: 1px solid #cbd5cc; border-radius: 12px; padding: 14px 16px; }
+.notifications-list li.unread { border-color: #25835a; background: #f3faf5; }
+.notifications-list h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; }
+.notifications-list p { margin: 4px 0; overflow-wrap: anywhere; }
+.notifications-dot { width: 10px; height: 10px; border-radius: 50%; background: #25835a; flex: none; }
+.notifications-time { color: #4b5b50; font-size: 0.85rem; }
+.notifications-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.notifications-actions button { width: auto; padding: 8px 12px; }
+.notifications-empty { margin: 0; }

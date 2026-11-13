@@ -47,7 +47,7 @@ Validation response example:
 
 ## Migration impact
 
-`20261113000000_job_application_deadline` adds a nullable `Job.deadline DATE` column and an index on `(status, deadline)`. It is additive: no existing row or API field changes. Apply it with `npm run db:deploy --workspace server`; the test-database script now applies every migration folder in order. The seed gives demo jobs deadlines relative to the day it runs (the QA intern closes in two days, which is useful for reminder demos).
+`20261113000000_job_application_deadline` adds a nullable `Job.deadline DATE` column and an index on `(status, deadline)`. It is additive: no existing row or API field changes. Apply it with `npm run db:deploy --workspace server`; the test-database script now applies every migration folder in order. The seed gives demo jobs deadlines relative to the day it runs (the QA internship closes tomorrow, which is useful for the #93 reminder demo).
 
 ## Coordination notes
 

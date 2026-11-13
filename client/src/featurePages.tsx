@@ -8,7 +8,8 @@ const modules = import.meta.glob<Record<string, ComponentType>>([
   "./features/jobs/JobsPage.tsx",
   "./features/analytics/AnalyticsPage.tsx",
   "./features/applications/ApplicationsPage.tsx",
-  "./features/recruiter/RecruiterDashboard.tsx"
+  "./features/recruiter/RecruiterDashboard.tsx",
+  "./features/notifications/NotificationsPage.tsx"
 ]);
 
 export function assembleFeaturePages(loaders: Record<string, () => Promise<Record<string, ComponentType>>>): FeaturePages {
@@ -17,7 +18,8 @@ export function assembleFeaturePages(loaders: Record<string, () => Promise<Recor
     ["analytics", "./features/analytics/AnalyticsPage.tsx", "AnalyticsPage"],
     ["jobs", "./features/jobs/JobsPage.tsx", "JobsPage"],
     ["applications", "./features/applications/ApplicationsPage.tsx", "ApplicationsPage"],
-    ["recruiter", "./features/recruiter/RecruiterDashboard.tsx", "RecruiterDashboard"]
+    ["recruiter", "./features/recruiter/RecruiterDashboard.tsx", "RecruiterDashboard"],
+    ["notifications", "./features/notifications/NotificationsPage.tsx", "NotificationsPage"]
   ] as const;
   for (const [key, path, name] of entries) {
     const load = loaders[path];

@@ -1,6 +1,7 @@
 import { Component, lazy, type ComponentType, type FormEvent, type ReactNode, Suspense, useEffect, useState } from "react";
 import { api, type User, type UserRole } from "./api";
 import { ProfilePage } from "./features/profile/ProfilePage";
+import { notificationsApi, type NoticeTarget } from "./features/notifications/api";
 
 const RecruiterDashboard = lazy(() => import("./features/recruiter/RecruiterDashboard")
   .then(({ RecruiterDashboard: dashboard }) => ({ default: dashboard })));
@@ -12,9 +13,10 @@ export type FeaturePages = {
   jobs?: ComponentType<{ onApply?: (jobId: string) => void }>;
   applications?: ComponentType<{ jobId?: string }>;
   recruiter?: ComponentType<{ role: UserRole; companyName?: string }>;
+  notifications?: ComponentType<{ role: UserRole; onNavigate?: (target: NoticeTarget) => void; onUnreadChange?: (count: number) => void }>;
 };
-type Page = "profile" | "jobs" | "applications" | "recruiter" | "analytics";
-const labels: Record<Page, string> = { analytics: "Analytics", profile: "Profile & resumes", jobs: "Jobs", applications: "My applications", recruiter: "Recruiter dashboard" };
+type Page = "profile" | "jobs" | "applications" | "recruiter" | "analytics" | "notifications";
+const labels: Record<Page, string> = { analytics: "Analytics", profile: "Profile & resumes", jobs: "Jobs", applications: "My applications", recruiter: "Recruiter dashboard", notifications: "Notifications" };
 
 class FeatureBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -34,12 +36,23 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState<Page>("profile");
   const [applicationJobId, setApplicationJobId] = useState<string>();
+  const [unread, setUnread] = useState(0);
 
   const openAccount = (account: User | null) => {
     setUser(account);
     setApplicationJobId(undefined);
     setPage(account?.role === "recruiter" ? "recruiter" : "profile");
   };
+
+  // #93: unread badge. Refreshed on navigation and once a minute; failures simply hide the badge.
+  useEffect(() => {
+    if (!user) { setUnread(0); return; }
+    let active = true;
+    const refresh = () => Promise.resolve().then(() => notificationsApi.unreadCount()).then(count => { if (active) setUnread(count); }).catch(() => undefined);
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 60_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [user, page]);
 
   const passwordRequirements = [
     { label: "Minimum 8 characters", valid: password.length >= 8 },
@@ -99,21 +112,28 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
 
   if (loading) return <main><p role="status">Loading your account…</p></main>;
   if (user) {
-    const allowed: Page[] = user.role === "recruiter" ? ["recruiter"] : ["profile", "jobs", "applications", "analytics"];
+    const allowed: Page[] = user.role === "recruiter" ? ["recruiter", "notifications"] : ["profile", "jobs", "applications", "analytics", "notifications"];
     const activePage = allowed.includes(page) ? page : allowed[0];
-    const Feature = activePage === "profile" ? ProfilePage : activePage === "recruiter" ? null : pages[activePage];
+    const Feature = activePage === "profile" ? ProfilePage : activePage === "recruiter" || activePage === "notifications" ? null : pages[activePage];
     return <>
       <nav className="account-bar" aria-label="Account">
         <span>Signed in as {user.email}</span>
         <button onClick={() => void logout()} disabled={busy}>Log out</button>
       </nav>
       <nav className="workspace-nav" aria-label="Workspace">
-        {allowed.map(item => <button key={item} type="button" aria-current={activePage === item ? "page" : undefined} onClick={() => { setApplicationJobId(undefined); setPage(item); }}>{labels[item]}</button>)}
+        {allowed.map(item => <button key={item} type="button" aria-current={activePage === item ? "page" : undefined} onClick={() => { setApplicationJobId(undefined); setPage(item); }}>
+          {labels[item]}
+          {item === "notifications" && unread > 0 && <><span className="nav-badge" aria-hidden="true">{unread}</span><span className="visually-hidden">, {unread} unread</span></>}
+        </button>)}
       </nav>
       {error && <p role="alert" className="message error">{error}</p>}
       <FeatureBoundary key={`${user.id}:${activePage}`}>
         <Suspense fallback={<main><p role="status">Loading {labels[activePage].toLowerCase()}…</p></main>}>
-          {activePage === "recruiter"
+          {activePage === "notifications"
+            ? pages.notifications
+              ? <pages.notifications role={user.role ?? "job_seeker"} onNavigate={target => { setApplicationJobId(undefined); setPage(target); }} onUnreadChange={setUnread} />
+              : <main><h1>{labels.notifications}</h1><p role="status">This section is being prepared. Please check back soon.</p></main>
+            : activePage === "recruiter"
             ? pages.recruiter
               ? <pages.recruiter role="recruiter" companyName={user.companyName} />
               : <RecruiterDashboard role="recruiter" companyName={user.companyName} />

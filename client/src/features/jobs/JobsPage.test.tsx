@@ -84,3 +84,37 @@ it("provides the no-prop event handoff and truthfully reports an unavailable flo
     expect(screen.getByText("Application flow opened for this job.")).toBeInTheDocument();
   } finally { window.removeEventListener(APPLY_JOB_EVENT, listener); }
 });
+
+// Sprint 3 #91/#93: deadline display and the per-job deadline reminder opt-in.
+it("shows the deadline and toggles a deadline reminder for the selected job", async () => {
+  const withDeadline: Job = { ...job, deadline: "2026-11-20" };
+  let enabled = false;
+  fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+    if (url.startsWith("/api/jobs?")) return reply(result([withDeadline]));
+    if (url === "/api/jobs/job%2Fone") return reply(withDeadline);
+    if (url === "/api/resumes") return reply([]); // requested by the #92 AI-suggestions panel once both features are merged
+    if (url === "/api/jobs/job%2Fone/reminder") {
+      if (init?.method === "PUT") { enabled = true; return reply({ enabled, deadline: "2026-11-20" }); }
+      if (init?.method === "DELETE") { enabled = false; return Promise.resolve({ ok: true, status: 204, json: async () => ({}) } as Response); }
+      return reply({ enabled, deadline: "2026-11-20" });
+    }
+    throw new Error(`Unexpected ${url}`);
+  });
+  render(<JobsPage />);
+  expect(await screen.findByText(/Apply by/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /View details/ }));
+  fireEvent.click(await screen.findByRole("button", { name: "Remind me before the deadline" }));
+  expect(await screen.findByRole("button", { name: "Reminder on: turn off" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(screen.getByRole("button", { name: "Reminder on: turn off" }));
+  expect(await screen.findByRole("button", { name: "Remind me before the deadline" })).toHaveAttribute("aria-pressed", "false");
+  expect(fetchMock.mock.calls.filter(([url, init]) => url === "/api/jobs/job%2Fone/reminder" && init?.method).map(([, init]) => init.method)).toEqual(["PUT", "DELETE"]);
+});
+
+it("does not offer a reminder for postings without a deadline", async () => {
+  fetchMock.mockImplementation((url: string) => url.startsWith("/api/jobs?") ? reply(result()) : url === "/api/jobs/job%2Fone" ? reply(job) : Promise.reject(new Error(`Unexpected ${url}`)));
+  render(<JobsPage />);
+  fireEvent.click(await screen.findByRole("button", { name: /View details/ }));
+  await screen.findByRole("button", { name: "Apply for this job" });
+  expect(screen.queryByRole("button", { name: /Remind me/ })).not.toBeInTheDocument();
+  expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/reminder"))).toBe(false);
+});

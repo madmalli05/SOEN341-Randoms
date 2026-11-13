@@ -38,6 +38,11 @@ const COLUMNS = `id, title, "companyName", location, category, description, "wor
 export class JobRepository {
   constructor(private readonly db: Database, private readonly now: () => Date = () => new Date()) {}
 
+  /** The repository clock (injectable in tests); shared by features that depend on "now", such as reminders. */
+  clock() {
+    return this.now();
+  }
+
   /** Today's date in the deadline time zone, from the repository clock (injectable in tests). */
   today() {
     return localDate(this.now());

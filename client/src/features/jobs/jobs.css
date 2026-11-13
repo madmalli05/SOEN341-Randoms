@@ -11,6 +11,10 @@
 .job-description { white-space: pre-wrap; overflow-wrap: anywhere; }
 .jobs-content nav { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .jobs-content nav button, .jobs-content [role="alert"] button { padding: 12px; }
+.job-reminder { margin-top: 12px; }
+.job-reminder button { width: auto; padding: 10px 14px; }
+.job-reminder button[aria-pressed="true"] { background: #e1eee5; }
+.job-deadline { color: #1b5036; font-weight: 600; }
 .match-suggestions { margin-top: 24px; padding: 18px; border: 1px solid #cbd5cc; border-radius: 12px; background: #f6faf7; }
 .match-suggestions label { display: block; margin: 12px 0; }
 .match-suggestions select { display: block; margin-top: 6px; width: 100%; max-width: 360px; }
