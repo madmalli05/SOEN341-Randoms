@@ -27,6 +27,8 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
   const [jobs, setJobs] = useState<JobPosting[]>([]);
   const [job, setJob] = useState<JobInput>(emptyJob);
   const [editingId, setEditingId] = useState<string | null>(null);
+  // The saved deadline of the posting being edited: it may already be past and can be kept unchanged.
+  const [savedDeadline, setSavedDeadline] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [deletingPosting, setDeletingPosting] = useState<JobPosting | null>(null);
   const [selectedJob, setSelectedJob] = useState<string | null>(null);
@@ -121,6 +123,7 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
       deadline: posting.deadline ?? ""
     });
     setEditingId(posting.id);
+    setSavedDeadline(posting.deadline ?? "");
     setNotice("");
     setError("");
     setModalOpen(true);
@@ -412,7 +415,7 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
                   </select>
                 </label>
                 <label>Application deadline
-                  <input type="date" required={!editingId || Boolean(job.deadline)} min={montrealToday()} value={job.deadline} onChange={event => setJob({ ...job, deadline: event.target.value })} />
+                  <input type="date" required={!editingId || Boolean(job.deadline)} min={editingId && job.deadline === savedDeadline ? undefined : montrealToday()} value={job.deadline} onChange={event => setJob({ ...job, deadline: event.target.value })} />
                   <small className="recruiter-field-hint">Applications close at the end of this day, Montreal time.</small>
                 </label>
                 <label>Category

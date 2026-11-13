@@ -278,3 +278,20 @@ it("explains that postings with applicants are closed, not deleted", async () =>
   expect(screen.getByText(/cannot be deleted; close them instead/)).toBeInTheDocument();
   expect(screen.queryByText(/All applicant history for this job will be lost/)).not.toBeInTheDocument();
 });
+
+it("lets a recruiter edit other fields of a posting whose deadline already passed", async () => {
+  const expired = { ...activePosting, deadline: "2026-01-01", acceptingApplications: false };
+  jest.mocked(recruiterApi.listJobs).mockResolvedValue([expired]);
+  jest.mocked(recruiterApi.updateJob).mockResolvedValue({ ...expired, title: "Renamed" });
+  render(<RecruiterDashboard role="recruiter" companyName="Example Labs" />);
+  await screen.findByRole("heading", { name: "Software Engineer" });
+  fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+  const deadline = screen.getByLabelText(/Application deadline/) as HTMLInputElement;
+  expect(deadline.min).toBe("");
+  fireEvent.change(deadline, { target: { value: "2026-01-02" } });
+  expect(deadline.min).not.toBe("");
+  fireEvent.change(deadline, { target: { value: "2026-01-01" } });
+  fireEvent.change(screen.getByLabelText("Job title"), { target: { value: "Renamed" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(recruiterApi.updateJob).toHaveBeenCalledWith("job-1", expect.objectContaining({ title: "Renamed", deadline: "2026-01-01" })));
+});
