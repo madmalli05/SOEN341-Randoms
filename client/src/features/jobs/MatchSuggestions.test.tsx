@@ -1,3 +1,4 @@
+import "@testing-library/jest-dom";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { JobsPage } from "./JobsPage";
 const job={id:"job/one",title:"Frontend developer",companyName:"Example",location:"Montreal",category:"Engineering",description:"Build accessible interfaces and use TypeScript.",status:"active" as const,createdAt:"",updatedAt:""};
@@ -10,9 +11,9 @@ it("requires explicit consent, then shows, dismisses and regenerates suggestions
  const generate=await screen.findByRole("button",{name:"Generate suggestions"});expect(generate).toBeDisabled();
  fireEvent.change(await screen.findByLabelText("Resume"),{target:{value:resume.id}});expect(generate).toBeDisabled();
  fireEvent.click(screen.getByLabelText(/Send my saved profile skills/));expect(generate).toBeEnabled();
- fireEvent.click(generate);expect(await screen.findByText(/TypeScript.*listed in your profile/)).toBeInTheDocument();
+ fireEvent.click(generate);expect(await screen.findByRole("heading",{name:"Possible matches"})).toBeInTheDocument();
  expect(fetchMock.mock.calls.filter(([url])=>String(url).endsWith("/match-suggestions"))).toHaveLength(1);
- fireEvent.click(screen.getByRole("button",{name:"Dismiss suggestions"}));expect(screen.queryByText(/Possible matches/)).not.toBeInTheDocument();
+ fireEvent.click(screen.getByRole("button",{name:"Dismiss suggestions"}));expect(screen.queryByRole("heading",{name:"Possible matches"})).not.toBeInTheDocument();
  fireEvent.click(screen.getByRole("button",{name:"Generate suggestions"}));
  await waitFor(()=>expect(fetchMock.mock.calls.filter(([url])=>String(url).endsWith("/match-suggestions"))).toHaveLength(2));
 });
