@@ -6,7 +6,9 @@ module.exports = {
   setupFilesAfterEnv: ["<rootDir>/test/setup.ts"],
   extensionsToTreatAsEsm: [".ts"],
   moduleNameMapper: {
-    "^(\\.{1,2}/.*)\\.js$": "$1"
+    "^(\\.{1,2}/.*)\\.js$": "$1",
+    // US-13: run the real PDF parser in a child process; see test/support/unpdf-subprocess.cjs.
+    "^unpdf$": "<rootDir>/test/support/unpdf-subprocess.cjs"
   },
   transform: {
     "^.+\\.tsx?$": ["ts-jest", { useESM: true, tsconfig: { module: "ESNext", moduleResolution: "Bundler" } }]

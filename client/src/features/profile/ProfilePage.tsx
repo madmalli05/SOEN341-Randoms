@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { api, type Profile, type ResumeRecord } from "../../api";
+import { ResumeFeedback } from "./ResumeFeedback";
 
 const emptyProfile: Omit<Profile, "updatedAt"> = { fullName: "", headline: "", location: "", skills: [] };
 const formatBytes = (bytes: number) => `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -140,6 +141,7 @@ export function ProfilePage() {
           </div>
         </section>
       </section>
+      <ResumeFeedback resumes={resumes} />
       <footer>Profile changes are saved to your account. Replacing a resume keeps its earlier versions.</footer>
     </main>
   );

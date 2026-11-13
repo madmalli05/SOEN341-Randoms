@@ -12,11 +12,12 @@ import { createMatchSuggestionsRouter, type MatchGenerator } from "./routes/matc
 import { createApplicationsRouter } from "./routes/applications.js";
 import { createNotificationsRouter } from "./routes/notifications.js";
 import { profileRouter } from "./routes/profile.js";
+import { createResumeFeedbackRouter, type FeedbackGenerator } from "./routes/resumeFeedback.js";
 import { resumesRouter } from "./routes/resumes.js";
 import { createUserStore } from "./store.js";
 
-// now pins "today" for posting deadlines (#91); matchSuggestions injects a mocked AI provider (#92).
-export type AppOptions = { db?: Database; dataDirectory?: string; now?: () => Date; matchSuggestions?: MatchGenerator };
+// now pins "today" for posting deadlines (#91); matchSuggestions (#92) and resumeFeedback (US-13) inject mocked AI providers.
+export type AppOptions = { db?: Database; dataDirectory?: string; now?: () => Date; matchSuggestions?: MatchGenerator; resumeFeedback?: FeedbackGenerator };
 
 export const createApp = (options: AppOptions = {}) => {
   const db = options.db ?? database();
@@ -165,6 +166,7 @@ export const createApp = (options: AppOptions = {}) => {
       .send(stored.content);
   });
   app.use("/api/profile", jobSeekerOnly, profileRouter);
+  app.use("/api/resumes", jobSeekerOnly, createResumeFeedbackRouter(options.resumeFeedback, options.now ? () => options.now!().getTime() : undefined));
   app.use("/api/resumes", jobSeekerOnly, resumesRouter);
   app.use("/api", createApplicationsRouter(db, jobs));
   app.use("/api", createNotificationsRouter(db, jobs));

@@ -28,3 +28,39 @@ This log records the actual AI-assisted work for issue #92 (PR #98). Human hours
 **Validation actually run.** Server 96/96 and client 42/42 tests, both builds, a mutation check on resume ownership, and a local browser check of consent gating and the no-key error. Details and the screenshot are in `docs/sprint-3/AI_JOB_MATCHING_MVP.md`. No live model call, real key or real resume was used.
 
 **Still open.** Teammate review; team decision on the D-003 proposal; browser cases that need a real key; Sprint 4 items listed in the MVP doc.
+
+## Session 3 (November 13, 2026): AI resume feedback (US-13)
+
+**Prompt.** Ahmad chose to keep D-003 as AI resume feedback, asked how it would work and whether it costs money, then said "okay build it".
+
+**AI output.** The assistant (Claude Code) proposed and then built:
+- server-side PDF/DOCX text extraction (`unpdf`, `mammoth`);
+- redaction of names, emails, phones, links, addresses and postal codes;
+- a preview whose SHA-256 digest the user consents to;
+- a Gemini adapter that rejects any feedback quoting text not in the resume;
+- consent-gated routes with a 5-per-hour limit;
+- a profile-page panel;
+- tests and docs (`docs/sprint-3/AI_RESUME_FEEDBACK.md`).
+
+It also moved the shared Gemini call out of the #92 adapter into `server/src/ai/gemini.ts`, without changing #92's behaviour.
+
+**Decisions.**
+- Redact on the server before any external call, and show the user the exact text.
+- Store nothing.
+- In Jest, run the real PDF parser in a child process, because Jest's CommonJS sandbox can't load it.
+- Withdraw the D-003 proposal (Ahmad's own).
+
+**Validation actually run.**
+- Server: 167/167 tests (29 new).
+- Client: 76/76 tests (7 new).
+- Both builds pass.
+- The compiled build extracted and redacted both fixtures.
+- Checked by hand that dates, GPAs and metrics are not redacted.
+
+No live model call, real key or real resume was used.
+
+**Still open.**
+- Teammate review.
+- A live-key browser run of the manual acceptance steps.
+- QA execution records on #70 and #71.
+- Ahmad's own hours and reflection.

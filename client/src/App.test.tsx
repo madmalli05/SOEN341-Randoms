@@ -33,7 +33,8 @@ it("renders profile and resume sections", async () => {
 
 it("shows saved resume versions and submits replacement through the version endpoint", async () => {
   render(<App />);
-  expect(await screen.findByText("resume-v2.pdf")).toBeInTheDocument();
+  // The AI feedback picker (US-13) also lists the file name, so look in the resume library entry.
+  expect(await screen.findByText("resume-v2.pdf", { selector: "strong" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute("href", "/api/resumes/resume-1/versions/version-2/content");
   expect(screen.getByRole("link", { name: "View PDF" })).toHaveAttribute("href", "/api/resumes/resume-1/versions/version-2/content?view=1");
   expect(screen.getByText("2 saved versions")).toBeInTheDocument();
