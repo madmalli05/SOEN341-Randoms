@@ -62,7 +62,7 @@ export const notifyStatusChanged = (executor: Executor, statusEventId: string) =
 
 type Row = {
   id: string; type: NotificationType; title: string; body: string;
-  applicationId: string | null; jobId: string | null; createdAt: Date; readAt: Date | null;
+  applicationId: string | null; jobId: string | null; createdAt: string; read: boolean;
 };
 const toRecord = (row: Row): NotificationRecord => ({
   id: row.id,
@@ -72,7 +72,7 @@ const toRecord = (row: Row): NotificationRecord => ({
   ...(row.applicationId ? { applicationId: row.applicationId } : {}),
   ...(row.jobId ? { jobId: row.jobId } : {}),
   createdAt: iso(row.createdAt),
-  read: row.readAt !== null
+  read: row.read
 });
 
 // Visible = the recipient's own, not dismissed, not expired at $2 (now). A deadline reminder also stays visible
@@ -82,7 +82,9 @@ const VISIBLE = `n."recipientId" = $1 AND n."dismissedAt" IS NULL
   AND (n.type <> 'deadline_reminder' OR (
     COALESCE(pref."deadlineReminders", true)
     AND EXISTS (SELECT 1 FROM "JobReminder" r JOIN "Job" j ON j.id = r."jobId"
-      WHERE r."userId" = n."recipientId" AND r."jobId" = n."jobId" AND j.status = 'active')
+      WHERE r."userId" = n."recipientId" AND r."jobId" = n."jobId" AND j.status = 'active'
+        -- only the reminder for the posting's current deadline (a changed deadline gets a new reminder)
+        AND n."eventKey" = 'deadline:' || j.id || ':' || to_char(j.deadline, 'YYYY-MM-DD'))
     AND NOT EXISTS (SELECT 1 FROM "Application" a WHERE a."jobId" = n."jobId" AND a."candidateId" = n."recipientId")))`;
 const FROM = `"Notification" n LEFT JOIN "NotificationPreference" pref ON pref."userId" = n."recipientId"`;
 
@@ -133,13 +135,19 @@ export class NotificationRepository {
     );
   }
 
-  async list(userId: string, now: Date, options: { unreadOnly?: boolean } = {}) {
+  /** `today` (Montreal date) picks the reminder title, so it reads "today" on the deadline day. */
+  async list(userId: string, now: Date, today: string, options: { unreadOnly?: boolean } = {}) {
     const unread = options.unreadOnly ? `AND n."readAt" IS NULL` : "";
     const [rows, count] = await Promise.all([
       this.db.query<Row>(
-        `SELECT n.id, n.type, n.title, n.body, n."applicationId", n."jobId", n."createdAt", n."readAt"
-         FROM ${FROM} WHERE ${VISIBLE} ${unread} ORDER BY n."createdAt" DESC, n.id LIMIT ${NOTIFICATION_PAGE_SIZE}`,
-        [userId, now]
+        `SELECT n.id, n.type,
+           CASE WHEN n.type <> 'deadline_reminder' THEN n.title
+             WHEN rj.deadline = $3::date THEN 'Applications close today' ELSE 'Application deadline tomorrow' END AS title,
+           n.body, n."applicationId", n."jobId", n."readAt" IS NOT NULL AS read,
+           to_char(n."createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "createdAt"
+         FROM ${FROM} LEFT JOIN "Job" rj ON rj.id = n."jobId"
+         WHERE ${VISIBLE} ${unread} ORDER BY n."createdAt" DESC, n.id LIMIT ${NOTIFICATION_PAGE_SIZE}`,
+        [userId, now, today]
       ),
       this.unreadCount(userId, now)
     ]);

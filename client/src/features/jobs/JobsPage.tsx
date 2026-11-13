@@ -41,14 +41,17 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
     return () => { current = false; };
   }, [job?.id, job?.deadline]);
 
+  const shownJobId = useRef<string | null>(null);
+  shownJobId.current = job?.id ?? null;
   const toggleReminder = async () => {
     if (!job) return;
+    const jobId = job.id, enable = !reminder;
     setReminderError("");
     try {
-      await notificationsApi.setReminder(job.id, !reminder);
-      setReminder(!reminder);
+      await notificationsApi.setReminder(jobId, enable);
+      if (shownJobId.current === jobId) setReminder(enable); // ignore replies for a job the user already left
     } catch (problem) {
-      setReminderError(problem instanceof Error ? problem.message : "Could not update the reminder.");
+      if (shownJobId.current === jobId) setReminderError(problem instanceof Error ? problem.message : "Could not update the reminder.");
     }
   };
 

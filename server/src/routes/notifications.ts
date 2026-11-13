@@ -31,7 +31,7 @@ export const createNotificationsRouter = (db: Database, jobs: JobRepository) => 
     const { account } = response.locals;
     if (account.role === "job_seeker") await notifications.evaluateDeadlineReminders(account.id, jobs.today());
     response.set("Cache-Control", "private, no-store");
-    response.json(await notifications.list(account.id, jobs.clock(), { unreadOnly: parsed.data.filter === "unread" }));
+    response.json(await notifications.list(account.id, jobs.clock(), jobs.today(), { unreadOnly: parsed.data.filter === "unread" }));
   });
 
   router.get("/notifications/unread-count", async (_request, response) => {
