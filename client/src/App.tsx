@@ -8,12 +8,13 @@ const RecruiterDashboard = lazy(() => import("./features/recruiter/RecruiterDash
 export { ProfilePage } from "./features/profile/ProfilePage";
 
 export type FeaturePages = {
+  analytics?: ComponentType;
   jobs?: ComponentType<{ onApply?: (jobId: string) => void }>;
   applications?: ComponentType<{ jobId?: string }>;
   recruiter?: ComponentType<{ role: UserRole; companyName?: string }>;
 };
-type Page = "profile" | "jobs" | "applications" | "recruiter";
-const labels: Record<Page, string> = { profile: "Profile & resumes", jobs: "Jobs", applications: "My applications", recruiter: "Recruiter dashboard" };
+type Page = "profile" | "jobs" | "applications" | "recruiter" | "analytics";
+const labels: Record<Page, string> = { analytics: "Analytics", profile: "Profile & resumes", jobs: "Jobs", applications: "My applications", recruiter: "Recruiter dashboard" };
 
 class FeatureBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -98,7 +99,7 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
 
   if (loading) return <main><p role="status">Loading your account…</p></main>;
   if (user) {
-    const allowed: Page[] = user.role === "recruiter" ? ["recruiter"] : ["profile", "jobs", "applications"];
+    const allowed: Page[] = user.role === "recruiter" ? ["recruiter"] : ["profile", "jobs", "applications", "analytics"];
     const activePage = allowed.includes(page) ? page : allowed[0];
     const Feature = activePage === "profile" ? ProfilePage : activePage === "recruiter" ? null : pages[activePage];
     return <>
