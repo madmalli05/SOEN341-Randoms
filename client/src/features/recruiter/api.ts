@@ -16,6 +16,8 @@ export type JobPosting = {
   deadline?: string;
   /** False when the posting is closed or its deadline has passed. */
   acceptingApplications: boolean;
+  /** Applicants per current status (#94). */
+  statusCounts?: Record<ApplicationStatus, number>;
   createdAt: string;
   updatedAt: string;
   applicantCount: number;
@@ -25,10 +27,15 @@ export type Applicant = {
   id: string;
   candidate: { fullName: string; location?: string };
   resume: { id: string; versionId: string; originalName: string };
+  coverLetter?: string;
   status: ApplicationStatus;
   submittedAt: string;
   history: StatusHistoryEntry[];
 };
+
+/** #94 applicant filters; dates are Montreal calendar days (YYYY-MM-DD), inclusive. */
+export type ApplicantFilters = { status: ApplicationStatus | ""; from: string; to: string };
+export const noApplicantFilters: ApplicantFilters = { status: "", from: "", to: "" };
 
 export const resumeContentUrl = (resume: Applicant["resume"]) =>
   `/api/resumes/${encodeURIComponent(resume.id)}/versions/${encodeURIComponent(resume.versionId)}/content`;
@@ -60,8 +67,11 @@ export const recruiterApi = {
     }).then(response => parse<JobPosting>(response)),
   deleteJob: (id: string) =>
     fetch(`/api/recruiter/jobs/${encodeURIComponent(id)}`, { method: "DELETE" }).then(response => parse<void>(response)),
-  listApplicants: (jobId: string) =>
-    fetch(`/api/recruiter/jobs/${encodeURIComponent(jobId)}/applications`).then(response => parse<Applicant[]>(response)),
+  listApplicants: (jobId: string, filters: ApplicantFilters = noApplicantFilters) => {
+    const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString();
+    return fetch(`/api/recruiter/jobs/${encodeURIComponent(jobId)}/applications${query ? `?${query}` : ""}`)
+      .then(response => parse<Applicant[]>(response));
+  },
   updateApplicationStatus: (id: string, status: ApplicationStatus) =>
     fetch(`/api/applications/${encodeURIComponent(id)}/status`, {
       method: "PATCH",

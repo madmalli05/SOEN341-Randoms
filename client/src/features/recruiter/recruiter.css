@@ -284,3 +284,10 @@
   .recruiter-toast { top: 12px; right: 16px; }
 }
 .recruiter-status.deadline-passed { background: #fdecea; color: #8a1c13; }
+.recruiter-status-counts { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 8px 0 0; font-size: 0.85rem; }
+.recruiter-status-counts li { padding: 2px 8px; border-radius: 999px; background: #eef3ef; }
+.recruiter-applicant-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
+.recruiter-applicant-filters label { flex: 1 1 140px; margin: 0; }
+.recruiter-applicant-filters button { width: auto; padding: 10px 14px; }
+.recruiter-applicant-filters small { flex-basis: 100%; }
+.recruiter-cover-letter { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { RecruiterDashboard } from "./RecruiterDashboard";
 import { recruiterApi, type Applicant, type JobPosting } from "./api";
@@ -14,6 +14,7 @@ jest.mock("./api", () => ({
     updateApplicationStatus: jest.fn()
   },
   formatDeadline: (date: string) => `deadline ${date}`,
+  noApplicantFilters: { status: "", from: "", to: "" },
   resumeContentUrl: (resume: { id: string; versionId: string }) =>
     `/api/resumes/${encodeURIComponent(resume.id)}/versions/${encodeURIComponent(resume.versionId)}/content`
 }));
@@ -279,6 +280,67 @@ it("explains that postings with applicants are closed, not deleted", async () =>
   expect(screen.queryByText(/All applicant history for this job will be lost/)).not.toBeInTheDocument();
 });
 
+// Sprint 3 #94: dashboard counts, applicant filters and submitted details.
+it("shows per-status counts on each posting", async () => {
+  jest.mocked(recruiterApi.listJobs).mockResolvedValue([{ ...activePosting, applicantCount: 3, statusCounts: { Applied: 1, "Under Review": 0, Interview: 2, Offered: 0, Rejected: 0 } }]);
+  render(<RecruiterDashboard role="recruiter" companyName="Example Labs" />);
+  const counts = await screen.findByRole("list", { name: "Applicants by status for Software Engineer" });
+  expect(counts).toHaveTextContent("Applied: 1");
+  expect(counts).toHaveTextContent("Interview: 2");
+  expect(counts).not.toHaveTextContent("Offered");
+});
+
+it("combines status and date filters, shows a filtered empty state and clears filters", async () => {
+  render(<RecruiterDashboard role="recruiter" companyName="Example Labs" />);
+  await screen.findByRole("heading", { name: "Software Engineer" });
+  fireEvent.click(screen.getByRole("button", { name: "View applicants" }));
+  await screen.findByText("Candidate Tester");
+  expect(recruiterApi.listApplicants).toHaveBeenLastCalledWith("job-1", { status: "", from: "", to: "" });
+
+  jest.mocked(recruiterApi.listApplicants).mockResolvedValue([]);
+  const filters = screen.getByRole("form", { name: "Filter applicants" });
+  fireEvent.change(within(filters).getByLabelText("Status"), { target: { value: "Interview" } });
+  fireEvent.change(within(filters).getByLabelText("Submitted from"), { target: { value: "2026-10-01" } });
+  await waitFor(() => expect(recruiterApi.listApplicants).toHaveBeenLastCalledWith("job-1", { status: "Interview", from: "2026-10-01", to: "" }));
+  expect(await screen.findByRole("heading", { name: "No applicants match these filters" })).toBeInTheDocument();
+
+  jest.mocked(recruiterApi.listApplicants).mockResolvedValue([applicant]);
+  fireEvent.click(within(filters).getByRole("button", { name: "Clear filters" }));
+  await waitFor(() => expect(recruiterApi.listApplicants).toHaveBeenLastCalledWith("job-1", { status: "", from: "", to: "" }));
+  expect(await screen.findByText("Candidate Tester")).toBeInTheDocument();
+});
+
+it("ignores a slow response for filters that were already changed", async () => {
+  let resolveSlow: (value: Applicant[]) => void = () => undefined;
+  render(<RecruiterDashboard role="recruiter" companyName="Example Labs" />);
+  await screen.findByRole("heading", { name: "Software Engineer" });
+  fireEvent.click(screen.getByRole("button", { name: "View applicants" }));
+  await screen.findByText("Candidate Tester");
+  jest.mocked(recruiterApi.listApplicants)
+    .mockImplementationOnce(() => new Promise(resolve => { resolveSlow = resolve; }))
+    .mockResolvedValueOnce([{ ...applicant, id: "application-2", candidate: { fullName: "Fresh Result" } }]);
+  const filters = screen.getByRole("form", { name: "Filter applicants" });
+  fireEvent.change(within(filters).getByLabelText("Status"), { target: { value: "Applied" } });
+  fireEvent.change(within(filters).getByLabelText("Status"), { target: { value: "Offered" } });
+  expect(await screen.findByText("Fresh Result")).toBeInTheDocument();
+  await act(async () => { resolveSlow([{ ...applicant, candidate: { fullName: "Stale Result" } }]); });
+  expect(screen.queryByText("Stale Result")).not.toBeInTheDocument();
+});
+
+it("shows the cover letter and drops an applicant that leaves the active status filter", async () => {
+  jest.mocked(recruiterApi.listApplicants).mockResolvedValue([{ ...applicant, coverLetter: "I enjoy building reliable APIs." }]);
+  jest.mocked(recruiterApi.updateApplicationStatus).mockResolvedValue({ status: "Interview", history: applicant.history });
+  render(<RecruiterDashboard role="recruiter" companyName="Example Labs" />);
+  await screen.findByRole("heading", { name: "Software Engineer" });
+  fireEvent.click(screen.getByRole("button", { name: "View applicants" }));
+  expect(await screen.findByText("I enjoy building reliable APIs.")).toBeInTheDocument();
+  fireEvent.change(within(screen.getByRole("form", { name: "Filter applicants" })).getByLabelText("Status"), { target: { value: "Under Review" } });
+  await waitFor(() => expect(recruiterApi.listApplicants).toHaveBeenLastCalledWith("job-1", { status: "Under Review", from: "", to: "" }));
+  await screen.findByText("Candidate Tester");
+  fireEvent.change(screen.getByLabelText("Status for Candidate Tester"), { target: { value: "Interview" } });
+  await waitFor(() => expect(screen.queryByText("Candidate Tester")).not.toBeInTheDocument());
+});
+
 it("lets a recruiter edit other fields of a posting whose deadline already passed", async () => {
   const expired = { ...activePosting, deadline: "2026-01-01", acceptingApplications: false };
   jest.mocked(recruiterApi.listJobs).mockResolvedValue([expired]);
@@ -294,4 +356,23 @@ it("lets a recruiter edit other fields of a posting whose deadline already passe
   fireEvent.change(screen.getByLabelText("Job title"), { target: { value: "Renamed" } });
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
   await waitFor(() => expect(recruiterApi.updateJob).toHaveBeenCalledWith("job-1", expect.objectContaining({ title: "Renamed", deadline: "2026-01-01" })));
+});
+
+it("does not apply a slow status change to the list of a posting opened meanwhile", async () => {
+  const second = { ...activePosting, id: "job-2", title: "Data Analyst" };
+  jest.mocked(recruiterApi.listJobs).mockResolvedValue([activePosting, second]);
+  let finish: (value: { status: "Interview"; history: Applicant["history"] }) => void = () => undefined;
+  jest.mocked(recruiterApi.updateApplicationStatus).mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+  render(<RecruiterDashboard role="recruiter" companyName="Example Labs" />);
+  await screen.findByRole("heading", { name: "Data Analyst" });
+  fireEvent.click(screen.getAllByRole("button", { name: "View applicants" })[0]);
+  fireEvent.change(within(await screen.findByRole("form", { name: "Filter applicants" })).getByLabelText("Status"), { target: { value: "Under Review" } });
+  await screen.findByText("Candidate Tester");
+  fireEvent.change(screen.getByLabelText("Status for Candidate Tester"), { target: { value: "Interview" } });
+
+  jest.mocked(recruiterApi.listApplicants).mockResolvedValue([{ ...applicant, id: "application-9", candidate: { fullName: "Other Candidate" }, status: "Applied" }]);
+  fireEvent.click(screen.getAllByRole("button", { name: "View applicants" })[1]);
+  expect(await screen.findByText("Other Candidate")).toBeInTheDocument();
+  await act(async () => { finish({ status: "Interview", history: applicant.history }); });
+  expect(screen.getByText("Other Candidate")).toBeInTheDocument();
 });

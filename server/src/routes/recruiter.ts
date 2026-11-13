@@ -1,5 +1,6 @@
 import { Router, type RequestHandler } from "express";
 import { z } from "zod";
+import { APPLICATION_STATUSES } from "../repositories/applications.js";
 import type { ApplicationTracking } from "../repositories/applicationTracking.js";
 import type { JobInput, JobRepository, JobUpdate } from "../repositories/jobs.js";
 
@@ -67,6 +68,12 @@ const patchSchema = z.object({
   status: z.enum(["active", "closed"]).optional()
 }).strict().refine(value => Object.keys(value).length > 0, "Provide at least one field to update.");
 
+const applicantFilters = z.object({
+  status: z.enum(APPLICATION_STATUSES).optional(),
+  from: fields.deadline.optional(),
+  to: fields.deadline.optional()
+}).strict().refine(value => !value.from || !value.to || value.from <= value.to);
+
 const publicJob = ({ ownerId: _ownerId, ...job }: Awaited<ReturnType<JobRepository["create"]>>) => job;
 
 const recruiterOnly: RequestHandler = (_request, response, next) => {
@@ -83,12 +90,11 @@ export const createRecruiterRouter = (jobs: JobRepository, applications: Applica
 
   router.get("/jobs", async (_request, response) => {
     const ownerId = response.locals.account.id;
-    const ownedJobs = await jobs.listForOwner(ownerId);
-    const result = await Promise.all(ownedJobs.map(async job => ({
-      ...publicJob(job),
-      applicantCount: (await applications.listForJob(job.id, ownerId)).length
-    })));
-    response.json(result);
+    const [ownedJobs, countsFor] = await Promise.all([jobs.listForOwner(ownerId), applications.statusCountsForOwner(ownerId)]);
+    response.json(ownedJobs.map(job => {
+      const statusCounts = countsFor(job.id);
+      return { ...publicJob(job), applicantCount: Object.values(statusCounts).reduce((sum, count) => sum + count, 0), statusCounts };
+    }));
   });
 
   router.post("/jobs", async (request, response) => {
@@ -105,7 +111,7 @@ export const createRecruiterRouter = (jobs: JobRepository, applications: Applica
     }
     const input: JobInput = { ...parsed.data, companyName };
     const job = await jobs.create(response.locals.account.id, input);
-    response.status(201).json({ ...publicJob(job), applicantCount: 0 });
+    response.status(201).json({ ...publicJob(job), applicantCount: 0, statusCounts: Object.fromEntries(APPLICATION_STATUSES.map(status => [status, 0])) });
   });
 
   router.patch("/jobs/:jobId", async (request, response) => {
@@ -134,9 +140,11 @@ export const createRecruiterRouter = (jobs: JobRepository, applications: Applica
       response.status(404).json({ error: "Job posting not found." });
       return;
     }
+    const statusCounts = (await applications.statusCountsForOwner(ownerId))(updated.id);
     response.json({
       ...publicJob(updated),
-      applicantCount: (await applications.listForJob(updated.id, ownerId)).length
+      applicantCount: Object.values(statusCounts).reduce((sum, count) => sum + count, 0),
+      statusCounts
     });
   });
 
@@ -165,7 +173,12 @@ export const createRecruiterRouter = (jobs: JobRepository, applications: Applica
       response.status(404).json({ error: "Job posting not found." });
       return;
     }
-    response.json(await applications.listForJob(jobId, ownerId));
+    const filters = applicantFilters.safeParse(request.query);
+    if (!filters.success) {
+      response.status(400).json({ error: `Filter by status (${APPLICATION_STATUSES.join(", ")}) and/or submitted dates from/to as YYYY-MM-DD, with from on or before to.` });
+      return;
+    }
+    response.json(await applications.listForJob(jobId, ownerId, filters.data));
   });
 
   return router;
