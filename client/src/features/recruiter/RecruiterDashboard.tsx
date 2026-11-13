@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEventHandler } from "react";
 import type { UserRole } from "../../api";
-import { APPLICATION_STATUSES, recruiterApi, resumeContentUrl, type Applicant, type ApplicationStatus, type JobInput, type JobPosting } from "./api";
+import { APPLICATION_STATUSES, formatDeadline, recruiterApi, resumeContentUrl, type Applicant, type ApplicationStatus, type JobInput, type JobPosting } from "./api";
 // @ts-ignore CSS is bundled by the build system
 import "./recruiter.css";
 
@@ -9,8 +9,13 @@ const emptyJob: JobInput = {
   description: "",
   location: "",
   category: "",
-  workplaceType: "Remote"
+  workplaceType: "Remote",
+  deadline: ""
 };
+
+/** Today's date in Montreal, the time zone deadlines are defined in (#91). */
+const montrealToday = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
 const categories = ["Technology", "Engineering", "Design", "Marketing", "Sales", "Operations"];
 const isWorkplaceType = (value: string): value is JobInput["workplaceType"] =>
@@ -89,8 +94,10 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
     setError("");
     setNotice("");
     try {
+      // Postings created before Sprint 3 may have no deadline; only send one when the recruiter set it.
+      const { deadline, ...rest } = job;
       const saved = editingId
-        ? await recruiterApi.updateJob(editingId, job)
+        ? await recruiterApi.updateJob(editingId, deadline ? job : rest)
         : await recruiterApi.createJob(job);
       setJobs(current => editingId
         ? current.map(item => item.id === saved.id ? { ...saved, applicantCount: item.applicantCount } : item)
@@ -110,7 +117,8 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
       description: posting.description,
       location: posting.location,
       category: posting.category,
-      workplaceType: posting.workplaceType
+      workplaceType: posting.workplaceType,
+      deadline: posting.deadline ?? ""
     });
     setEditingId(posting.id);
     setNotice("");
@@ -245,9 +253,14 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
                     <h3>{posting.title}</h3>
                     <p>{posting.companyName} · {posting.location}</p>
                     <p className="recruiter-posting-meta">{posting.category} · {posting.workplaceType}</p>
-                    <p className="recruiter-posted-date">Posted {new Date(posting.createdAt).toLocaleDateString()}</p>
+                    <p className="recruiter-posted-date">
+                      Posted {new Date(posting.createdAt).toLocaleDateString()}
+                      {posting.deadline && <> · Apply by {formatDeadline(posting.deadline)}</>}
+                    </p>
                     <div className="recruiter-badges">
                       <span className={`recruiter-status ${posting.status}`}>{posting.status === "active" ? "Active" : "Closed"}</span>
+                      {posting.status === "active" && !posting.acceptingApplications &&
+                        <span className="recruiter-status deadline-passed">Deadline passed</span>}
                       <span className="recruiter-applicant-count">{posting.applicantCount} {posting.applicantCount === 1 ? "applicant" : "applicants"}</span>
                     </div>
                   </div>
@@ -342,7 +355,7 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
           <section className="card recruiter-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="recruiter-delete-heading">
             <h2 id="recruiter-delete-heading">Delete job posting?</h2>
             <p className="recruiter-confirm-text">
-              Are you sure you want to permanently delete <strong>"{deletingPosting.title}"</strong>? All applicant history for this job will be lost.
+              Are you sure you want to permanently delete <strong>"{deletingPosting.title}"</strong>? This cannot be undone. Postings that already have applicants cannot be deleted; close them instead so their applications are kept.
             </p>
             {error && <p className="message error" role="alert">{error}</p>}
             <div className="recruiter-confirm-actions">
@@ -397,6 +410,10 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
                     <option value="Hybrid">Hybrid</option>
                     <option value="On-site">On-site</option>
                   </select>
+                </label>
+                <label>Application deadline
+                  <input type="date" required={!editingId || Boolean(job.deadline)} min={montrealToday()} value={job.deadline} onChange={event => setJob({ ...job, deadline: event.target.value })} />
+                  <small className="recruiter-field-hint">Applications close at the end of this day, Montreal time.</small>
                 </label>
                 <label>Category
                   <select required value={job.category} onChange={event => setJob({ ...job, category: event.target.value })}>

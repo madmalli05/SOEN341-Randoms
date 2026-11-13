@@ -2,7 +2,12 @@ export type Job = {
   id: string; title: string; companyName: string; location: string; category: string;
   description: string; status: "active" | "closed"; createdAt: string; updatedAt: string;
   workplaceType?: string;
+  /** Last day to apply (YYYY-MM-DD, Montreal time), when the posting has one. */
+  deadline?: string;
 };
+
+export const formatDeadline = (date: string) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString(undefined, { timeZone: "UTC", dateStyle: "medium" });
 export type Filters = { keyword: string; location: string; category: string };
 export type JobResults = { jobs: Job[]; pagination: { page: number; limit: number; total: number; totalPages: number } };
 async function read<T>(url: string, signal: AbortSignal): Promise<T> {
