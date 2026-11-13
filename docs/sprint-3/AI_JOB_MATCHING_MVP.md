@@ -8,7 +8,7 @@ A signed-in job seeker selects an active job, chooses an owned resume, and opts 
 
 Endpoint: POST /api/jobs/:jobId/match-suggestions
 Body: { "resumeId": "<owned resume UUID>", "consent": true }
-Server-only settings: GEMINI_API_KEY; optional GEMINI_MODEL (defaults to gemini-2.5-flash). Both are listed, empty, in .env.example. Without a key the endpoint returns 503 with a recoverable message and never contacts the provider.
+Server-only settings: GEMINI_API_KEY; optional GEMINI_MODEL (defaults to gemini-flash-lite-latest, an alias Google keeps current; gemini-2.5-flash is no longer offered to new keys). Both are listed, empty, in .env.example. Without a key the endpoint returns 503 with a recoverable message and never contacts the provider.
 
 Responses: 200 suggestions; 400 missing consent, resume choice or saved skills; 401 not signed in; 403 recruiter; 404 unknown/closed job or a resume the user does not own; 429 provider busy; 502 provider timeout, credential, availability or invalid-output failure; 503 provider not configured.
 

@@ -98,7 +98,11 @@ The per-user limit is 5 provider calls per rolling hour. Refused requests don't 
 
 **Settings** (shared with #92 and already in `.env.example`):
 - `GEMINI_API_KEY` — server only;
-- `GEMINI_MODEL` — optional; the default is `gemini-2.5-flash`.
+- `GEMINI_MODEL` — optional; the default is `gemini-flash-lite-latest`, an alias Google keeps current. Two things found with a new free key on 2026-11-13:
+  - pinned models get retired: `gemini-2.5-flash` returned 404;
+  - the larger "flash" models were overloaded (503 or no reply within 30 s) while "flash-lite" answered in 1–3 s.
+
+  Set `GEMINI_MODEL=gemini-flash-latest` for the larger model when it's available.
 
 No billing is needed: a free-tier key from Google AI Studio is enough for the demo. CI leaves the key empty, so CI never calls the provider.
 
@@ -106,7 +110,7 @@ No billing is needed: a free-tier key from Google AI Studio is enough for the de
 
 The test fixtures are synthetic: `server/test/fixtures/synthetic-resume.pdf` and `.docx`. `make-resume-fixtures.cjs`, in the same folder, regenerates them.
 
-**Server** — `server/test/resume-feedback.test.ts`, 29 tests:
+**Server** — `server/test/resume-feedback.test.ts`, 32 tests:
 - Text extraction from the PDF and the DOCX.
 - Redaction:
   - every contact detail in both fixtures is removed;
@@ -117,7 +121,11 @@ The test fixtures are synthetic: `server/test/fixtures/synthetic-resume.pdf` and
 - The adapter:
   - only the redacted text and role are in the prompt;
   - invented evidence, unknown sections, extra fields, empty replies and too many items are rejected;
-  - the provider is never called without a key.
+  - the provider is never called without a key;
+  - Google's 503 "high demand" counts as busy, and only status codes are logged;
+  - multi-part replies are joined and "thought" parts skipped;
+  - the default model and `GEMINI_MODEL` override work.
+- Test setup removes any `GEMINI_API_KEY` from `.env`, so tests can never call Google with a developer's real key.
 - The routes:
   - preview first, then exactly the previewed text is sent (AT-US13-1);
   - the name saved on the profile is also removed;
@@ -153,4 +161,10 @@ Use a synthetic job-seeker account and the synthetic fixture resume.
 4. Remove `GEMINI_API_KEY` and restart the server. Verify a "not configured" message, and that the profile and resumes still work.
 5. Upload an image-only PDF and verify the "couldn't read the text" message.
 
-**Not yet run:** steps 1–2 against the live Gemini API need a real test key. Without a key, only the preview, consent gating and the "not configured" error can be checked in the browser.
+**Live run, 2026-11-13** (free AI Studio key, synthetic PDF, target role "Junior web developer", `gemini-flash-lite-latest`):
+- Steps 1 and 2 passed. The preview removed all six kinds of contact detail.
+- The reply had 2 strengths and 3 improvements (Experience, Projects, Summary). Every quote matched the resume, and the Summary item referred to the target role.
+- The server log held only status codes.
+- Before the model fix, the same key got 404 for `gemini-2.5-flash` (retired for new users) and 503 "high demand" for `gemini-flash-latest`. The app showed "busy right now" for the 503.
+
+Steps 3–5 are covered by automated tests but were not repeated by hand with the live key.
