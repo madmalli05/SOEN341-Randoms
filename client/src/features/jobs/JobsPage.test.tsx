@@ -92,6 +92,7 @@ it("shows the deadline and toggles a deadline reminder for the selected job", as
   fetchMock.mockImplementation((url: string, init?: RequestInit) => {
     if (url.startsWith("/api/jobs?")) return reply(result([withDeadline]));
     if (url === "/api/jobs/job%2Fone") return reply(withDeadline);
+    if (url === "/api/resumes") return reply([]); // requested by the #92 AI-suggestions panel once both features are merged
     if (url === "/api/jobs/job%2Fone/reminder") {
       if (init?.method === "PUT") { enabled = true; return reply({ enabled, deadline: "2026-11-20" }); }
       if (init?.method === "DELETE") { enabled = false; return Promise.resolve({ ok: true, status: 204, json: async () => ({}) } as Response); }
