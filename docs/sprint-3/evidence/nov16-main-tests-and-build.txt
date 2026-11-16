@@ -1,0 +1,589 @@
+PS C:\Users\David Ungureanu> cd "$HOME\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms"
+PS C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms> cd ~/Desktop/School/"zFall 2026"/"SOEN 341"/SOEN341-Randoms
+PS C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms> git checkout main
+>> git pull
+Switched to branch 'main'
+Your branch is behind 'origin/main' by 25 commits, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+remote: Enumerating objects: 757, done.
+remote: Counting objects: 100% (586/586), done.
+remote: Compressing objects: 100% (288/288), done.
+remote: Total 757 (delta 376), reused 443 (delta 291), pack-reused 171 (from 1)
+Receiving objects: 100% (757/757), 1020.21 KiB | 15.23 MiB/s, done.
+Resolving deltas: 100% (456/456), completed with 53 local objects.
+From https://github.com/madmalli05/SOEN341-Randoms
+   da0257c..e971c6b  main       -> origin/main
+ * [new branch]      codex/amal-sprint2-contribution -> origin/codex/amal-sprint2-contribution
+ * [new branch]      codex/issue-96-application-analytics -> origin/codex/issue-96-application-analytics
+   2f748c7..b99d4bd  docs/issue-45-final-integration -> origin/docs/issue-45-final-integration
+ * [new branch]      docs/issue-94-maliheh-sprint-3-ai-log -> origin/docs/issue-94-maliheh-sprint-3-ai-log
+ * [new branch]      docs/issue-97-sprint3-integration -> origin/docs/issue-97-sprint3-integration
+ * [new branch]      docs/sprint-2-hours-update -> origin/docs/sprint-2-hours-update
+ * [new branch]      docs/sprint2-final-deliverables -> origin/docs/sprint2-final-deliverables
+ * [new branch]      feat/issue-92-ai-job-matching -> origin/feat/issue-92-ai-job-matching
+ * [new branch]      feature/issue-91-posting-lifecycle -> origin/feature/issue-91-posting-lifecycle
+ * [new branch]      feature/issue-93-notifications -> origin/feature/issue-93-notifications
+ * [new branch]      feature/issue-94-applicant-review -> origin/feature/issue-94-applicant-review
+ * [new branch]      sprint4/us13-ai-resume-feedback -> origin/sprint4/us13-ai-resume-feedback
+ * [new branch]      sprint4/us13-live-gemini-fix -> origin/sprint4/us13-live-gemini-fix
+ * [new branch]      test/issue-95-sprint3-ci-acceptance -> origin/test/issue-95-sprint3-ci-acceptance
+Enumerating objects: 1845, done.
+Counting objects: 100% (1845/1845), done.
+Delta compression using up to 12 threads
+Compressing objects: 100% (802/802), done.
+Writing objects: 100% (1845/1845), done.
+Total 1845 (delta 1122), reused 1687 (delta 995), pack-reused 0 (from 0)
+Updating a83e607..e971c6b
+Fast-forward
+ .env.example                                       |   5 +
+ .github/workflows/ci.yml                           |  59 ++-
+ .gitignore                                         |   3 +
+ AI_COLLABORATION.md                                |   2 +
+ AI_Log/Ahmad_Malli/Sprint_2_AI_Log.md              | 128 +++--
+ AI_Log/Ahmad_Malli/Sprint_2_AI_Log.pdf             | Bin 6575 -> 30059 bytes
+ AI_Log/Ahmad_Malli/Sprint_3_AI_Log.md              |  89 ++++
+ AI_Log/Amal_Farhane/Sprint_3_AI_Log.md             |  39 ++
+ AI_Log/Amal_Farhane/Sprint_3_AI_Log.pdf            | Bin 0 -> 40565 bytes
+ AI_Log/David_Ungureanu/Sprint_2_AI_Log.md          | 272 ++++++++++
+ AI_Log/David_Ungureanu/Sprint_2_AI_Log.pdf         | Bin 0 -> 111622 bytes
+ AI_Log/Maliheh_Sharafi/Sprint_2_AI_Log.md          | 553 +++++++++++++++++++++
+ AI_Log/Maliheh_Sharafi/Sprint_2_AI_Log.pdf         | Bin 0 -> 230926 bytes
+ AI_Log/Maliheh_Sharafi/Sprint_3_AI_Log.md          | 148 ++++++
+ AI_Log/Maliheh_Sharafi/Sprint_3_AI_Log.pdf         | Bin 0 -> 163003 bytes
+ AI_Log/Tudor_Mafteuta/Sprint_2_AI_Log.md           |  68 +++
+ AI_Log/Tudor_Mafteuta/Sprint_2_AI_Log.pdf          | 114 +++--
+ AI_Log/Tudor_Mafteuta/Sprint_3_AI_Log.md           | 371 ++++++++++++++
+ AI_Log/Tudor_Mafteuta/Sprint_3_AI_Log.pdf          | 221 ++++++++
+ CHANGELOG.md                                       |  10 +
+ README.md                                          |  41 +-
+ client/src/App.test.tsx                            |   3 +-
+ client/src/App.tsx                                 | 170 +++++--
+ client/src/ApplyNavigation.test.tsx                |  71 +++
+ client/src/Auth.test.tsx                           |  45 +-
+ client/src/Navigation.test.tsx                     |  52 +-
+ client/src/api.ts                                  |   6 +-
+ client/src/featurePages.tsx                        |   8 +-
+ .../src/features/analytics/AnalyticsPage.test.tsx  |  80 +++
+ client/src/features/analytics/AnalyticsPage.tsx    |  85 ++++
+ client/src/features/analytics/analytics.css        |  33 ++
+ client/src/features/analytics/api.ts               |  14 +
+ client/src/features/jobs/JobsPage.test.tsx         |  34 ++
+ client/src/features/jobs/JobsPage.tsx              | 100 +++-
+ client/src/features/jobs/MatchSuggestions.test.tsx |  93 ++++
+ client/src/features/jobs/jobs.css                  |  12 +
+ client/src/features/jobs/jobsApi.ts                |  22 +-
+ .../notifications/NotificationsPage.test.tsx       | 115 +++++
+ .../features/notifications/NotificationsPage.tsx   | 100 ++++
+ client/src/features/notifications/api.ts           |  43 ++
+ .../src/features/notifications/notifications.css   |  19 +
+ client/src/features/profile/ProfilePage.tsx        |   2 +
+ .../src/features/profile/ResumeFeedback.test.tsx   | 122 +++++
+ client/src/features/profile/ResumeFeedback.tsx     | 120 +++++
+ client/src/features/profile/feedbackApi.ts         |  43 ++
+ client/src/features/profile/resumeFeedback.css     |  21 +
+ .../features/recruiter/RecruiterDashboard.test.tsx | 378 ++++++++++++++
+ .../src/features/recruiter/RecruiterDashboard.tsx  | 501 +++++++++++++++++++
+ client/src/features/recruiter/api.ts               |  81 +++
+ client/src/features/recruiter/recruiter.css        | 293 +++++++++++
+ client/src/styles.css                              |  18 +
+ docs/contributions/Ahmad_Malli_Sprint2.md          |  17 +
+ docs/contributions/Ahmad_Malli_Sprint3.md          |  10 +
+ docs/contributions/Amal_Farhane_Sprint2.md         |   9 +
+ docs/contributions/Amal_Farhane_Sprint3.md         |   9 +
+ docs/contributions/CONTRIBUTION_LOG.md             |  18 +
+ docs/contributions/David_Ungureanu_Sprint2.md      |  41 ++
+ docs/contributions/Haroune_Youcef_Sprint2.md       |   2 +-
+ docs/contributions/Maliheh_Sharafi_Sprint2.md      |  14 +
+ .../Soudabeh_Zabihi-Torbati_Sprint2.md             |  12 +
+ docs/contributions/Tudor_Mafteuta_Sprint2.md       |   8 +-
+ docs/decisions/DECISION_LOG.md                     |   2 +-
+ docs/decisions/proposals/D-003-ai-job-matching.md  |  15 +
+ docs/lab-2/RUN_AND_DEMO.md                         |  98 ++--
+ docs/process/TEST_STRATEGY.md                      |   8 +
+ docs/sprint-2/ACCEPTANCE_RESULTS.md                | 114 +++++
+ docs/sprint-2/ACCEPTANCE_TEST_MATRIX.md            |  47 ++
+ docs/sprint-2/AHMAD_PROFILE_ACCEPTANCE.md          |  54 ++
+ docs/sprint-2/AHMAD_PROFILE_HANDOFF.md             |  23 +
+ docs/sprint-2/API_CONTRACT.md                      |  54 ++
+ docs/sprint-2/DELIVERY_AUDIT.md                    |  35 ++
+ docs/sprint-2/DELIVERY_CHECKLIST.md                |  49 ++
+ docs/sprint-2/DEMO_PLAN.md                         |  12 +
+ docs/sprint-2/INDIVIDUAL_EVIDENCE_TEMPLATE.md      |  20 +
+ .../sprint-2/INTEGRATED_VERIFICATION_2026-10-25.md |  48 ++
+ docs/sprint-2/INTEGRATION_HANDOFF.md               |  23 +
+ docs/sprint-2/PROFILE_RESUME_STORAGE.md            |  37 +-
+ docs/sprint-2/RECRUITER_ACCEPTANCE_RESULTS.md      |  48 ++
+ docs/sprint-2/SPRINT_PLAN.md                       |  94 ++++
+ docs/sprint-2/SUMMARY_REPORT.md                    |  14 +-
+ docs/sprint-2/SUMMARY_REPORT.pdf                   |  14 +-
+ docs/sprint-2/SUMMARY_REPORT_FINAL.md              |  21 +
+ docs/sprint-2/SUMMARY_REPORT_FINAL.pdf             |  74 +++
+ docs/sprint-2/evidence/ahmad-2026-10-25-checks.txt |  67 +++
+ docs/sprint-2/evidence/integrated-application.png  | Bin 0 -> 40579 bytes
+ docs/sprint-2/evidence/integrated-recruiter.png    | Bin 0 -> 49892 bytes
+ .../evidence/integrated-status-history.png         | Bin 0 -> 50494 bytes
+ docs/sprint-2/evidence/oct25-main-build.txt        |  27 +
+ docs/sprint-2/evidence/oct25-main-tests.txt        |  29 ++
+ .../evidence/oct25-qa-acceptance-review.txt        |  14 +
+ docs/sprint-2/evidence/oct25-qa-env-review.txt     |   5 +
+ docs/sprint-2/evidence/oct25-retained-bytes.txt    |  14 +
+ docs/sprint-2/evidence/oct26-main-build.txt        |  27 +
+ docs/sprint-2/evidence/oct26-main-tests.txt        |  29 ++
+ docs/sprint-3/ACCEPTANCE_MATRIX.md                 |  39 ++
+ docs/sprint-3/AI_JOB_MATCHING_MVP.md               |  50 ++
+ docs/sprint-3/AI_RESUME_FEEDBACK.md                | 170 +++++++
+ docs/sprint-3/ANALYTICS_DEMO.md                    |  14 +
+ docs/sprint-3/ANALYTICS_VALIDATION.md              |  28 ++
+ docs/sprint-3/APPLICANT_REVIEW.md                  |  35 ++
+ docs/sprint-3/APPLICATION_ANALYTICS.md             |  50 ++
+ docs/sprint-3/DEMO_SCRIPT.md                       |  53 ++
+ docs/sprint-3/NOTIFICATIONS.md                     |  59 +++
+ docs/sprint-3/POSTING_LIFECYCLE.md                 |  60 +++
+ docs/sprint-3/SPRINT_PLAN.md                       |  66 +++
+ docs/sprint-3/STACK_VALIDATION.md                  |  38 ++
+ .../sprint-3/evidence/ai-matching-unconfigured.jpg | Bin 0 -> 25093 bytes
+ docs/sprint-3/evidence/analytics-desktop.png       | Bin 0 -> 68455 bytes
+ docs/sprint-3/evidence/analytics-empty.png         | Bin 0 -> 65029 bytes
+ docs/sprint-3/evidence/analytics-error.png         | Bin 0 -> 64043 bytes
+ docs/sprint-3/evidence/analytics-mobile.png        | Bin 0 -> 184192 bytes
+ docs/sprint-3/evidence/stack-applicant-review.jpg  | Bin 0 -> 26235 bytes
+ .../evidence/stack-recruiter-notification.jpg      | Bin 0 -> 21521 bytes
+ .../sprint-3/evidence/stack-recruiter-postings.jpg | Bin 0 -> 19064 bytes
+ .../evidence/stack-seeker-deadline-reminder.jpg    | Bin 0 -> 18217 bytes
+ .../evidence/stack-seeker-interview-invitation.jpg | Bin 0 -> 22602 bytes
+ package-lock.json                                  | 212 +++++++-
+ server/README.md                                   |  32 +-
+ server/jest.config.cjs                             |   4 +-
+ server/package.json                                |   7 +-
+ .../migration.sql                                  |   4 +
+ .../migration.sql                                  |  42 ++
+ server/prisma/schema.prisma                        |  94 +++-
+ server/prisma/seed.ts                              |  22 +-
+ server/scripts/prepare-test-db.ts                  |  15 +-
+ server/src/ai/gemini.ts                            |  55 ++
+ server/src/ai/matchSuggestions.ts                  |  41 ++
+ server/src/ai/resumeFeedback.ts                    |  50 ++
+ server/src/ai/resumeText.ts                        |  90 ++++
+ server/src/app.ts                                  | 142 +++++-
+ server/src/auth.ts                                 |  52 +-
+ server/src/repositories/applicationAnalytics.ts    |  72 +++
+ server/src/repositories/applicationTracking.ts     |  79 ++-
+ server/src/repositories/applications.ts            |  51 +-
+ server/src/repositories/jobs.ts                    | 116 ++++-
+ server/src/repositories/notifications.ts           | 200 ++++++++
+ server/src/routes/applications.ts                  |  23 +-
+ server/src/routes/matchSuggestions.ts              |  74 +++
+ server/src/routes/notifications.ts                 | 109 ++++
+ server/src/routes/recruiter.ts                     | 185 +++++++
+ server/src/routes/resumeFeedback.ts                | 117 +++++
+ server/src/routes/resumes.ts                       |   1 -
+ server/src/seed-recruiter.ts                       |  20 +
+ server/src/store.ts                                |   7 +-
+ server/test/acceptance-sprint2.test.ts             | 378 ++++++++++++++
+ server/test/acceptance-sprint3.test.ts             | 145 ++++++
+ server/test/applicant-review.test.ts               | 178 +++++++
+ server/test/application-analytics.test.ts          | 142 ++++++
+ server/test/auth.test.ts                           |  17 +-
+ server/test/env.ts                                 |  19 +
+ server/test/fixtures/make-resume-fixtures.cjs      |  49 ++
+ server/test/fixtures/synthetic-resume.docx         | Bin 0 -> 1378 bytes
+ server/test/fixtures/synthetic-resume.pdf          |  47 ++
+ server/test/match-suggestions.test.ts              | 174 +++++++
+ server/test/notifications.test.ts                  | 253 ++++++++++
+ server/test/posting-lifecycle.test.ts              | 238 +++++++++
+ server/test/profile-resume-process.test.ts         | 107 ++++
+ server/test/recruiter.test.ts                      | 202 ++++++++
+ server/test/resume-feedback.test.ts                | 293 +++++++++++
+ server/test/support/unpdf-subprocess.cjs           |  27 +
+ 160 files changed, 10539 insertions(+), 371 deletions(-)
+ create mode 100644 AI_Log/Ahmad_Malli/Sprint_3_AI_Log.md
+ create mode 100644 AI_Log/Amal_Farhane/Sprint_3_AI_Log.md
+ create mode 100644 AI_Log/Amal_Farhane/Sprint_3_AI_Log.pdf
+ create mode 100644 AI_Log/David_Ungureanu/Sprint_2_AI_Log.md
+ create mode 100644 AI_Log/David_Ungureanu/Sprint_2_AI_Log.pdf
+ create mode 100644 AI_Log/Maliheh_Sharafi/Sprint_2_AI_Log.md
+ create mode 100644 AI_Log/Maliheh_Sharafi/Sprint_2_AI_Log.pdf
+ create mode 100644 AI_Log/Maliheh_Sharafi/Sprint_3_AI_Log.md
+ create mode 100644 AI_Log/Maliheh_Sharafi/Sprint_3_AI_Log.pdf
+ create mode 100644 AI_Log/Tudor_Mafteuta/Sprint_3_AI_Log.md
+ create mode 100644 AI_Log/Tudor_Mafteuta/Sprint_3_AI_Log.pdf
+ create mode 100644 client/src/ApplyNavigation.test.tsx
+ create mode 100644 client/src/features/analytics/AnalyticsPage.test.tsx
+ create mode 100644 client/src/features/analytics/AnalyticsPage.tsx
+ create mode 100644 client/src/features/analytics/analytics.css
+ create mode 100644 client/src/features/analytics/api.ts
+ create mode 100644 client/src/features/jobs/MatchSuggestions.test.tsx
+ create mode 100644 client/src/features/notifications/NotificationsPage.test.tsx
+ create mode 100644 client/src/features/notifications/NotificationsPage.tsx
+ create mode 100644 client/src/features/notifications/api.ts
+ create mode 100644 client/src/features/notifications/notifications.css
+ create mode 100644 client/src/features/profile/ResumeFeedback.test.tsx
+ create mode 100644 client/src/features/profile/ResumeFeedback.tsx
+ create mode 100644 client/src/features/profile/feedbackApi.ts
+ create mode 100644 client/src/features/profile/resumeFeedback.css
+ create mode 100644 client/src/features/recruiter/RecruiterDashboard.test.tsx
+ create mode 100644 client/src/features/recruiter/RecruiterDashboard.tsx
+ create mode 100644 client/src/features/recruiter/api.ts
+ create mode 100644 client/src/features/recruiter/recruiter.css
+ create mode 100644 docs/contributions/Ahmad_Malli_Sprint2.md
+ create mode 100644 docs/contributions/Ahmad_Malli_Sprint3.md
+ create mode 100644 docs/contributions/Amal_Farhane_Sprint2.md
+ create mode 100644 docs/contributions/Amal_Farhane_Sprint3.md
+ create mode 100644 docs/contributions/David_Ungureanu_Sprint2.md
+ create mode 100644 docs/contributions/Maliheh_Sharafi_Sprint2.md
+ create mode 100644 docs/contributions/Soudabeh_Zabihi-Torbati_Sprint2.md
+ create mode 100644 docs/decisions/proposals/D-003-ai-job-matching.md
+ create mode 100644 docs/sprint-2/ACCEPTANCE_RESULTS.md
+ create mode 100644 docs/sprint-2/ACCEPTANCE_TEST_MATRIX.md
+ create mode 100644 docs/sprint-2/AHMAD_PROFILE_ACCEPTANCE.md
+ create mode 100644 docs/sprint-2/AHMAD_PROFILE_HANDOFF.md
+ create mode 100644 docs/sprint-2/API_CONTRACT.md
+ create mode 100644 docs/sprint-2/DELIVERY_CHECKLIST.md
+ create mode 100644 docs/sprint-2/DEMO_PLAN.md
+ create mode 100644 docs/sprint-2/INDIVIDUAL_EVIDENCE_TEMPLATE.md
+ create mode 100644 docs/sprint-2/INTEGRATED_VERIFICATION_2026-10-25.md
+ create mode 100644 docs/sprint-2/RECRUITER_ACCEPTANCE_RESULTS.md
+ create mode 100644 docs/sprint-2/SPRINT_PLAN.md
+ create mode 100644 docs/sprint-2/SUMMARY_REPORT_FINAL.md
+ create mode 100644 docs/sprint-2/SUMMARY_REPORT_FINAL.pdf
+ create mode 100644 docs/sprint-2/evidence/ahmad-2026-10-25-checks.txt
+ create mode 100644 docs/sprint-2/evidence/integrated-application.png
+ create mode 100644 docs/sprint-2/evidence/integrated-recruiter.png
+ create mode 100644 docs/sprint-2/evidence/integrated-status-history.png
+ create mode 100644 docs/sprint-2/evidence/oct25-main-build.txt
+ create mode 100644 docs/sprint-2/evidence/oct25-main-tests.txt
+ create mode 100644 docs/sprint-2/evidence/oct25-qa-acceptance-review.txt
+ create mode 100644 docs/sprint-2/evidence/oct25-qa-env-review.txt
+ create mode 100644 docs/sprint-2/evidence/oct25-retained-bytes.txt
+ create mode 100644 docs/sprint-2/evidence/oct26-main-build.txt
+ create mode 100644 docs/sprint-2/evidence/oct26-main-tests.txt
+ create mode 100644 docs/sprint-3/ACCEPTANCE_MATRIX.md
+ create mode 100644 docs/sprint-3/AI_JOB_MATCHING_MVP.md
+ create mode 100644 docs/sprint-3/AI_RESUME_FEEDBACK.md
+ create mode 100644 docs/sprint-3/ANALYTICS_DEMO.md
+ create mode 100644 docs/sprint-3/ANALYTICS_VALIDATION.md
+ create mode 100644 docs/sprint-3/APPLICANT_REVIEW.md
+ create mode 100644 docs/sprint-3/APPLICATION_ANALYTICS.md
+ create mode 100644 docs/sprint-3/DEMO_SCRIPT.md
+ create mode 100644 docs/sprint-3/NOTIFICATIONS.md
+ create mode 100644 docs/sprint-3/POSTING_LIFECYCLE.md
+ create mode 100644 docs/sprint-3/SPRINT_PLAN.md
+ create mode 100644 docs/sprint-3/STACK_VALIDATION.md
+ create mode 100644 docs/sprint-3/evidence/ai-matching-unconfigured.jpg
+ create mode 100644 docs/sprint-3/evidence/analytics-desktop.png
+ create mode 100644 docs/sprint-3/evidence/analytics-empty.png
+ create mode 100644 docs/sprint-3/evidence/analytics-error.png
+ create mode 100644 docs/sprint-3/evidence/analytics-mobile.png
+ create mode 100644 docs/sprint-3/evidence/stack-applicant-review.jpg
+ create mode 100644 docs/sprint-3/evidence/stack-recruiter-notification.jpg
+ create mode 100644 docs/sprint-3/evidence/stack-recruiter-postings.jpg
+ create mode 100644 docs/sprint-3/evidence/stack-seeker-deadline-reminder.jpg
+ create mode 100644 docs/sprint-3/evidence/stack-seeker-interview-invitation.jpg
+ create mode 100644 server/prisma/migrations/20261113000000_job_application_deadline/migration.sql
+ create mode 100644 server/prisma/migrations/20261113010000_in_app_notifications/migration.sql
+ create mode 100644 server/src/ai/gemini.ts
+ create mode 100644 server/src/ai/matchSuggestions.ts
+ create mode 100644 server/src/ai/resumeFeedback.ts
+ create mode 100644 server/src/ai/resumeText.ts
+ create mode 100644 server/src/repositories/applicationAnalytics.ts
+ create mode 100644 server/src/repositories/notifications.ts
+ create mode 100644 server/src/routes/matchSuggestions.ts
+ create mode 100644 server/src/routes/notifications.ts
+ create mode 100644 server/src/routes/recruiter.ts
+ create mode 100644 server/src/routes/resumeFeedback.ts
+ create mode 100644 server/src/seed-recruiter.ts
+ create mode 100644 server/test/acceptance-sprint2.test.ts
+ create mode 100644 server/test/acceptance-sprint3.test.ts
+ create mode 100644 server/test/applicant-review.test.ts
+ create mode 100644 server/test/application-analytics.test.ts
+ create mode 100644 server/test/fixtures/make-resume-fixtures.cjs
+ create mode 100644 server/test/fixtures/synthetic-resume.docx
+ create mode 100644 server/test/fixtures/synthetic-resume.pdf
+ create mode 100644 server/test/match-suggestions.test.ts
+ create mode 100644 server/test/notifications.test.ts
+ create mode 100644 server/test/posting-lifecycle.test.ts
+ create mode 100644 server/test/profile-resume-process.test.ts
+ create mode 100644 server/test/recruiter.test.ts
+ create mode 100644 server/test/resume-feedback.test.ts
+ create mode 100644 server/test/support/unpdf-subprocess.cjs
+PS C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms> docker compose up -d
+[+] up 2/2
+ ✔ Container soen341-randoms-postgres-1      Started                                                                                                                                              0.7s
+ ✔ Container soen341-randoms-postgres-test-1 Started                                                                                                                                              0.7s
+
+What's next:
+    Filter, search, and stream logs from all your Compose services
+    in one place with Docker Desktop's Logs view. docker-desktop://dashboard/logs?appId=soen341-randoms
+PS C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms> npm ci
+npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+
+added 674 packages, and audited 677 packages in 35s
+
+113 packages are looking for funding
+  run `npm fund` for details
+
+27 vulnerabilities (19 moderate, 5 high, 3 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm notice
+npm notice New minor version of npm available! 11.11.0 -> 11.21.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.2
+npm notice To update run: npm install -g npm@11.21.2
+npm notice
+PS C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms> npm run db:generate
+
+> careerconnect@0.1.0 db:generate
+> npm run db:generate --workspace server
+
+
+> @careerconnect/server@0.1.0 db:generate
+> prisma generate
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+
+✔ Generated Prisma Client (7.10.1) to .\src\generated\prisma in 135ms
+
+PS C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms> npm test
+
+> careerconnect@0.1.0 test
+> npm run test --workspace server && npm run test --workspace client
+
+
+> @careerconnect/server@0.1.0 test
+> npm run db:test:prepare && node --env-file-if-exists=../.env ../node_modules/jest/bin/jest.js --runInBand
+
+
+> @careerconnect/server@0.1.0 db:test:prepare
+> node --env-file-if-exists=../.env --import tsx scripts/prepare-test-db.ts
+
+Prepared isolated PostgreSQL test database 'careerconnect_test' with 3 migration(s).
+ PASS  test/acceptance-sprint2.test.ts (9.194 s)
+ PASS  test/resume-feedback.test.ts (6.88 s)
+ PASS  test/notifications.test.ts
+ PASS  test/posting-lifecycle.test.ts
+ PASS  test/recruiter.test.ts
+ PASS  test/applicant-review.test.ts
+ PASS  test/match-suggestions.test.ts
+  ● Console
+
+    console.warn
+      Gemini request failed: HTTP 429  (model gemini-flash-lite-latest)
+
+      37 |     // Log only the HTTP status and Google's error code (never the prompt, the reply or the key) so failures can be diagnosed.
+      38 |     const code = await response.json().then((body: { error?: { status?: string } }) => body?.error?.status ?? "", () => "");
+    > 39 |     console.warn(`Gemini request failed: HTTP ${response.status} ${code} (model ${geminiModel()})`.trim());
+         |             ^
+      40 |     // 503 UNAVAILABLE is Google's "model overloaded" reply, which is temporary, so it is reported as busy like a 429.
+      41 |     if (response.status === 429 || response.status === 503) throw new AiProviderError("rate_limit");
+      42 |     if (response.status === 401 || response.status === 403) throw new AiProviderError("credentials");
+
+      at callGeminiJson (src/ai/gemini.ts:39:13)
+      at generateMatchSuggestions (src/ai/matchSuggestions.ts:31:41)
+      at test/match-suggestions.test.ts:59:7
+
+    console.warn
+      Gemini request failed: HTTP 401  (model gemini-flash-lite-latest)
+
+      37 |     // Log only the HTTP status and Google's error code (never the prompt, the reply or the key) so failures can be diagnosed.
+      38 |     const code = await response.json().then((body: { error?: { status?: string } }) => body?.error?.status ?? "", () => "");
+    > 39 |     console.warn(`Gemini request failed: HTTP ${response.status} ${code} (model ${geminiModel()})`.trim());
+         |             ^
+      40 |     // 503 UNAVAILABLE is Google's "model overloaded" reply, which is temporary, so it is reported as busy like a 429.
+      41 |     if (response.status === 429 || response.status === 503) throw new AiProviderError("rate_limit");
+      42 |     if (response.status === 401 || response.status === 403) throw new AiProviderError("credentials");
+
+      at callGeminiJson (src/ai/gemini.ts:39:13)
+      at generateMatchSuggestions (src/ai/matchSuggestions.ts:31:41)
+      at test/match-suggestions.test.ts:59:7
+
+    console.warn
+      Gemini request failed: HTTP 403  (model gemini-flash-lite-latest)
+
+      37 |     // Log only the HTTP status and Google's error code (never the prompt, the reply or the key) so failures can be diagnosed.
+      38 |     const code = await response.json().then((body: { error?: { status?: string } }) => body?.error?.status ?? "", () => "");
+    > 39 |     console.warn(`Gemini request failed: HTTP ${response.status} ${code} (model ${geminiModel()})`.trim());
+         |             ^
+      40 |     // 503 UNAVAILABLE is Google's "model overloaded" reply, which is temporary, so it is reported as busy like a 429.
+      41 |     if (response.status === 429 || response.status === 503) throw new AiProviderError("rate_limit");
+      42 |     if (response.status === 401 || response.status === 403) throw new AiProviderError("credentials");
+
+      at callGeminiJson (src/ai/gemini.ts:39:13)
+      at generateMatchSuggestions (src/ai/matchSuggestions.ts:31:41)
+      at test/match-suggestions.test.ts:59:7
+
+    console.warn
+      Gemini request failed: HTTP 500  (model gemini-flash-lite-latest)
+
+      37 |     // Log only the HTTP status and Google's error code (never the prompt, the reply or the key) so failures can be diagnosed.
+      38 |     const code = await response.json().then((body: { error?: { status?: string } }) => body?.error?.status ?? "", () => "");
+    > 39 |     console.warn(`Gemini request failed: HTTP ${response.status} ${code} (model ${geminiModel()})`.trim());
+         |             ^
+      40 |     // 503 UNAVAILABLE is Google's "model overloaded" reply, which is temporary, so it is reported as busy like a 429.
+      41 |     if (response.status === 429 || response.status === 503) throw new AiProviderError("rate_limit");
+      42 |     if (response.status === 401 || response.status === 403) throw new AiProviderError("credentials");
+
+      at callGeminiJson (src/ai/gemini.ts:39:13)
+      at generateMatchSuggestions (src/ai/matchSuggestions.ts:31:41)
+      at test/match-suggestions.test.ts:59:7
+
+ PASS  test/applications.test.ts
+ PASS  test/profile-resume.test.ts
+ PASS  test/application-analytics.test.ts
+ PASS  test/acceptance-sprint3.test.ts
+ PASS  test/profile-resume-process.test.ts
+ PASS  test/auth.test.ts
+ PASS  test/database-constraints.test.ts
+ PASS  test/jobs.test.ts
+ PASS  test/resume-upload-limits.test.ts
+
+Test Suites: 16 passed, 16 total
+Tests:       170 passed, 170 total
+Snapshots:   0 total
+Time:        43.921 s
+Ran all test suites.
+
+> @careerconnect/client@0.1.0 test
+> jest --runInBand
+
+ PASS  src/features/recruiter/RecruiterDashboard.test.tsx
+ PASS  src/features/jobs/JobsPage.test.tsx
+ PASS  src/Navigation.test.tsx
+  ● Console
+
+    console.error
+      An update to App inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      49 |     if (!user) { setUnread(0); return; }
+      50 |     let active = true;
+    > 51 |     const refresh = () => Promise.resolve().then(() => notificationsApi.unreadCount()).then(count => { if (active) setUnread(count); }).catch(() => undefined);
+         |                                                                                                                    ^
+      52 |     void refresh();
+      53 |     const timer = window.setInterval(() => void refresh(), 60_000);
+      54 |     return () => { active = false; window.clearInterval(timer); };
+
+      at ../node_modules/react-dom/cjs/react-dom-client.development.js:20466:19
+      at runWithFiberInDEV (../node_modules/react-dom/cjs/react-dom-client.development.js:1048:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../node_modules/react-dom/cjs/react-dom-client.development.js:20465:9)
+      at scheduleUpdateOnFiber (../node_modules/react-dom/cjs/react-dom-client.development.js:17920:11)
+      at dispatchSetStateInternal (../node_modules/react-dom/cjs/react-dom-client.development.js:9556:13)
+      at dispatchSetState (../node_modules/react-dom/cjs/react-dom-client.development.js:9513:7)
+      at src/App.tsx:51:116
+
+    console.error
+      An update to App inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      49 |     if (!user) { setUnread(0); return; }
+      50 |     let active = true;
+    > 51 |     const refresh = () => Promise.resolve().then(() => notificationsApi.unreadCount()).then(count => { if (active) setUnread(count); }).catch(() => undefined);
+         |                                                                                                                    ^
+      52 |     void refresh();
+      53 |     const timer = window.setInterval(() => void refresh(), 60_000);
+      54 |     return () => { active = false; window.clearInterval(timer); };
+
+      at ../node_modules/react-dom/cjs/react-dom-client.development.js:20466:19
+      at runWithFiberInDEV (../node_modules/react-dom/cjs/react-dom-client.development.js:1048:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../node_modules/react-dom/cjs/react-dom-client.development.js:20465:9)
+      at scheduleUpdateOnFiber (../node_modules/react-dom/cjs/react-dom-client.development.js:17920:11)
+      at dispatchSetStateInternal (../node_modules/react-dom/cjs/react-dom-client.development.js:9556:13)
+      at dispatchSetState (../node_modules/react-dom/cjs/react-dom-client.development.js:9513:7)
+      at src/App.tsx:51:116
+
+    console.error
+      An update to App inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      49 |     if (!user) { setUnread(0); return; }
+      50 |     let active = true;
+    > 51 |     const refresh = () => Promise.resolve().then(() => notificationsApi.unreadCount()).then(count => { if (active) setUnread(count); }).catch(() => undefined);
+         |                                                                                                                    ^
+      52 |     void refresh();
+      53 |     const timer = window.setInterval(() => void refresh(), 60_000);
+      54 |     return () => { active = false; window.clearInterval(timer); };
+
+      at ../node_modules/react-dom/cjs/react-dom-client.development.js:20466:19
+      at runWithFiberInDEV (../node_modules/react-dom/cjs/react-dom-client.development.js:1048:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../node_modules/react-dom/cjs/react-dom-client.development.js:20465:9)
+      at scheduleUpdateOnFiber (../node_modules/react-dom/cjs/react-dom-client.development.js:17920:11)
+      at dispatchSetStateInternal (../node_modules/react-dom/cjs/react-dom-client.development.js:9556:13)
+      at dispatchSetState (../node_modules/react-dom/cjs/react-dom-client.development.js:9513:7)
+      at src/App.tsx:51:116
+
+ PASS  src/features/notifications/NotificationsPage.test.tsx
+ PASS  src/features/profile/ResumeFeedback.test.tsx
+ PASS  src/features/jobs/MatchSuggestions.test.tsx
+ PASS  src/features/analytics/AnalyticsPage.test.tsx
+ PASS  src/Auth.test.tsx
+ PASS  src/ApplyNavigation.test.tsx
+ PASS  src/features/applications/ApplicationsPage.test.tsx
+ PASS  src/App.test.tsx
+
+Test Suites: 11 passed, 11 total
+Tests:       76 passed, 76 total
+Snapshots:   0 total
+Time:        10.755 s
+Ran all test suites.
+PS C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms> npm run build
+
+> careerconnect@0.1.0 build
+> npm run build --workspace server && npm run build --workspace client
+
+
+> @careerconnect/server@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @careerconnect/client@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.6 building client environment for production...
+✓ 51 modules transformed.
+dist/index.html                                0.52 kB │ gzip:  0.32 kB
+dist/assets/ApplicationsPage-8NN7BUJg.css      0.98 kB │ gzip:  0.46 kB
+dist/assets/NotificationsPage-BToFcYwk.css     1.28 kB │ gzip:  0.49 kB
+dist/assets/JobsPage-D-uKHi_U.css              1.54 kB │ gzip:  0.59 kB
+dist/assets/AnalyticsPage-BOM-OFTN.css         2.07 kB │ gzip:  0.80 kB
+dist/assets/index-qdxE9ThQ.css                 8.00 kB │ gzip:  2.48 kB
+dist/assets/RecruiterDashboard-CQaV5Wuy.css   10.06 kB │ gzip:  2.72 kB
+dist/assets/api-BDSRnTVz.js                    0.49 kB │ gzip:  0.35 kB
+dist/assets/ApplicationsPage-CRZ1-sWF.js       3.61 kB │ gzip:  1.50 kB
+dist/assets/NotificationsPage-SykOOBQH.js      3.96 kB │ gzip:  1.53 kB
+dist/assets/AnalyticsPage-DivRYT6P.js          6.03 kB │ gzip:  2.17 kB
+dist/assets/JobsPage-CDP-bKR6.js               8.80 kB │ gzip:  3.18 kB
+dist/assets/RecruiterDashboard-BcZL4xqT.js    16.49 kB │ gzip:  5.01 kB
+dist/assets/index-ByhEKM3I.js                244.82 kB │ gzip: 76.51 kB
+✓ built in 901ms
