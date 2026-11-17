@@ -34,3 +34,9 @@ The course accepts approximate effort rather than minute-by-minute tracking. The
 | Tudor Mafteuta | 2 h | [#45 record](Tudor_Mafteuta_Sprint2.md), PRs #79/#87 |
 
 **Approximate team total: 40 hours.**
+
+## Sprint 3 contribution evidence
+
+| Date | Member | Issue/PR | Contribution | Evidence | Review/validation |
+|---|---|---|---|---|---|
+| 2026-11-16 | Tudor Mafteuta | #97 | Submitted seven prompts for AI-assisted Sprint 3 retrospective planning and demo preparation; directed creation and publication of the personal AI usage log in Markdown and PDF. Outputs include a story/owner/evidence map, integration and acceptance-evidence checklists, board-review guidance, a blank meeting-minutes template, a demo outline and a final-review checklist. | [Markdown AI log](../../AI_Log/Tudor_Mafteuta/Sprint_3_AI_Log.md), [PDF AI log](../../AI_Log/Tudor_Mafteuta/Sprint_3_AI_Log.pdf); commits [4d0dc0d](https://github.com/madmalli05/SOEN341-Randoms/commit/4d0dc0df7170db6c0bc58ed5da78d0a4dbd47d5a) and [07ddd34](https://github.com/madmalli05/SOEN341-Randoms/commit/07ddd342697bfe3a6e9b67acdcc0cd90fc302e13). | AI assistance disclosed. Guidance was compared with issue #97 and repository log requirements; Markdown was read back after publication and PDF layout was inspected. Feature implementation, board updates, meetings, test execution and demo rehearsal are not claimed by this entry. Human time was not supplied. |
