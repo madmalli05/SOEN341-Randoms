@@ -112,7 +112,7 @@ it("shows submitted details: cover letter and the exact resume version", async (
   await withLetter.agent.post(`/api/resumes/${withLetter.resume.id}/versions`)
     .attach("resume", Buffer.from("%PDF-1.4 replacement"), { filename: "new.pdf", contentType: "application/pdf" }).expect(200);
 
-  const list = (await owner.get(`/api/recruiter/jobs/${jobId}/applications`).expect(200)).body as Array<{ candidate: { fullName: string }; coverLetter?: string; resume: { id: string; versionId: string } }>;
+  const list = (await owner.get(`/api/recruiter/jobs/${jobId}/applications`).expect(200)).body as Array<Record<string, any>>;
   const letter = list.find(item => item.candidate.fullName === "Letter")!;
   expect(letter.coverLetter).toBe("I enjoy building reliable APIs.");
   expect(letter.resume.versionId).toBe(withLetter.resume.currentVersionId);
