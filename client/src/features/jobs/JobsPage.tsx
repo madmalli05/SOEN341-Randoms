@@ -1,10 +1,15 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { api, type ResumeRecord } from "../../api";
-import { formatDeadline, jobsApi, type Filters, type Job, type JobResults, type MatchSuggestions } from "./jobsApi";
+import { formatDeadline, jobsApi, type Filters, type Job, type JobResults, type MatchPreview, type MatchSuggestions } from "./jobsApi";
 import { notificationsApi } from "../notifications/api";
 import "./jobs.css";
 
 const emptyFilters: Filters = { keyword: "", location: "", category: "" };
+// Plain-language summary of the personal details removed from the resume text before it is sent.
+const describeRemoved = (removed: Record<string, number>) => {
+  const parts = Object.entries(removed).filter(([, count]) => count > 0).map(([kind, count]) => `${count} ${kind}`);
+  return parts.length ? `removed ${parts.join(", ")}` : "nothing removed";
+};
 /** Applications integration may preventDefault() after accepting detail.jobId. */
 export const APPLY_JOB_EVENT = "careerconnect:apply-job";
 export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}) {
@@ -29,8 +34,12 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
   const [matchSuggestions, setMatchSuggestions] = useState<MatchSuggestions | null>(null);
   const [matchBusy, setMatchBusy] = useState(false);
   const [matchError, setMatchError] = useState("");
+  // Sprint 4: the exact text the server will send for the chosen resume version, shown before consent.
+  const [matchPreview, setMatchPreview] = useState<MatchPreview | null>(null);
+  const [previewBusy, setPreviewBusy] = useState(false);
   // Increments whenever the selected job changes or a new request starts, so a late reply is dropped.
   const matchRequest = useRef(0);
+  const previewRequest = useRef(0);
 
   // #93: whether the job seeker asked to be reminded before this posting's deadline.
   useEffect(() => {
@@ -82,15 +91,34 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
     if (!selectedId) return;
     matchRequest.current++;
     setMatchSuggestions(null); setMatchError(""); setMatchBusy(false); setAiConsent(false); setResumeId("");
+    setMatchPreview(null); setPreviewBusy(false); previewRequest.current++;
+    setMatchPreview(null); setPreviewBusy(false); previewRequest.current++;
     api.listResumes().then(value => setResumes(Array.isArray(value) ? value : [])).catch(() => setResumes([]));
   }, [selectedId]);
 
+  // Choosing a resume fetches the exact text the server would send, so the user can read it before consenting.
+  const chooseResume = async (nextResumeId: string) => {
+    setResumeId(nextResumeId); setMatchSuggestions(null); setAiConsent(false); setMatchPreview(null); setMatchError("");
+    const versionId = resumes.find(item => item.id === nextResumeId)?.currentVersionId ?? "";
+    if (!job || !nextResumeId || !versionId) return;
+    const request = ++previewRequest.current;
+    setPreviewBusy(true);
+    try {
+      const preview = await jobsApi.matchPreview(job.id, nextResumeId, versionId);
+      if (request === previewRequest.current) setMatchPreview({ ...preview, resumeId: nextResumeId, versionId });
+    } catch (problem) {
+      if (request === previewRequest.current) setMatchError(problem instanceof Error ? problem.message : "Could not prepare the text to send. Try again.");
+    } finally {
+      if (request === previewRequest.current) setPreviewBusy(false);
+    }
+  };
+
   const requestSuggestions = async () => {
-    if (!job || !resumeId || !aiConsent) return;
+    if (!job || !matchPreview || !aiConsent) return;
     const request = ++matchRequest.current;
     setMatchBusy(true); setMatchError(""); setMatchSuggestions(null);
     try {
-      const result = await jobsApi.matchSuggestions(job.id, resumeId);
+      const result = await jobsApi.matchSuggestions(job.id, matchPreview.resumeId, matchPreview.versionId, matchPreview.digest);
       if (request === matchRequest.current) setMatchSuggestions(result);
     } catch (problem) {
       if (request === matchRequest.current) setMatchError(problem instanceof Error ? problem.message : "Could not generate suggestions. Try again.");
@@ -155,20 +183,28 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
           {reminderError && <p role="alert">{reminderError}</p>}
           {job.status === "active" && <section className="match-suggestions" aria-label="Optional AI job match suggestions">
             <h4>Optional AI match suggestions</h4>
-            <p>Choose one of your resumes and opt in. The uploaded file stays private; suggestions use your saved profile skills and this job description.</p>
+            <p>Choose one of your resumes, read the exact text that will be sent, then opt in. The uploaded file itself is never sent.</p>
             {resumes.length === 0
               ? <p role="status">Add a resume in Profile &amp; resumes before requesting suggestions.</p>
               : <label>Resume
-                <select value={resumeId} onChange={event => { setResumeId(event.target.value); setMatchSuggestions(null); }}>
+                <select value={resumeId} onChange={event => void chooseResume(event.target.value)}>
                   <option value="">Choose a resume</option>
                   {resumes.map(item => <option key={item.id} value={item.id}>{item.originalName}</option>)}
                 </select>
               </label>}
+            {previewBusy && <p role="status">Preparing the text to send…</p>}
+            {matchPreview && <div className="match-preview">
+              <h5>Text that will be sent</h5>
+              <p><strong>Job:</strong> {matchPreview.payload.job.title}, {matchPreview.payload.job.category}. <strong>Job description:</strong> {matchPreview.payload.job.description}</p>
+              <p><strong>Your saved skills:</strong> {matchPreview.payload.profile.skills.join(", ") || "none"}</p>
+              <p><strong>Your resume text</strong> ({describeRemoved(matchPreview.removed)}{matchPreview.truncated ? "; the rest of the resume is cut off" : ""}):</p>
+              <pre tabIndex={0}>{matchPreview.payload.resume.text}</pre>
+            </div>}
             <label className="match-consent">
-              <input type="checkbox" checked={aiConsent} onChange={event => { setAiConsent(event.target.checked); setMatchSuggestions(null); }} />
-              Send my saved profile skills and this job description for an AI suggestion.
+              <input type="checkbox" checked={aiConsent} disabled={!matchPreview} onChange={event => { setAiConsent(event.target.checked); setMatchSuggestions(null); }} />
+              Send the text shown above for an AI suggestion.
             </label>
-            <button type="button" disabled={!resumeId || !aiConsent || matchBusy || resumes.length === 0} onClick={() => void requestSuggestions()}>
+            <button type="button" disabled={!matchPreview || !aiConsent || matchBusy || resumes.length === 0} onClick={() => void requestSuggestions()}>
               {matchBusy ? "Generating…" : matchSuggestions ? "Regenerate suggestions" : "Generate suggestions"}
             </button>
             {matchError && <p role="alert">{matchError}</p>}
@@ -176,12 +212,14 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
               <p>{matchSuggestions.notice}</p>
               <h5>Possible matches</h5>
               {matchSuggestions.matches.length
-                ? <ul>{matchSuggestions.matches.map((item, index) => <li key={index}><strong>{item.skill}</strong> is listed in your profile; the job asks to “{item.requirement}”.</li>)}</ul>
+                ? <ul>{matchSuggestions.matches.map((item, index) => <li key={index}><strong>{item.skill}</strong> is listed in your profile; the job asks to “{item.requirement}”; your resume says “{item.evidence}”.</li>)}</ul>
                 : <p>No direct skill match was identified from the saved profile.</p>}
               <h5>Requirements to review</h5>
               {matchSuggestions.gaps.length
                 ? <ul>{matchSuggestions.gaps.map((item, index) => <li key={index}>Review “{item.requirement}”; your saved profile does not list a matching skill.</li>)}</ul>
                 : <p>No additional explicit requirement gap was returned.</p>}
+              <h5>Limitations</h5>
+              <ul>{matchSuggestions.limitations.map((text, index) => <li key={index}>{text}</li>)}</ul>
               <button type="button" onClick={() => setMatchSuggestions(null)}>Dismiss suggestions</button>
             </div>}
           </section>}
