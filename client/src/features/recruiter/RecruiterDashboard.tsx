@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEventHandler } from "react";
 import type { UserRole } from "../../api";
 import { APPLICATION_STATUSES, formatDeadline, noApplicantFilters, recruiterApi, resumeContentUrl, type Applicant, type ApplicantFilters, type ApplicationStatus, type JobInput, type JobPosting } from "./api";
-// @ts-ignore CSS is bundled by the build system
 import "./recruiter.css";
 
 const emptyJob: JobInput = {

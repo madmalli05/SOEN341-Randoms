@@ -6,8 +6,7 @@ import { createApp } from "../src/app.js";
 import { database } from "../src/database.js";
 
 const FIVE_MB = 5 * 1024 * 1024;
-const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-const readBytes = (response: any, callback: (error: Error | null, body?: Buffer) => void) => {
+const readBytes = (response: NodeJS.ReadableStream, callback: (error: Error | null, body?: Buffer) => void) => {
   const chunks: Buffer[] = [];
   response.on("data", (chunk: Buffer) => chunks.push(chunk));
   response.on("end", () => callback(null, Buffer.concat(chunks)));

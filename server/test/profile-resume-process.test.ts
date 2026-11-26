@@ -7,7 +7,7 @@ import { join } from "node:path";
 import request from "supertest";
 import { database } from "../src/database.js";
 
-const readBytes = (response: any, callback: (error: Error | null, body?: Buffer) => void) => {
+const readBytes = (response: NodeJS.ReadableStream, callback: (error: Error | null, body?: Buffer) => void) => {
   const chunks: Buffer[] = [];
   response.on("data", (chunk: Buffer) => chunks.push(chunk));
   response.on("end", () => callback(null, Buffer.concat(chunks)));
