@@ -16,13 +16,14 @@ const upsertUser = async (input: { id: string; email: string; fullName: string; 
      ON CONFLICT (email) DO UPDATE SET "fullName" = EXCLUDED."fullName", role = EXCLUDED.role, "companyName" = EXCLUDED."companyName", "updatedAt" = NOW()`,
     [input.id, input.email, input.fullName, salt, hash, input.role, input.companyName ?? null]
   );
-  if (input.role === "job_seeker") {
-    await db.query(
-      `INSERT INTO "Profile" (id, "userId", "fullName", headline, location, skills, "createdAt", "updatedAt")
-       VALUES (gen_random_uuid(), $1, $2, 'Software engineering student', 'Montreal, QC', ARRAY['TypeScript', 'Testing'], NOW(), NOW())
-       ON CONFLICT ("userId") DO NOTHING`, [input.id, input.fullName]
-    );
-  }
+  // Every account gets a Profile row, as registration does, so the profile endpoints work for recruiters too.
+  const isRecruiter = input.role === "recruiter";
+  await db.query(
+    `INSERT INTO "Profile" (id, "userId", "fullName", headline, location, skills, "createdAt", "updatedAt")
+     VALUES (gen_random_uuid(), $1, $2, $3, 'Montreal, QC', $4, NOW(), NOW())
+     ON CONFLICT ("userId") DO NOTHING`,
+    [input.id, input.fullName, isRecruiter ? "Recruiting team" : "Software engineering student", isRecruiter ? [] : ["TypeScript", "Testing"]]
+  );
 };
 
 const recruiterId = "10000000-0000-4000-8000-000000000001";
