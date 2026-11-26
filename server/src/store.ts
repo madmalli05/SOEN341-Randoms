@@ -14,7 +14,7 @@ const profileFrom = (row: ProfileRow): Profile => ({ ...row, updatedAt: row.upda
 const versionFrom = (row: VersionRow): ResumeVersion => ({
   id: row.id, originalName: row.originalName, mimeType: row.mimeType, size: row.size, uploadedAt: row.createdAt.toISOString()
 });
-const safeName = (name: string) => name.replace(/[\\/\p{Cc}]/gu, "_").slice(0, 180) || "resume";
+const safeName = (name: string) => name.replace(/[\\/\0-\x1f\x7f]/g, "_").slice(0, 180) || "resume";
 
 export const createUserStore = (db: Database, userId: string, dataDirectory = resolve(process.env.CAREERCONNECT_DATA_DIR ?? "data", "resume-files")) => {
   const filePath = (storageKey: string) => join(dataDirectory, ...storageKey.split("/"));

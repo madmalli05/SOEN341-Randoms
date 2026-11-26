@@ -9,6 +9,7 @@ import { localDate } from "../src/repositories/jobs.js";
 // Sprint 3 #91: recruiter posting lifecycle, deadlines and authorization. Synthetic fixtures only.
 const PASSWORD = "Demo-password-123";
 type App = ReturnType<typeof createApp>;
+type Agent = ReturnType<typeof request.agent>;
 
 let dataDirectory: string;
 let clock: Date;

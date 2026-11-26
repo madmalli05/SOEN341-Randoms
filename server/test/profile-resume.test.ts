@@ -6,12 +6,11 @@ import { createApp } from "../src/app.js";
 import { database } from "../src/database.js";
 
 const FIVE_MB = 5 * 1024 * 1024;
-const readBytes = (response: unknown, callback: (error: Error | null, body?: Buffer) => void) => {
-  // supertest passes the raw response stream to the parser; the type is narrowed here, not inferred.
-  const stream = response as NodeJS.ReadableStream;
+const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const readBytes = (response: any, callback: (error: Error | null, body?: Buffer) => void) => {
   const chunks: Buffer[] = [];
-  stream.on("data", (chunk: Buffer) => chunks.push(chunk));
-  stream.on("end", () => callback(null, Buffer.concat(chunks)));
+  response.on("data", (chunk: Buffer) => chunks.push(chunk));
+  response.on("end", () => callback(null, Buffer.concat(chunks)));
 };
 
 let dataDirectory: string;

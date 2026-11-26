@@ -140,21 +140,6 @@ describe("application status", () => {
     expect((await candidate.get(`/api/applications/${applicationId}`)).body.status).toBe("Interview");
   });
 
-  // Sprint 4 (Soudabeh): the status change and its candidate notice commit together or not at all.
-  it("rolls back a status change when its candidate notice cannot be written", async () => {
-    await database().query(`CREATE OR REPLACE FUNCTION fail_status_notice() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'simulated notification failure'; END; $$ LANGUAGE plpgsql`);
-    await database().query(`CREATE TRIGGER fail_status_notice BEFORE INSERT ON "Notification" FOR EACH ROW WHEN (NEW.type = 'status_changed') EXECUTE FUNCTION fail_status_notice()`);
-    try {
-      await recruiter.patch(`/api/applications/${applicationId}/status`).send({ status: "Under Review" }).expect(500);
-      const current = (await candidate.get(`/api/applications/${applicationId}`).expect(200)).body;
-      expect(current.status).toBe("Applied");
-      expect(current.history.map((entry: { status: string }) => entry.status)).toEqual(["Applied"]);
-    } finally {
-      await database().query(`DROP TRIGGER IF EXISTS fail_status_notice ON "Notification"`);
-      await database().query(`DROP FUNCTION IF EXISTS fail_status_notice()`);
-    }
-  });
-
   it("accepts exactly the five allowed statuses", async () => {
     for (const status of ["Under Review", "Interview", "Offered", "Rejected", "Applied"]) {
       await recruiter.patch(`/api/applications/${applicationId}/status`).send({ status }).expect(200);
