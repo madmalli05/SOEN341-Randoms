@@ -58,7 +58,7 @@ const PATTERNS: Array<[keyof Redactions, RegExp, string]> = [
 /** Remove the user's name and common contact details, normalise whitespace and cap the length. */
 export function redactResumeText(raw: string, identity: Identity = {}): Omit<PreparedResumeText, "digest"> {
   const removed: Redactions = { emails: 0, phones: 0, links: 0, postalCodes: 0, addresses: 0, names: 0 };
-  let text = raw.replace(/\r\n?/g, "\n").replace(/[\t\f\v ]+/g, " ");
+  let text = raw.replace(/\r\n?/g, "\n").replace(/[\t\f\v \u00a0]+/g, " ");
 
   if (identity.email) {
     text = text.replace(new RegExp(escape(identity.email), "gi"), () => { removed.emails++; return "[email removed]"; });
