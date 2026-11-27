@@ -6,6 +6,9 @@ import { notificationsApi, type NoticeTarget } from "./features/notifications/ap
 const RecruiterDashboard = lazy(() => import("./features/recruiter/RecruiterDashboard")
   .then(({ RecruiterDashboard: dashboard }) => ({ default: dashboard })));
 
+const RecruiterProfile = lazy(() => import("./features/recruiter/RecruiterProfile")
+  .then(({ RecruiterProfile: profile }) => ({ default: profile })));
+
 export { ProfilePage } from "./features/profile/ProfilePage";
 
 export type FeaturePages = {
@@ -15,8 +18,8 @@ export type FeaturePages = {
   recruiter?: ComponentType<{ role: UserRole; companyName?: string }>;
   notifications?: ComponentType<{ role: UserRole; onNavigate?: (target: NoticeTarget) => void; onUnreadChange?: (count: number) => void }>;
 };
-type Page = "profile" | "jobs" | "applications" | "recruiter" | "analytics" | "notifications";
-const labels: Record<Page, string> = { analytics: "Analytics", profile: "Profile & resumes", jobs: "Jobs", applications: "My applications", recruiter: "Recruiter dashboard", notifications: "Notifications" };
+type Page = "profile" | "jobs" | "applications" | "recruiter" | "recruiterProfile" | "analytics" | "notifications";
+const labels: Record<Page, string> = { analytics: "Analytics", profile: "Profile & resumes", jobs: "Jobs", applications: "My applications", recruiter: "Recruiter dashboard", recruiterProfile: "Recruiter profile", notifications: "Notifications" };
 
 class FeatureBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -112,9 +115,9 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
 
   if (loading) return <main><p role="status">Loading your account…</p></main>;
   if (user) {
-    const allowed: Page[] = user.role === "recruiter" ? ["recruiter", "notifications"] : ["profile", "jobs", "applications", "analytics", "notifications"];
+    const allowed: Page[] = user.role === "recruiter" ? ["recruiter", "recruiterProfile", "notifications"] : ["profile", "jobs", "applications", "analytics", "notifications"];
     const activePage = allowed.includes(page) ? page : allowed[0];
-    const Feature = activePage === "profile" ? ProfilePage : activePage === "recruiter" || activePage === "notifications" ? null : pages[activePage];
+    const Feature = activePage === "profile" ? ProfilePage : activePage === "recruiter" || activePage === "recruiterProfile" || activePage === "notifications" ? null : pages[activePage];
     return <>
       <nav className="account-bar" aria-label="Account">
         <span>Signed in as {user.email}</span>
@@ -133,6 +136,8 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
             ? pages.notifications
               ? <pages.notifications role={user.role ?? "job_seeker"} onNavigate={target => { setApplicationJobId(undefined); setPage(target); }} onUnreadChange={setUnread} />
               : <main><h1>{labels.notifications}</h1><p role="status">This section is being prepared. Please check back soon.</p></main>
+            : activePage === "recruiterProfile"
+            ? <RecruiterProfile />
             : activePage === "recruiter"
             ? pages.recruiter
               ? <pages.recruiter role="recruiter" companyName={user.companyName} />

@@ -124,3 +124,20 @@ it("opens candidate analytics and excludes it from recruiter navigation", async 
   await screen.findByRole("heading", {name:/Delivered recruiter page/});
   expect(screen.queryByRole("button", {name:"Analytics"})).not.toBeInTheDocument();
 });
+
+it("gives recruiters a profile page that job seekers do not get", async () => {
+  global.fetch = jest.fn(() => Promise.resolve({ ok: true, status: 200, json: async () => ({ fullName: "Rita Recruiter", headline: "Recruiting team", location: "Montreal, QC", companyName: "Example Labs" }) } as Response));
+  mocked.me.mockResolvedValue({ ...candidate, role: "recruiter", companyName: "Example Labs" });
+  render(<App pages={pages} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Recruiter profile" }));
+  expect(await screen.findByRole("heading", { name: "Your recruiter profile" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Recruiter profile" })).toHaveAttribute("aria-current", "page");
+  expect(await screen.findByLabelText("Full name")).toHaveValue("Rita Recruiter");
+  expect(mocked.getProfile).not.toHaveBeenCalled();
+});
+
+it("does not show the recruiter profile to a job seeker", async () => {
+  render(<App pages={pages} />);
+  await screen.findByRole("heading", { name: "Your career profile" });
+  expect(screen.queryByRole("button", { name: "Recruiter profile" })).not.toBeInTheDocument();
+});
