@@ -43,7 +43,6 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
 
   // #93: whether the job seeker asked to be reminded before this posting's deadline.
   useEffect(() => {
-    setReminder(null); setReminderError("");
     if (!job?.deadline) return;
     let current = true;
     notificationsApi.reminder(job.id).then(value => { if (current) setReminder(value.enabled); }).catch(() => undefined);
@@ -51,7 +50,10 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
   }, [job?.id, job?.deadline]);
 
   const shownJobId = useRef<string | null>(null);
-  shownJobId.current = job?.id ?? null;
+  useEffect(() => {
+    shownJobId.current = job?.id ?? null;
+    return () => { shownJobId.current = null; };
+  }, [job?.id]);
   const toggleReminder = async () => {
     if (!job) return;
     const jobId = job.id, enable = !reminder;
@@ -66,7 +68,6 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true); setError(""); setResults(null);
     jobsApi.list(filters, page, controller.signal).then(value => {
       if (!controller.signal.aborted) setResults(value);
     }).catch(problem => {
@@ -78,7 +79,6 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
   useEffect(() => {
     if (!selectedId) return;
     const controller = new AbortController();
-    setDetailLoading(true); setJob(null); setDetailError(""); setNotice("");
     jobsApi.detail(selectedId, controller.signal).then(value => {
       if (!controller.signal.aborted) setJob(value);
     }).catch(problem => {
@@ -89,11 +89,9 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
 
   useEffect(() => {
     if (!selectedId) return;
-    matchRequest.current++;
-    setMatchSuggestions(null); setMatchError(""); setMatchBusy(false); setAiConsent(false); setResumeId("");
-    setMatchPreview(null); setPreviewBusy(false); previewRequest.current++;
-    setMatchPreview(null); setPreviewBusy(false); previewRequest.current++;
-    api.listResumes().then(value => setResumes(Array.isArray(value) ? value : [])).catch(() => setResumes([]));
+    let current = true;
+    api.listResumes().then(value => { if (current) setResumes(Array.isArray(value) ? value : []); }).catch(() => { if (current) setResumes([]); });
+    return () => { current = false; };
   }, [selectedId]);
 
   // Choosing a resume fetches the exact text the server would send, so the user can read it before consenting.
@@ -126,8 +124,21 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
       if (request === matchRequest.current) setMatchBusy(false);
     }
   };
+  const resetResults = () => { setLoading(true); setError(""); setResults(null); };
+  const resetDetails = (hasSelection: boolean) => {
+    shownJobId.current = null;
+    setDetailLoading(hasSelection); setJob(null); setDetailError(""); setNotice("");
+    setReminder(null); setReminderError("");
+  };
+  const selectJob = (id: string | null) => {
+    if (id === selectedId) return;
+    setSelectedId(id); resetDetails(id !== null);
+    matchRequest.current++; previewRequest.current++;
+    setMatchSuggestions(null); setMatchError(""); setMatchBusy(false); setAiConsent(false); setResumeId("");
+    setMatchPreview(null); setPreviewBusy(false);
+  };
   const search = (event: FormEvent) => {
-    event.preventDefault(); setSelectedId(null); setPage(1); setFilters({ ...draft });
+    event.preventDefault(); resetResults(); selectJob(null); setPage(1); setFilters({ ...draft });
   };
   const apply = () => {
     if (!job || job.status !== "active") return;
@@ -143,24 +154,24 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
         <input maxLength={field === "category" ? 80 : 120} value={draft[field]} onChange={event => setDraft(current => ({ ...current, [field]: event.target.value }))} />
       </label>)}
       <button className="primary" type="submit">Search jobs</button>
-      <button type="button" onClick={() => { setDraft(emptyFilters); setFilters({ ...emptyFilters }); setPage(1); setSelectedId(null); }}>Clear filters</button>
+      <button type="button" onClick={() => { resetResults(); setDraft(emptyFilters); setFilters({ ...emptyFilters }); setPage(1); selectJob(null); }}>Clear filters</button>
     </form>
     <div className="grid jobs-content">
       <section className="card" aria-label="Job results" aria-busy={loading}>
         <h2>Job listings</h2>
         {loading && <p role="status">Loading jobs…</p>}
-        {error && <div role="alert"><p>{error}</p><button onClick={() => setRetry(value => value + 1)}>Retry jobs</button></div>}
+        {error && <div role="alert"><p>{error}</p><button onClick={() => { resetResults(); setRetry(value => value + 1); }}>Retry jobs</button></div>}
         {results && <><p role="status">{results.pagination.total} matching jobs</p>
           {results.jobs.length === 0 && <p className="empty">No jobs match your filters. Try another search or clear the filters.</p>}
           <ul className="jobs-list">{results.jobs.map(item => <li key={item.id}><article>
             <h3>{item.title}</h3><p>{item.companyName} · {item.location}</p><span className="tag">{item.category}</span>
             {item.deadline && <p className="job-deadline">Apply by {formatDeadline(item.deadline)}</p>}
-            <button className="job-open" aria-pressed={selectedId === item.id} onClick={() => setSelectedId(item.id)}>View details for {item.title}</button>
+            <button className="job-open" aria-pressed={selectedId === item.id} onClick={() => selectJob(item.id)}>View details for {item.title}</button>
           </article></li>)}</ul>
           {results.pagination.totalPages > 1 && <nav aria-label="Job result pages">
-            <button disabled={page <= 1} onClick={() => { setSelectedId(null); setPage(value => value - 1); }}>Previous</button>
+            <button disabled={page <= 1} onClick={() => { resetResults(); selectJob(null); setPage(value => value - 1); }}>Previous</button>
             <span>Page {page} of {results.pagination.totalPages}</span>
-            <button disabled={page >= results.pagination.totalPages} onClick={() => { setSelectedId(null); setPage(value => value + 1); }}>Next</button>
+            <button disabled={page >= results.pagination.totalPages} onClick={() => { resetResults(); selectJob(null); setPage(value => value + 1); }}>Next</button>
           </nav>}
         </>}
       </section>
@@ -168,7 +179,7 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
         <h2>Job details</h2>
         {!selectedId && <p>Select a job to see its details.</p>}
         {selectedId && detailLoading && <p role="status">Loading job details…</p>}
-        {selectedId && detailError && <div role="alert"><p>{detailError}</p><button onClick={() => setDetailRetry(value => value + 1)}>Retry details</button></div>}
+        {selectedId && detailError && <div role="alert"><p>{detailError}</p><button onClick={() => { resetDetails(true); setDetailRetry(value => value + 1); }}>Retry details</button></div>}
         {selectedId && job && !detailLoading && !detailError && <article><h3>{job.title}</h3><p>{job.companyName} · {job.location}</p>
           <p>{job.category}{job.workplaceType ? ` · ${job.workplaceType}` : ""}</p>
           {job.deadline && <p className="job-deadline">Apply by {formatDeadline(job.deadline)} (end of day, Montreal time)</p>}

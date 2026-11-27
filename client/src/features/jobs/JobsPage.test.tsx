@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { JobsPage, APPLY_JOB_EVENT } from "./JobsPage";
 import type { Job } from "./jobsApi";
 const job: Job = { id: "job/one", title: "Frontend developer", companyName: "Example", location: "Montreal", category: "Engineering", description: "Build accessible interfaces.\nCollaborate with the team.", status: "active", createdAt: "2026-10-24T00:00:00Z", updatedAt: "2026-10-24T00:00:00Z" };
@@ -117,4 +117,31 @@ it("does not offer a reminder for postings without a deadline", async () => {
   await screen.findByRole("button", { name: "Apply for this job" });
   expect(screen.queryByRole("button", { name: /Remind me/ })).not.toBeInTheDocument();
   expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/reminder"))).toBe(false);
+});
+
+
+it("drops a late reminder update after selecting another job", async () => {
+  const first = { ...job, deadline: "2026-12-20" };
+  const second = { ...first, id: "second", title: "Designer" };
+  let resolveOld!: (value: Response) => void;
+  fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+    if (url.startsWith("/api/jobs?")) return reply(result([first, second]));
+    if (url === "/api/jobs/job%2Fone") return reply(first);
+    if (url === "/api/jobs/second") return reply(second);
+    if (url === "/api/resumes") return reply([]);
+    if (url.endsWith("/reminder")) {
+      if (init?.method === "PUT") return new Promise(resolve => { resolveOld = resolve; });
+      return reply({ enabled: false });
+    }
+    throw new Error(`Unexpected ${url}`);
+  });
+  render(<JobsPage />);
+  fireEvent.click(await screen.findByRole("button", { name: /View details for Frontend/ }));
+  fireEvent.click(await screen.findByRole("button", { name: "Remind me before the deadline" }));
+  fireEvent.click(screen.getByRole("button", { name: /View details for Designer/ }));
+  expect(screen.getByText("Loading job details…")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Apply for this job" })).not.toBeInTheDocument();
+  await screen.findByRole("button", { name: "Remind me before the deadline" });
+  await act(async () => resolveOld(await reply({ enabled: true })));
+  expect(screen.getByRole("button", { name: "Remind me before the deadline" })).toHaveAttribute("aria-pressed", "false");
 });

@@ -39,6 +39,10 @@ The client imports the response as a TypeScript-only type from `server/src/repos
 - History is ordered by submission descending, then ID ascending, capped at 20 rows per response. Metrics include **all** filtered rows regardless of page. Page changes use the same filters; filter changes reset to page 1. Out-of-range pages return empty history with intact totals. Clear filters selects all time/all statuses.
 - Only job/company, submission/current status and minimal status-event details are returned. No resume bytes/metadata, candidate identity, cover letter, status actor IDs or cross-account aggregate is returned. Responses are private/no-store. Parameterized SQL and authenticated candidate scoping apply to every dataset.
 
+## Calendar rules across features
+
+Analytics uses UTC calendar days/months and displays history in UTC, with the range and zero-filled bucket rules above. Job deadlines and their reminders instead use Montreal calendar days (`America/Toronto`), including daylight-saving changes; a deadline accepts applications through the end of its local day. Do not reinterpret analytics buckets as Montreal dates.
+
 ## UI and acceptance
 
 Analytics is a separate lazy page in the existing candidate workspace; recruiter navigation, authentication, Apply handoff, loading boundaries and error boundaries are preserved. It provides labeled filters, current-status counts, a keyboard-scrollable timeline table with exact counts, expandable history and page controls. The responsive layout stacks panels below 700px. All values come from the endpoint; no demo totals. Superseded requests are aborted and ignored; loading hides stale metrics, API failures offer retry. Empty results still show zero metrics.

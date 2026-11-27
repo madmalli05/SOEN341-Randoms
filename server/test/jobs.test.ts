@@ -52,3 +52,15 @@ it("returns active details and hides invalid, missing, and closed jobs", async (
   await request(createApp()).get("/api/jobs/not-a-uuid").expect(404);
   await request(createApp()).get("/api/jobs/49999999-0000-4000-8000-000000000099").expect(404);
 });
+
+it("rejects an overlong category filter", async () => {
+  await request(createApp()).get("/api/jobs").query({ category: "x".repeat(81) }).expect(400);
+});
+
+it("hides expired active postings from filtered listings and details", async () => {
+  // Far in the past so the fixture is independent of the machine's current date/timezone.
+  await database().query(`UPDATE "Job" SET deadline = '2000-01-01' WHERE id = $1`, [jobs[0][0]]);
+  const found = await request(createApp()).get("/api/jobs").query({ keyword: "developer", location: "montreal", category: "software" }).expect(200);
+  expect(found.body).toMatchObject({ jobs: [], pagination: { total: 0, totalPages: 0 } });
+  await request(createApp()).get(`/api/jobs/${jobs[0][0]}`).expect(404);
+});
