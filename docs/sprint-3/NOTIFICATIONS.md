@@ -57,3 +57,32 @@ Migration `20261113010000_in_app_notifications` adds three tables: `Notification
 
 - Server, `server/test/notifications.test.ts`: recipient mapping for each event, Interview mapping, idempotent re-delivery, cross-account 404s, read/unread, mark all read, permanent dismissal, persistence across restart, the reminder window across the Montreal date boundary, "closes today", expiry, and the preference, opt-out, applied and closed cases.
 - Client: `NotificationsPage.test.tsx`, plus the notifications cases in `Navigation.test.tsx` and `JobsPage.test.tsx`.
+
+## Sprint 4 contract
+
+Behaviour that other Sprint 4 packages can rely on (#112).
+
+### Events, notifications and transactions
+
+| Event | Type | Recipient | What is written together |
+|---|---|---|---|
+| Application submitted | `application_received` | Recruiter who owns the posting | One transaction: the application, its first `Applied` history row and the notice |
+| Status changed to Interview | `interview_invited` | Candidate | One transaction: the new status, its history row and the notice |
+| Status changed to any other value | `status_changed` | Candidate | One transaction: the new status, its history row and the notice |
+| Opted-in job seeker reads notifications or the unread count while a reminder is due | `deadline_reminder` | That job seeker | A single insert of its own; it is not part of the change that set the deadline |
+
+A repeated event creates no second notice, because `(recipientId, eventKey)` is unique.
+
+### Application status
+
+- The five values are `Applied`, `Under Review`, `Interview`, `Offered` and `Rejected`.
+- Submitting an application sets the first `Applied`. After that, `updateStatus` (`server/src/repositories/applicationTracking.ts`) is the only path that changes a status.
+- Only the recruiter who owns the posting can change it. Setting the current status again returns 409 and writes nothing.
+- There is no fixed order: a status can change to any other value, including back to `Applied`.
+
+### Time limits
+
+- Deadline reminders use Montreal calendar days (`America/Toronto`): due the day before and the day of the deadline, expiring at the end of the deadline day.
+- Application analytics uses UTC buckets: daily for the 30 and 90 day ranges, monthly for the 365 day and all-time ranges.
+- The recruiter's applicant date filter uses Montreal days, so an application submitted late in the evening in Montreal can fall on a different date there than in analytics.
+- Stored timestamps are UTC. Connections from `createDatabase` set the database session to UTC.
