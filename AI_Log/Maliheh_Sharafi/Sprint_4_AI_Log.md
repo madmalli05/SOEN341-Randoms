@@ -36,4 +36,4 @@ Drafted for Maliheh's review. Existing tests and documentation were retained; on
 
 ### Reflection
 
-Pending Maliheh's review and personal reflection. This entry records only the work and validation performed in this session.
+I started by mapping the requested behaviors to the existing test names before adding coverage. That showed the recruiter API cases were already covered, so I avoided duplicating them and focused the new test on the dashboard's visible loading state. Keeping it in a separate file also let me leave the component being changed in parallel untouched. This is a draft for me to review and revise if it does not reflect my own perspective.
