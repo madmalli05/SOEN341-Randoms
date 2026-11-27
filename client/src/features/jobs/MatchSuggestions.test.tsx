@@ -69,6 +69,15 @@ it("shows the exact text before any AI call, then sends only the previewed diges
   await waitFor(() => expect(suggestionCalls()).toHaveLength(2));
 });
 
+// Sprint 4: redaction only removes the account and profile names, so the preview warns about other names.
+it("warns that names other than the user's may remain in the previewed text", async () => {
+  render(<JobsPage />);
+  fireEvent.click(await screen.findByRole("button", { name: /View details/ }));
+  fireEvent.change(await screen.findByLabelText("Resume"), { target: { value: resume.id } });
+  expect(await screen.findByText("Text that will be sent")).toBeInTheDocument();
+  expect(screen.getByText("Names other than yours may remain in this text. Check it before you consent.")).toBeInTheDocument();
+});
+
 it("shows a recoverable provider error and keeps Apply available", async () => {
   suggestionReply = () => reply({ error: "AI suggestions are temporarily busy. Try again shortly." }, 429);
   fireEvent.click(await openJobAndOptIn());

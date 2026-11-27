@@ -30,10 +30,16 @@ const PROMPT_RULES = [
   "Return JSON only: {matches:[{skill:string,requirement:string,evidence:string}],gaps:[{requirement:string}]}",
   "Copy skill exactly from profile.skills. Copy requirement exactly as a phrase from job.description. Copy evidence exactly as a phrase from resume.text.",
   "A match pairs a listed profile skill with a job requirement that the resume text supports. A gap is an explicit requirement with no listed skill and no resume evidence.",
+  "Pair a skill with a requirement only if the requirement names that skill or an obvious synonym; otherwise leave the requirement as a gap.",
   "Do not infer experience, facts, scores, rankings, prose or identifiers."
 ];
 
 const normalise = (value: string) => value.replace(/\s+/g, " ").trim().toLowerCase();
+
+// Whole-word tokens, lower case, with punctuation removed (keeps +, # and inner dots, as in "C++", "C#" and "Node.js").
+const tokens = (value: string) => value.toLowerCase().split(/[^\p{L}\p{N}+#.]+/u).map(token => token.replace(/^\.+|\.+$/g, "")).filter(Boolean);
+const containsPhrase = (outer: string[], inner: string[]) =>
+  inner.length > 0 && outer.some((_, start) => inner.every((token, offset) => outer[start + offset] === token));
 
 /** SHA-256 of the exact payload the provider would receive. */
 export const matchDigest = (payload: MatchPayload) => createHash("sha256").update(JSON.stringify(payload)).digest("hex");
@@ -51,5 +57,11 @@ export async function generateMatchSuggestions(input: MatchInput, fetcher: typeo
   const invented = parsed.data.matches.some(item => !skills.has(item.skill) || !inJob(item.requirement) || !inResume(item.evidence))
     || parsed.data.gaps.some(item => !inJob(item.requirement));
   if (invented) throw new AiProviderError("invalid_output");
-  return parsed.data;
+
+  // A gap must not be covered by a saved skill. Drop any gap whose requirement contains a saved skill, or sits inside one,
+  // compared by whole words and ignoring case. The rest of the reply is kept. Limit: this is a wording check, not a judgement
+  // of meaning, so a synonym such as "JS" for "JavaScript" is not recognised.
+  const coveredBySkill = (requirement: string) =>
+    [...skills].some(skill => containsPhrase(tokens(requirement), tokens(skill)) || containsPhrase(tokens(skill), tokens(requirement)));
+  return { ...parsed.data, gaps: parsed.data.gaps.filter(item => !coveredBySkill(item.requirement)) };
 }

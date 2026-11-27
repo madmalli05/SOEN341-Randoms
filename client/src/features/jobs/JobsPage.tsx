@@ -195,6 +195,7 @@ export function JobsPage({ onApply }: { onApply?: (jobId: string) => void } = {}
             {previewBusy && <p role="status">Preparing the text to send…</p>}
             {matchPreview && <div className="match-preview">
               <h5>Text that will be sent</h5>
+              <p>Names other than yours may remain in this text. Check it before you consent.</p>
               <p><strong>Job:</strong> {matchPreview.payload.job.title}, {matchPreview.payload.job.category}. <strong>Job description:</strong> {matchPreview.payload.job.description}</p>
               <p><strong>Your saved skills:</strong> {matchPreview.payload.profile.skills.join(", ") || "none"}</p>
               <p><strong>Your resume text</strong> ({describeRemoved(matchPreview.removed)}{matchPreview.truncated ? "; the rest of the resume is cut off" : ""}):</p>

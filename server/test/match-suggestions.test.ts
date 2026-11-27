@@ -18,11 +18,12 @@ type Agent = ReturnType<typeof request.agent>;
 
 describe("generateMatchSuggestions provider adapter", () => {
   const input: MatchPayload = {
-    profile: { skills: ["TypeScript", "PostgreSQL"] },
+    // "PostgreSQL" is not saved here on purpose: the gap "maintain PostgreSQL databases" must stay uncovered by a saved skill.
+    profile: { skills: ["TypeScript", "Teamwork"] },
     job: { title: "Developer", category: "Engineering", description: DESCRIPTION },
     resume: { text: RESUME_TEXT }
   };
-  const reply = (status: number, payload: unknown) =>
+  const reply =(status: number, payload: unknown) =>
     ({ ok: status >= 200 && status < 300, status, json: async () => payload }) as Response;
   const envelope = (text: string) => ({ candidates: [{ content: { parts: [{ text }] } }] });
   const valid = {
@@ -50,6 +51,35 @@ describe("generateMatchSuggestions provider adapter", () => {
     const output = { ...valid, matches: [{ ...valid.matches[0], evidence: "helped   STUDENTS with programming labs" }] };
     await expect(generateMatchSuggestions(input, jest.fn().mockResolvedValue(reply(200, envelope(JSON.stringify(output))))))
       .resolves.toEqual(output);
+  });
+
+  // Sprint 4: a gap must not repeat something a saved skill already covers.
+  it("removes a gap that a saved skill already covers and keeps one that no saved skill covers", async () => {
+    const output = { matches: [], gaps: [{ requirement: "Build TypeScript services" }, { requirement: "maintain PostgreSQL databases" }] };
+    const fetcher = jest.fn().mockResolvedValue(reply(200, envelope(JSON.stringify(output))));
+    await expect(generateMatchSuggestions(input, fetcher)).resolves.toEqual({ matches: [], gaps: [{ requirement: "maintain PostgreSQL databases" }] });
+  });
+
+  it("compares a gap with saved skills by whole words and ignoring case", async () => {
+    const wording = {
+      profile: { skills: ["Go", "accessible web features"] },
+      job: { title: "Developer", category: "Engineering", description: "Good communication and BUILD ACCESSIBLE WEB FEATURES." },
+      resume: { text: RESUME_TEXT }
+    };
+    const output = { matches: [], gaps: [{ requirement: "BUILD ACCESSIBLE WEB FEATURES" }, { requirement: "Good communication" }] };
+    const fetcher = jest.fn().mockResolvedValue(reply(200, envelope(JSON.stringify(output))));
+    // Mixed case is covered by the saved skill; the saved skill "Go" is not a whole-word match for "Good".
+    await expect(generateMatchSuggestions(wording, fetcher)).resolves.toEqual({ matches: [], gaps: [{ requirement: "Good communication" }] });
+  });
+
+  it("tells the model to pair a skill with a requirement only when the requirement names that skill or a synonym", async () => {
+    const fetcher = jest.fn().mockResolvedValue(reply(200, envelope(JSON.stringify(valid))));
+    await generateMatchSuggestions(input, fetcher);
+    const [, init] = fetcher.mock.calls[0];
+    // Unit tests cannot test what a model does with the rule; they only prove the rule is sent.
+    expect(JSON.parse(init.body).contents[0].parts[0].text).toContain(
+      "Pair a skill with a requirement only if the requirement names that skill or an obvious synonym; otherwise leave the requirement as a gap."
+    );
   });
 
   it.each([
