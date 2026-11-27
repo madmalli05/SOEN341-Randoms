@@ -131,6 +131,15 @@ describe("reading, dismissing and ownership", () => {
     expect((await notices(recruiter)).notifications.map(item => item.id)).toEqual([second.id]);
   });
 
+  it("leaves other accounts' notices unread when one account marks all read", async () => {
+    const ada = await seeker("ada@example.com", "Ada Applicant");
+    await ada.apply();
+
+    await ada.agent.post("/api/notifications/read-all").expect(204);
+
+    expect((await notices(recruiter)).unreadCount).toBe(1);
+  });
+
   it("requires a session and keeps notifications after a server restart", async () => {
     await request(app).get("/api/notifications").expect(401);
     const ada = await seeker("ada@example.com", "Ada Applicant");
