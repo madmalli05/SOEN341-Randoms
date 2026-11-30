@@ -19,14 +19,18 @@ export function ResumeFeedback({ resumes }: { resumes: ResumeRecord[] }) {
   const resume = resumes.find(item => item.id === resumeId);
   const versionId = resume?.currentVersionId ?? "";
 
-  useEffect(() => {
-    request.current++;
+  // #114: reset while rendering when the selected resume version changes, instead of in an effect.
+  const selection = `${resumeId}:${versionId}`;
+  const [shownSelection, setShownSelection] = useState(selection);
+  if (shownSelection !== selection) {
+    setShownSelection(selection);
     setPreview(null); setConsent(false); setFeedback(null); setBusy(""); setError("");
-  }, [resumeId, versionId]);
+  }
+  if (resumeId && !resume) setResumeId("");
 
   useEffect(() => {
-    if (resumeId && !resume) setResumeId("");
-  }, [resumeId, resume]);
+    request.current++;
+  }, [resumeId, versionId]);
 
   const loadPreview = async () => {
     if (!resume) return;
