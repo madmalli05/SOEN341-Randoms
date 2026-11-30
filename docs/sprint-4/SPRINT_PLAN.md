@@ -31,9 +31,11 @@ These remain open and need the responsible people:
 
 ## Current-run evidence
 
-- Integration head inspected: `52f2e5280af7a3c5a3f2331e7e3aa560a7866095`.
-- `git clone https://github.com/madmalli05/SOEN341-Randoms.git`: **FAILED before checkout**; this environment returned “Could not resolve host: github.com”.
-- Therefore `npm ci`, database setup, `npm test`, `npm run build`, and `npm run lint`: **NOT RUN** in this session. No current-session counts or results are claimed.
-- Merged PR #127 reports lint 0 errors / 0 warnings and a Node notice for `eslint.config.js`; this is prior PR evidence, not a current run.
+- GitHub reports `integration/sprint4` at `52f2e5280af7a3c5a3f2331e7e3aa560a7866095`. The supplied branch ZIP was extracted; it contains the project files but no Git metadata.
+- `node --version`: passed, `v24.22.3`.
+- `npm --version`: **FAILED** — PowerShell reports `npm` is not recognized.
+- `docker --version`: **FAILED** — PowerShell reports `docker` is not recognized.
+- The required local setup cannot proceed: `npm ci`, database generation/deploy/seed, `npm test`, `npm run build`, and `npm run lint` are **NOT RUN**. The setup stopped when required tools were unavailable; no current-session test, build or lint counts are claimed.
+- Merged PR #127 reports lint 0 errors / 0 warnings and a Node notice for `eslint.config.js`; server 18 suites / 189 tests, client 13 suites / 87 tests, and build passed. This is prior PR evidence, not a current run.
 
 The board and milestone are outside this issue's available access. No files were moved, no minutes were written, and no code was changed.
