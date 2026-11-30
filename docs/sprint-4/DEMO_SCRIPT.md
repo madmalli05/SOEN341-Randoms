@@ -1,8 +1,8 @@
 # Sprint 4 demo script
 
-Owner: Tudor (#116). This script is for the Sprint 4 evaluation. It builds on `docs/sprint-3/DEMO_SCRIPT.md`, which stays as the Sprint 3 record. Steps marked **NOT RUN** have not been executed in a browser on the commit being demonstrated. Run this script on the current `main` before presenting, and record the commit you ran it on.
+Owner: Tudor (#116). This script describes the integrated Sprint 4 state. Run it on the final `main` commit before presenting and record that commit. Every browser step below remains **NOT RUN** in this documentation session.
 
-Every account and record is synthetic. The AI steps need a server-side `GEMINI_API_KEY` in `.env`; without one, the messages shown in the "Without a key" steps are the expected behaviour.
+Use synthetic accounts and data only. AI steps require a server-side `GEMINI_API_KEY`; do not put the key in client code or tests.
 
 ## Before the demo
 
@@ -22,80 +22,78 @@ Every account and record is synthetic. The AI steps need a server-side `GEMINI_A
    npm run db:seed
    npm test
    npm run build
+   npm run lint
    npm run dev
    ```
 
-   Record the `npm test` counts and the commit. Do not present the demo if either command fails.
+   Record exact test counts, build result, lint output and commit from your own run. Do not present the demo if tests or build fail. This documentation session could not run these commands: its local shell could not resolve `github.com`. Merged PR #127 reports `npm run lint`: 0 errors and 0 warnings, with a Node notice concerning `eslint.config.js`; this is prior PR evidence, not a run for the commit you will present.
 
 3. Accounts (password `Demo-password-123`):
    - Job seeker: `jobseeker@example.com`
-   - Recruiter: `recruiter@example.com` (company: CareerConnect Demo Labs)
+   - Recruiter: `recruiter@example.com` (CareerConnect Demo Labs)
 
-4. On the job seeker's Profile page, add at least two skills that appear in the QA internship or Junior TypeScript Developer job descriptions. Upload `server/test/fixtures/synthetic-resume.pdf`, which is a fictional resume.
+   After `npm run db:seed`, the recruiter has a profile with the seeded values. The seed fix is in merged PR #125.
+
+4. On the job seeker's Profile page, add at least two skills from the QA internship or Junior TypeScript Developer descriptions. Upload `server/test/fixtures/synthetic-resume.pdf`, a fictional resume. If the seeded `synthetic-resume.pdf` cannot be read, replace it with this fixture before either AI section.
 
 5. Open the recruiter account in a private window so you can switch roles.
 
-## Part 1: Carried over from Sprint 3 (reference)
+**Setup and account/profile browser walkthrough: NOT RUN.**
 
-Run the Sprint 3 flow in `docs/sprint-3/DEMO_SCRIPT.md`, steps 1 to 3 (job seeker: notifications, deadline and reminder, apply), then steps 6 to 12 (recruiter and job seeker: postings, notifications, applicant review, status and filters, posting validation, close and delete, interview invitation). The behaviour is unchanged for Sprint 4.
+## Part 1: Carried over from Sprint 3
 
-## Part 2: AI job matching uses the selected resume (Sprint 4, #108, PR #109)
+Run `docs/sprint-3/DEMO_SCRIPT.md`, steps 1–3 (job seeker: notifications, deadline and reminder, apply), then steps 6–12 (recruiter and job seeker: postings, notifications, applicant review, status and filters, posting validation, close and delete, interview invitation).
 
-Sign in as the job seeker. Open Jobs and choose **Junior TypeScript Developer**, or any active job.
+**Browser walkthrough: NOT RUN.**
+
+## Part 2: AI job matching uses the selected resume (story #108, merged PR #121)
+
+Sign in as the job seeker. Open Jobs and choose **Junior TypeScript Developer**, or another active job.
 
 | # | Action | Expect |
 |---|---|---|
-| A1 | In "Optional AI match suggestions", choose a resume. | A **Text that will be sent** panel loads. It shows the job title, category and description; your saved skills; and your resume text with personal details removed. A summary such as "removed 1 emails, 1 names" appears. |
-| A2 | Look at the consent checkbox before ticking it. | It is disabled until the preview has loaded. |
-| A3 | Tick **Send the text shown above for an AI suggestion**, then click **Generate suggestions**. | **Possible matches** lists each skill with the job requirement it matches and a quote from your resume ("your resume says …"). **Requirements to review** lists gaps. **Limitations** lists three fixed statements. The notice says the uploaded file itself was not sent. |
-| A4 | Point out that every quote can be found in the preview text and in the job description. | This is the validation rule: the server rejects any reply that quotes text not in the inputs. |
-| A5 | **Changed-data check (409).** Select a resume to load the preview, then in another tab remove one of your saved skills on the Profile page. Return to the job, tick consent and click **Generate suggestions**. | An error says the resume or saved skills changed since your preview. No suggestions are returned. Choose the resume again to reload the preview, then tick consent and generate. |
-| A6 | **Without a key.** With no `GEMINI_API_KEY`, click **Generate suggestions** after consenting. | "AI suggestions are not configured yet. You can still search and apply." Applying to the job still works. |
+| A1 | In “Optional AI match suggestions,” choose a resume. | A **Text that will be sent** panel shows the job details, saved skills and redacted resume text. |
+| A2 | Inspect the consent checkbox before ticking it. | It is disabled until the preview loads. |
+| A3 | Tick **Send the text shown above for an AI suggestion**, then choose **Generate suggestions**. | **Possible matches** links skills to requirements and resume evidence. **Requirements to review** lists gaps. The result includes limitations and notes that the uploaded file itself was not sent. |
+| A4 | Check the quoted evidence against the preview, and the requirement against the job description. | The server validates generated text against the supplied inputs. |
+| A5 | Load a preview, then in another tab remove a saved skill. Return and generate. | The changed-data check returns 409 and no suggestions. Reload the preview before retrying. |
+| A6 | Without a key, consent and generate. | The page says AI suggestions are not configured; search and Apply remain available. |
 
-Do not generate more than five suggestions in one hour during the demo. The limit is per user, so a sixth request shows a rate-limit message.
+Do not make more than five provider requests per user in one hour.
 
-Status of this part: **NOT RUN** in a browser for this script. Automated tests cover the server (`test/match-suggestions.test.ts`, 28 tests) and the client (`client/src/features/jobs/MatchSuggestions.test.tsx`, 4 tests).
+**AI matching browser walkthrough: NOT RUN.** Merged PR #121 reports 31 server tests in `server/test/match-suggestions.test.ts` and 5 client tests in `client/src/features/jobs/MatchSuggestions.test.tsx`; automated tests use a mocked provider.
 
-## Part 3: AI resume feedback (US-13, #13)
+## Part 3: AI resume feedback
 
-Sign in as the job seeker. On the Profile page, open the resume feedback section and follow `docs/sprint-3/AI_RESUME_FEEDBACK.md`. Show the preview of the redacted text and the consent checkbox, then request feedback. With no key, the "not configured" message is the expected result.
+Sign in as the job seeker. On Profile, open the resume feedback section and follow `docs/sprint-3/AI_RESUME_FEEDBACK.md`. Inspect the redacted preview and consent, then request feedback. Without a key, expect a recoverable not-configured message.
 
-Status: **NOT RUN** in a browser for this script; covered by the automated tests in `server/test/resume-feedback.test.ts` and `client/src/features/profile/ResumeFeedback.test.tsx`.
+**Resume feedback browser walkthrough: NOT RUN.** Automated coverage is in `server/test/resume-feedback.test.ts` and `client/src/features/profile/ResumeFeedback.test.tsx`.
 
-## Part 4: Recruiter profile (Haroune, #110, PR #111)
+## Part 4: Recruiter profile form (Haroune assignment; implemented by Ahmad, PR #125)
 
-The recruiter profile is available through the API. The client form is not built yet, so this part is an API check, not a UI walkthrough. Say so when presenting.
+Sign in as `recruiter@example.com`, open **Recruiter profile**, and verify the seeded full name, headline, location and company. Edit the full name, headline and location, save, and confirm the success state. Refresh or sign out and back in to check persistence. Confirm the company name is displayed read-only. Try invalid values and confirm validation feedback preserves the entered values. The recruiter profile link should not appear for a job seeker.
 
-```sh
-curl -s -c "$HOME/cc-recruiter.cookies" -H 'Content-Type: application/json' \
-  -d '{"email":"recruiter@example.com","password":"Demo-password-123"}' \
-  http://localhost:3001/api/auth/login
-```
+**Recruiter profile form browser walkthrough: NOT RUN.** Automated client coverage added in #125: 5 tests in `RecruiterProfile.test.tsx` and 2 navigation tests in `Navigation.test.tsx`; server API coverage is in `server/test/recruiter-profile.test.ts`.
 
-```sh
-curl -s -b "$HOME/cc-recruiter.cookies" http://localhost:3001/api/recruiter/profile
-```
+## Part 5: Notifications, analytics and recruiter dashboard
 
-Expect a JSON object with `fullName`, `headline`, `location` and `companyName`. The company name comes from the server account, so it cannot be changed from this endpoint. Then try the job seeker profile endpoint with the recruiter cookie; it returns 403.
+- Notifications: show the badge, reminder and recruiter dashboard (Sprint 3 steps 1 and 7).
+- Analytics: show totals, five status counts (Applied, Under Review, Interview, Offered, Rejected), timeline and history (Sprint 3 step 5).
+- Recruiter: show posting and applicant filters, status update, and applicant review.
+- Status rollback on failed notice delivery is covered by a server test only; do not claim a browser demonstration.
 
-Status: **NOT RUN** for this script; covered by `server/test/recruiter-profile.test.ts` (7 tests).
+**Browser walkthroughs: NOT RUN.** David's PR #127 reports a hand check of the recruiter dashboard only; it is not a walkthrough by this author.
 
-## Part 5: Notifications and analytics (carried over, with the Sprint 4 check)
+## What to say about limits and status
 
-- Notifications (Sprint 3 steps 1 and 7): badge, reminder, open the recruiter dashboard.
-- Analytics (Sprint 3 step 5): totals, the five status counts (Applied, Under Review, Interview, Offered, Rejected), the timeline and history.
-- Status rollback (Soudabeh, #112, PR #113): this is covered by a server test only. Do not demonstrate it in the browser. It checks that a status change is not saved when its candidate notice cannot be written.
+- **Archive:** postings have `active` and `closed` states. Closing acts as archive; it is not a separate state.
+- **AI job matching:** resume-based matching is a substantial change to a team-proposed feature. TA approval is required before merge to `main`; approval has not been recorded.
+- **Reviews:** the independent peer reviews required by the brief remain open, including a peer review of Ahmad's AI PR #121.
+- **Lint:** the required current-session run is **NOT RUN** here. PR #127 reports `npm run lint` at 0 errors / 0 warnings and a Node notice for `eslint.config.js`. Re-run it for the commit demonstrated.
+- **Open work:** issue #114, browser walkthroughs, and Sprint 4 meeting minutes remain open. The project board/milestone requires project access.
 
-## What to say about limits
+## Evidence to record during the actual demo
 
-- **Recruiter profile form:** not built in the client. Only the API is in place.
-- **Archive:** postings have only `active` and `closed` states. Closing is the archive action; the brief's word "archive" is not a separate state.
-- **AI job matching:** the resume-based version was a substantial change to a team-proposed feature. The TA approval the brief requires for this has not been recorded, and the D-003 team decision is still open.
-- **Reviews:** the Sprint 4 PRs were merged without the independent teammate reviews the brief requires.
-- **Static analysis:** ESLint is in the repository (#115) with findings tracked in #114. It is not yet run in CI.
-
-## Evidence to record
-
-- Commit hash and `npm test` and `npm run build` results.
-- Screenshots of each step marked as expected, kept outside the repository unless the team agrees to commit them.
-- The CI run link for the commit.
+- Commit hash, exact `npm test` suite and test counts, `npm run build` result, and full `npm run lint` result.
+- Screenshots of steps actually demonstrated, stored outside the repository unless the team agrees to commit them.
+- Link to the CI run for the commit.
