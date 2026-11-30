@@ -1,0 +1,191 @@
+(node:25028) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/David%20Ungureanu/Desktop/School/zFall%202026/SOEN%20341/SOEN341-Randoms/eslint.config.js?mtime=1796001652483 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\jest.config.cjs
+  1:1  error  'module' is not defined  no-undef
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\App.tsx
+  52:18  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\App.tsx:52:18
+  50 |   // #93: unread badge. Refreshed on navigation and once a minute; failures simply hide the badge.
+  51 |   useEffect(() => {
+> 52 |     if (!user) { setUnread(0); return; }
+     |                  ^^^^^^^^^ Avoid calling setState() directly within an effect
+  53 |     let active = true;
+  54 |     const refresh = () => Promise.resolve().then(() => notificationsApi.unreadCount()).then(count => { if (active) setUnread(count); }).catch(() => undefined);
+  55 |     void refresh();  react-hooks/set-state-in-effect
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\features\applications\ApplicationsPage.tsx
+  34:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\features\applications\ApplicationsPage.tsx:34:5
+  32 |   useEffect(() => {
+  33 |     let active = true;
+> 34 |     load().catch((problem) => { if (active) setError(problem instanceof Error ? problem.message : "Could not load applications."); })
+     |     ^^^^ Avoid calling setState() directly within an effect
+  35 |       .finally(() => { if (active) setLoading(false); });
+  36 |     return () => { active = false; };
+  37 |   }, []);  react-hooks/set-state-in-effect
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\features\notifications\NotificationsPage.tsx
+  26:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\features\notifications\NotificationsPage.tsx:26:5
+  24 |   useEffect(() => {
+  25 |     let current = true;
+> 26 |     setLoading(true);
+     |     ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  27 |     setError("");
+  28 |     notificationsApi.list(filter)
+  29 |       .then(result => { if (current) { setItems(result.notifications); setUnread(result.unreadCount); } })  react-hooks/set-state-in-effect
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\features\profile\ResumeFeedback.tsx
+  24:5   error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\features\profile\ResumeFeedback.tsx:24:5
+  22 |   useEffect(() => {
+  23 |     request.current++;
+> 24 |     setPreview(null); setConsent(false); setFeedback(null); setBusy(""); setError("");
+     |     ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  25 |   }, [resumeId, versionId]);
+  26 |
+  27 |   useEffect(() => {  react-hooks/set-state-in-effect
+  28:30  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\features\profile\ResumeFeedback.tsx:28:30
+  26 |
+  27 |   useEffect(() => {
+> 28 |     if (resumeId && !resume) setResumeId("");
+     |                              ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  29 |   }, [resumeId, resume]);
+  30 |
+  31 |   const loadPreview = async () => {                          react-hooks/set-state-in-effect
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\features\recruiter\RecruiterDashboard.tsx
+  42:3  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\features\recruiter\RecruiterDashboard.tsx:42:3
+  40 |   // Latest posting and filters, read after an async status change so a reply never edits a list the user left.
+  41 |   const view = useRef({ selectedJob, filters });
+> 42 |   view.current = { selectedJob, filters };
+     |   ^^^^^^^^^^^^ Cannot update ref during render
+  43 |   const [updatingApplicationId, setUpdatingApplicationId] = useState<string | null>(null);
+  44 |   const [statusError, setStatusError] = useState("");
+  45 |   const [loading, setLoading] = useState(true);                                                                                                                                                                                                                                                       react-hooks/refs
+  63:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\features\recruiter\RecruiterDashboard.tsx:63:5
+  61 |     if (!selectedJob) return;
+  62 |     let current = true;
+> 63 |     setApplicants([]);
+     |     ^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  64 |     setApplicantsError("");
+  65 |     setApplicantsLoading(true);
+  66 |     recruiterApi.listApplicants(selectedJob, filters)                                                                                 react-hooks/set-state-in-effect
+  89:9  error  Error: Cannot access variable before it is declared
+
+`closeEditor` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\features\recruiter\RecruiterDashboard.tsx:89:9
+  87 |     const closeOnEscape = (event: KeyboardEvent) => {
+  88 |       if (event.key === "Escape" && !busy) {
+> 89 |         closeEditor();
+     |         ^^^^^^^^^^^ `closeEditor` accessed before it is declared
+  90 |         setDeletingPosting(null);
+  91 |       }
+  92 |     };
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\features\recruiter\RecruiterDashboard.tsx:112:3
+  110 |   };
+  111 |
+> 112 |   const closeEditor = () => {
+      |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 113 |     setModalOpen(false);
+      | ^^^^^^^^^^^^^^^^^^^^^^^^
+> 114 |     setEditingId(null);
+      | ^^^^^^^^^^^^^^^^^^^^^^^^
+> 115 |     setJob(emptyJob);
+      | ^^^^^^^^^^^^^^^^^^^^^^^^
+> 116 |   };
+      | ^^^^^ `closeEditor` is declared here
+  117 |
+  118 |   const submit: FormEventHandler<HTMLFormElement> = async (event) => {
+  119 |     event.preventDefault();  react-hooks/immutability
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\client\src\testStyleMock.cjs
+  1:1  error  'module' is not defined  no-undef
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\server\jest.config.cjs
+  1:1  error  'module' is not defined  no-undef
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\server\src\app.ts
+  185:73  error  '_next' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\server\src\auth.ts
+  26:3  error  ES2015 module syntax is preferred over namespaces  @typescript-eslint/no-namespace
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\server\src\routes\recruiter.ts
+  77:31  error  '_ownerId' is defined but never used  @typescript-eslint/no-unused-vars
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\server\test\fixtures\make-resume-fixtures.cjs
+   3:38  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   3:38  error  'require' is not defined                 no-undef
+   4:18  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   4:18  error  'require' is not defined                 no-undef
+   5:15  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   5:15  error  'require' is not defined                 no-undef
+   7:13  error  'process' is not defined                 no-undef
+  31:17  error  'Buffer' is not defined                  no-undef
+  36:45  error  'Buffer' is not defined                  no-undef
+  37:14  error  'Buffer' is not defined                  no-undef
+
+C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\server\test\support\unpdf-subprocess.cjs
+   5:19  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   5:19  error  'require' is not defined                 no-undef
+  15:53  error  'Buffer' is not defined                  no-undef
+  18:23  error  'process' is not defined                 no-undef
+  27:1   error  'module' is not defined                  no-undef
+
+✖ 29 problems (29 errors, 0 warnings)
+

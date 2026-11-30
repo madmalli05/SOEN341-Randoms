@@ -23,8 +23,6 @@ export function NotificationsPage({ role, onNavigate, onUnreadChange }: {
 
   useEffect(() => {
     let current = true;
-    setLoading(true);
-    setError("");
     notificationsApi.list(filter)
       .then(result => { if (current) { setItems(result.notifications); setUnread(result.unreadCount); } })
       .catch(problem => { if (current) setError(problem instanceof Error ? problem.message : "Could not load notifications."); })
@@ -39,11 +37,16 @@ export function NotificationsPage({ role, onNavigate, onUnreadChange }: {
     notificationsApi.preferences().then(setPreferences).catch(() => setPreferences(null));
   }, [role]);
 
+  /** Show the loading state before the list is fetched again (#114: not inside the effect). */
+  const startLoad = () => { setLoading(true); setError(""); };
+  const showFilter = (next: "all" | "unread") => { if (next === filter) return; startLoad(); setFilter(next); };
+  const refresh = () => { startLoad(); setReload(value => value + 1); };
+
   const act = async (action: () => Promise<unknown>) => {
     setActionError("");
     try {
       await action();
-      setReload(value => value + 1);
+      refresh();
     } catch (problem) {
       setActionError(problem instanceof Error ? problem.message : "Could not update notifications.");
     }
@@ -60,8 +63,8 @@ export function NotificationsPage({ role, onNavigate, onUnreadChange }: {
 
     <section className="card notifications-controls" aria-label="Notification controls">
       <div role="group" aria-label="Show">
-        <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All</button>
-        <button type="button" aria-pressed={filter === "unread"} onClick={() => setFilter("unread")}>Unread ({unread})</button>
+        <button type="button" aria-pressed={filter === "all"} onClick={() => showFilter("all")}>All</button>
+        <button type="button" aria-pressed={filter === "unread"} onClick={() => showFilter("unread")}>Unread ({unread})</button>
       </div>
       <button type="button" disabled={unread === 0} onClick={() => void act(() => notificationsApi.markAllRead())}>Mark all read</button>
     </section>
@@ -79,7 +82,7 @@ export function NotificationsPage({ role, onNavigate, onUnreadChange }: {
     {actionError && <p role="alert" className="message error">{actionError}</p>}
     <section className="card" aria-label="Notification list" aria-busy={loading}>
       {loading ? <p role="status">Loading notifications…</p>
-        : error ? <div role="alert"><p>{error}</p><button type="button" onClick={() => setReload(value => value + 1)}>Retry</button></div>
+        : error ? <div role="alert"><p>{error}</p><button type="button" onClick={refresh}>Retry</button></div>
         : items.length === 0 ? <p className="notifications-empty">{filter === "unread" ? "No unread notifications." : "You're all caught up. New updates will appear here."}</p>
         : <ul className="notifications-list">{items.map(notice => <li key={notice.id} className={notice.read ? "read" : "unread"}>
           <article aria-label={`${notice.read ? "" : "Unread: "}${notice.title}`}>

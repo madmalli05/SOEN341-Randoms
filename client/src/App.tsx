@@ -43,13 +43,14 @@ export default function App({ pages = {} }: { pages?: FeaturePages }) {
 
   const openAccount = (account: User | null) => {
     setUser(account);
+    setUnread(0);
     setApplicationJobId(undefined);
     setPage(account?.role === "recruiter" ? "recruiter" : "profile");
   };
 
   // #93: unread badge. Refreshed on navigation and once a minute; failures simply hide the badge.
   useEffect(() => {
-    if (!user) { setUnread(0); return; }
+    if (!user) return;
     let active = true;
     const refresh = () => Promise.resolve().then(() => notificationsApi.unreadCount()).then(count => { if (active) setUnread(count); }).catch(() => undefined);
     void refresh();
