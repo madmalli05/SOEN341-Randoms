@@ -1,34 +1,39 @@
 # Sprint 4 plan and traceability (#116)
 
-Owner: Tudor. Status comes only from merged PRs and executed checks. "Verified" means a command or test was run on the commit named. Nothing here is marked complete without evidence.
-
-Snapshot: 26 November 2026, `main` at `1f5e9d9`. Work packages are on feature branches, one per owner, each with its own issue and PR.
+Owner: Tudor. Snapshot: integration branch at `52f2e5280af7a3c5a3f2331e7e3aa560a7866095` (30 November 2026). PR heads and merge commits below are copied from GitHub. “PR-reported” describes checks reported by that PR's author; this documentation session could not rerun the suite because GitHub could not be reached from its local shell.
 
 ## Work packages
 
-| Package (owner) | Issue | PR | Acceptance coverage | Status |
+| Package / owner | Issue | Merged PR; head commit (merge commit) | Tests added or coverage | Status and NOT RUN |
 |---|---|---|---|---|
-| AI features and privacy (Ahmad) | #108 | #109 | Resume feedback: `resume-feedback.test.ts` and `ResumeFeedback.test.tsx` (existing). Job matching with resume: `match-suggestions.test.ts` (28 tests) and `MatchSuggestions.test.tsx` (4 tests), added in #109. | Open PR; CI pending at time of writing. Browser walkthrough, teammate review and AI log not done. |
-| Accounts, profiles and resume integrity (Haroune) | #110 | #111 | Recruiter profile: `recruiter-profile.test.ts` (7 tests, added in #111). Existing: `auth.test.ts`, `profile-resume.test.ts`, `applications.test.ts` (resume isolation and immutable versions). | Open PR. Client recruiter profile form not done. |
-| Applications and notifications (Soudabeh) | #112 | #113 | Existing: `applications.test.ts`, `notifications.test.ts` (confirmation, duplicates, history after restart, recipients, read and dismissal, Montreal-time reminders, UTC times). Added in #113: rollback of a status change when its candidate notice cannot be written. | Open PR. Cross-team contract review with Maliheh and Amal not done. |
-| Recruiter dashboard and applicant review (Maliheh) | none | none | Existing: `recruiter.test.ts`, `posting-lifecycle.test.ts`, `applicant-review.test.ts` (per-status counts, filters, exact resume version through `/content`, unrelated recruiter denied). Posting status is `active` or `closed`; closing is the archive action. | No code change needed for the automated cases. Browser walkthrough and review of the AI PR (#109) are human tasks. |
-| Job search and analytics (Amal) | none | none | Existing: `jobs.test.ts`, `application-analytics.test.ts`, `AnalyticsPage.test.tsx`. Coverage not re-checked against each acceptance case in this plan. | No code change made. Browser walkthrough with screenshots is a human task. |
-| CI and static analysis (David) | #114 (findings) | #115 (draft) | ESLint added in #115. Lint reports 35 findings, so no CI lint step is added yet. | Draft. Blocked until findings are fixed (#114) or the team decides how to treat the CommonJS scripts. |
-| Plan and traceability (Tudor) | #116 | this PR | This document. | Done when this PR is merged. |
+| AI matching quality and privacy (Ahmad) | #108 | #121; `be3d191889cae1db1c292501b323a09e45ace1f0` (`28e3e81f06e9b383bab100f8bd12f94240ac0d1a`) | `server/test/match-suggestions.test.ts`: 3 tests for gaps, whole-word/case behavior, and prompt rule; `client/src/features/jobs/MatchSuggestions.test.tsx`: names notice test. | Merged. PR reports its full server run was intermittently non-green; matching test passed alone 7/7. Fresh full-suite run, browser walkthrough, independent review, and author's AI log/contribution record: **NOT RUN**. Resume-based matching still needs TA approval before merge to main. |
+| Search, analytics and Hooks fixes (Amal) | #96, #114 | #123; `744a973504405aeed038fb6352e890e7e5777c05` (`a6902a611facf5dee82a2cf5b7a5238bf1e85daa`) | `AnalyticsPage.test.tsx`, `JobsPage.test.tsx`, and `server/test/jobs.test.ts`: stale/loading, late reminder, category validation and expired listing coverage; existing analytics tests cover totals, statuses, isolation and date boundaries. | Merged. PR reports 185 server tests passed / 2 failed intermittently, client 79 passed, build passed, scoped lint 0 findings. Fresh suite and browser walkthrough: **NOT RUN**. |
+| Notification contract and regression (Soudabeh) | #112 | #124; `d82aa2e168b28e746234f93aced535ff982bb59a` (`20716e9662a24d8622a52f71565e26390de942fd`) | `server/test/notifications.test.ts`: rollback when a status-change notice cannot be written; existing application and notification lifecycle coverage. | Merged. PR reports 17 server suites / 183 tests and 11 client suites / 76 tests passing, build passing; whole-repository lint and CI were **NOT RUN** in that PR. Fresh suite and browser walkthrough: **NOT RUN**. |
+| Recruiter profile form and seed fix (Haroune assignment; implemented by Ahmad) | #110 | #125; `e7e690bab7d2c0519906831707906f9d403fe84e` (`13c7f4cf304e6f9e11b4b4b2d6d365efe17bd236`) | `RecruiterProfile.test.tsx`: 5 mocked-fetch tests; `Navigation.test.tsx`: 2 role/navigation tests; `server/test/recruiter-profile.test.ts`: existing 7 API tests. | Merged. PR reports client 12 suites / 86 tests passed; server first run 187/188, then 188/188; build passed. Browser walkthrough, peer review, whole-repo lint and fresh suite: **NOT RUN**. |
+| Recruiter regression tests (Maliheh) | #94 | #126; `4f45a0730c1ca8584261db03226cad521e9fa727` (`39a174b2062dd660020d88ab6180f0f945b91dbd`) | `RecruiterDashboard.states.test.tsx`: deferred-request loading and empty-state coverage. Existing posting lifecycle and applicant review tests cover ownership, status, filters, counts and resume version access. | Merged. PR reports final 17 server suites / 188 tests, 13 client suites / 87 tests, build passed. Recruiter dashboard browser walkthrough, lint, peer review and fresh suite: **NOT RUN**. |
+| Static analysis and CI lint (David) | #114, #95 | #127; `d926a3cf9a5aad0ab475f803387de5bebb056b1d` (`52f2e5280af7a3c5a3f2331e7e3aa560a7866095`) | `server/test/recruiter-owner-privacy.test.ts`: API responses omit internal owner ID; CI now runs `npm run lint`. | Merged. PR reports lint 0 errors / 0 warnings, server 18 suites / 189 tests and client 13 suites / 87 tests passed, build passed. CI and a fresh local suite were **NOT RUN** in this documentation session. Issue #114 remains open. |
+| Plan, demo and repository map (Tudor) | #116 | This PR; pending | Documentation only; no tests added. | Draft pending review. Full test suite, build, browser walkthrough, CI and final integration PR: **NOT RUN**. |
 
-## Human-only items
+## Human-only items and blockers
 
-These need people, not code. Nothing below is claimed as done.
+These remain open and need the responsible people:
 
-- Independent GitHub reviews from a teammate on every Sprint 4 feature PR (#109, #111, #113).
-- Browser walkthroughs with synthetic accounts and screenshots for the AI features, the recruiter flow, and job search and analytics.
-- Each member's Sprint 4 contribution record and AI log, written by that member, and an exported AI-log PDF in their own `AI_Log` directory.
-- The Sprint 4 meeting minutes, based on actual meetings or clearly labelled reconstructions. The simulated Sprint 3 minutes PDF on `main` (`docs/meetings/`) is a labelled course exercise and is not a record of real meetings.
-- The project board and the Sprint 4 milestone, which need a maintainer with project access.
+- Independent peer reviews for Sprint 4 feature PRs, including Ahmad's AI PR #121.
+- Browser walkthroughs for AI matching/resume feedback, recruiter profile/dashboard, job search and analytics. David's PR #127 reports only a manual recruiter-dashboard check.
+- Each member's own Sprint 4 AI log and contribution record. Do not treat another person's work log as reviewed or complete.
+- Sprint 4 meeting minutes based on actual meetings, or clearly labelled reconstructions. The Sprint 3 minutes PDF in `docs/meetings/` is a labelled simulation, not evidence of a real meeting.
+- Project board and Sprint 4 milestone: **blocked** because the current assignee lacks project access.
+- TA approval for resume-based matching before the integration PR can be merged to `main`.
+- Issue #114 remains open; PR #127 added lint but did not close it.
+- Intermittent test-setup failures have no confirmed cause. `MatchSuggestions` › “drops a late reply for a job that is no longer selected” failed once in David's full client run and passed alone. Do not edit anyone else's tests or records.
+- David's Sprint 3 records are on `test/issue-95-sprint3-final-regression`, not in `integration/sprint4`.
+- Maliheh's Sprint 4 AI log is still titled “(Draft)” and includes a reflection for her review.
 
-## Known gaps
+## Current-run evidence
 
-- The client recruiter profile form (Haroune) is not built; the API is.
-- The React Hooks findings in client pages (#114) are open.
-- The lint tooling (#115) is not green, so there is no CI static-analysis gate yet.
-- The CI result on each Sprint 4 PR is recorded on the PR itself, not in this document.
+- Integration head inspected: `52f2e5280af7a3c5a3f2331e7e3aa560a7866095`.
+- `git clone https://github.com/madmalli05/SOEN341-Randoms.git`: **NOT RUN successfully**; this environment returned “Could not resolve host: github.com”.
+- Therefore `npm ci`, database setup, `npm test`, `npm run build`, and `npm run lint`: **NOT RUN** in this session. No current-session counts or results are claimed.
+- Merged PR #127 reports lint 0 errors / 0 warnings and a Node notice for `eslint.config.js`; this is prior PR evidence, not a current run.
+
+The board and milestone are outside this issue's available access. No files were moved, no minutes were written, and no code was changed.
