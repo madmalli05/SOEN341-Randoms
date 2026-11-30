@@ -182,7 +182,13 @@ export const createApp = (options: AppOptions = {}) => {
   app.use("/api", createNotificationsRouter(db, jobs));
   app.use("/api/recruiter", createRecruiterRouter(jobs, applicationTracking));
 
-  const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
+  const errorHandler: ErrorRequestHandler = (error, _request, response, next) => {
+    // Express needs all four arguments to treat this as an error handler. If a reply has already
+    // started, hand the error back to Express's default handler, which closes the connection (#114).
+    if (response.headersSent) {
+      next(error);
+      return;
+    }
     if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
       response.status(413).json({ error: "Resume must be 5 MB or smaller." });
       return;

@@ -74,7 +74,13 @@ const applicantFilters = z.object({
   to: fields.deadline.optional()
 }).strict().refine(value => !value.from || !value.to || value.from <= value.to);
 
-const publicJob = ({ ownerId: _ownerId, ...job }: Awaited<ReturnType<JobRepository["create"]>>) => job;
+type JobRow = Awaited<ReturnType<JobRepository["create"]>>;
+/** A posting as the recruiter API returns it: everything except the internal owner ID (#114). */
+const publicJob = (row: JobRow): Omit<JobRow, "ownerId"> => {
+  const job: Partial<JobRow> = { ...row };
+  delete job.ownerId;
+  return job as Omit<JobRow, "ownerId">;
+};
 
 const recruiterOnly: RequestHandler = (_request, response, next) => {
   if (response.locals.account.role !== "recruiter") {

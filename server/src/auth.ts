@@ -22,12 +22,11 @@ type AccountRow = {
   companyName: string | null;
 };
 
-declare global {
-  namespace Express {
-    interface Locals {
-      account: AuthenticatedUser;
-      stores: ReturnType<typeof createUserStore>;
-    }
+// Typed response.locals for every route, declared as a module augmentation instead of a namespace (#114).
+declare module "express-serve-static-core" {
+  interface Locals {
+    account: AuthenticatedUser;
+    stores: ReturnType<typeof createUserStore>;
   }
 }
 
