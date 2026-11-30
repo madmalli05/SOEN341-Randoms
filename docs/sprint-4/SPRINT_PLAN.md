@@ -32,7 +32,7 @@ These remain open and need the responsible people:
 ## Current-run evidence
 
 - Integration head inspected: `52f2e5280af7a3c5a3f2331e7e3aa560a7866095`.
-- `git clone https://github.com/madmalli05/SOEN341-Randoms.git`: **NOT RUN successfully**; this environment returned “Could not resolve host: github.com”.
+- `git clone https://github.com/madmalli05/SOEN341-Randoms.git`: **FAILED before checkout**; this environment returned “Could not resolve host: github.com”.
 - Therefore `npm ci`, database setup, `npm test`, `npm run build`, and `npm run lint`: **NOT RUN** in this session. No current-session counts or results are claimed.
 - Merged PR #127 reports lint 0 errors / 0 warnings and a Node notice for `eslint.config.js`; this is prior PR evidence, not a current run.
 
