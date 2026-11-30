@@ -5,7 +5,7 @@
 **Sprint:** 3
 **Project:** CareerConnect (github.com/madmalli05/SOEN341-Randoms)
 **AI tool:** Claude (Anthropic), claude.ai, with read access to my local clone through the Claude desktop app
-**Period covered:** November 16, 2026, 13:29–17:32
+**Period covered:** November 16, 2026, 13:29–18:02
 **Chat link:** https://claude.ai/code/session_01XMcH4iACruMU1S6m9MpVbV (private to my account; I can open it during the assessment)
 
 Ground rule I set at the start of the session: do not exceed the AI usage allowed by the Sprint 3 guidelines. Appendix A keeps my prompts verbatim; Claude's responses are summarized, and the full responses are in the conversation above. Claude read my local clone and wrote this draft log at my request; it did not commit, push or merge anything. I ran every command, test and browser check myself.
@@ -156,7 +156,7 @@ The PDF version of this log is `Sprint_3_AI_Log.pdf` in this folder.
 **Responsible Person:** David Ungureanu
 **Chat link or prompt/response:** Appendix A.9
 
-**AI-suggested content:** My Sprint 3 contribution record, in the format of my Sprint 2 record, built from the git history and this session; and the remaining validation, decision and reflection fields of this log. Claude pointed out that git records the five #95 commits on PR #103 under the author "ahmad malli" and that I have no Sprint 3 commits under `DaveUngu`, so the record states this rather than claiming authorship. Time spent is left as not estimated rather than invented. Fields describing checks I did not do say so.
+**AI-suggested content:** My Sprint 3 contribution record, in the format of my Sprint 2 record, built from the git history and this session; and the remaining validation, decision and reflection fields of this log. Claude pointed out that git records the five #95 commits on PR #103 under the author "ahmad malli" and that I have no Sprint 3 commits under `DaveUngu`, so the record states this rather than claiming authorship. Time spent is left as not estimated rather than invented. Fields describing checks I did not do say so. At 18:09, after I pushed commit `6928218` without the PDF, Claude corrected the period covered in this log to 18:02 and generated `Sprint_3_AI_Log.pdf` from this Markdown with headless Chrome, the same Chromium print-to-PDF method as my Sprint 2 PDF.
 
 **Validation:** The record's figures match the run output in `docs/sprint-3/evidence/nov16-main-tests-and-build.txt` and the commit list from `git log`.
 
