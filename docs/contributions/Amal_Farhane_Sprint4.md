@@ -1,0 +1,21 @@
+# Amal Farhane - Sprint 4 Contribution Record
+
+**Status:** Approved by Amal for publication.
+
+**Owner:** Amal Farhane (@Magnolias-ui). Scope: [#96](https://github.com/madmalli05/SOEN341-Randoms/issues/96), [#114](https://github.com/madmalli05/SOEN341-Randoms/issues/114), [PR #123](https://github.com/madmalli05/SOEN341-Randoms/pull/123).
+
+**Human time:** 2 hours total, reported by Amal, covering her Sprint 4 work. No per-task breakdown was supplied. This is the same combined total recorded in her AI log, not an additional 2 hours.
+
+Implementation, tests, documentation and Git/CI handoff were assisted by Codex. Results below are recorded implementation/CI evidence, not tests or browser checks run while preparing this record. Commit dates are identified separately from unavailable session dates.
+
+| Date | Issue/PR | Contribution | Evidence | Validation / status |
+|---|---|---|---|---|
+| Associated commit date: 2026-11-26 (America/Toronto); session date unavailable | #96 / #114 / #123 | AI-assisted Jobs/Analytics Hooks fixes: move loading and selection resets into initiating handlers, move shown-job ref synchronization out of rendering, retain stale-request guards and existing Apply/AI-matching contracts. | [PR #123 changes](https://github.com/madmalli05/SOEN341-Randoms/pull/123/files); [commit 744a973](https://github.com/madmalli05/SOEN341-Randoms/commit/744a973504405aeed038fb6352e890e7e5777c05) | Scoped lint reduced from 6 errors to 0 findings. PR merged into `integration/sprint4` on 2026-11-27; no independent browser acceptance inferred. |
+| Associated commit date: 2026-11-26 (America/Toronto); session date unavailable | #96 / #114 / #123 | AI-assisted regression coverage for stale metrics/repeated clear, late reminder replies, invalid category and expired postings. Checked existing combined-search and analytics coverage without duplicating tests. Documented UTC analytics buckets versus Montreal deadline/reminder calendar days. | [Jobs tests](../../client/src/features/jobs/JobsPage.test.tsx); [analytics tests](../../client/src/features/analytics/AnalyticsPage.test.tsx); [API jobs tests](../../server/test/jobs.test.ts); [calendar rules](../sprint-3/APPLICATION_ANALYTICS.md) | Earlier focused client run: 21 tests passed before #121. Existing analytics tests covered totals, five statuses, zero applications, account isolation and UTC boundaries. Final CI evidence below includes the changed tests. |
+| Verified CI date: 2026-11-27 UTC; rebase associated commit date: 2026-11-26 (America/Toronto); session date unavailable | #121 / #123 | AI-assisted rebase after #121, preserving Ahmad's names notice and Amal's Hooks changes in JobsPage; disclosed local failures, pushed with lease protection under explicit authorization and checked CI on the new head. | [Head 744a973](https://github.com/madmalli05/SOEN341-Randoms/commit/744a973504405aeed038fb6352e890e7e5777c05); [CI run](https://github.com/madmalli05/SOEN341-Randoms/actions/runs/45940785458/job/140314351113) | CI: all 187 server tests, 79 client tests and both builds passed. Latest local server run: 185 passed / 2 failed; separate client run: all 79 passed; both local builds passed. Failure causes were not independently confirmed. |
+
+An earlier local notification test returned 404 where 200 was expected (186 server tests passed / 1 failed). The later local run returned registration 401/404 where 201 was expected in unchanged recruiter tests (185 passed / 2 failed). The user relayed Ahmad's assessment of known intermittency; it is attributed, not an independently established diagnosis. Passing CI does not erase those failures.
+
+[Post-merge review](https://github.com/madmalli05/SOEN341-Randoms/pull/123#pullrequestreview-6123795780): @madmalli05 recorded an AI-assisted `COMMENTED` source review of state resets, cancellation, late-reminder handling and added coverage. He did not rerun tests or perform a browser review; this is not formal approval or manual acceptance. The intermittent late-match test investigation and final-main browser acceptance remain **PENDING**.
+
+AI-use evidence: [Sprint 4 Markdown log](../../AI_Log/Amal_Farhane/Sprint_4_AI_Log.md) and [matching PDF](../../AI_Log/Amal_Farhane/Sprint_4_AI_Log.pdf). No per-task hours, personal reflection, meetings, manual testing by Amal or additional approvals are claimed.
