@@ -1,6 +1,6 @@
 # CareerConnect server and PostgreSQL setup
 
-The server requires Node.js 20.19 or newer in the 20.x line, 22.12 or newer in the 22.x line, or 24 or newer (the minimum shared by Prisma 7 and Vite 7; see #31), and PostgreSQL. Prisma owns the checked-in schema and migrations; application repositories use the PostgreSQL driver. Resume bytes remain in private filesystem storage while PostgreSQL stores ownership, metadata, immutable version references and application relations.
+The server requires Node.js 22.12 or newer in the 22.x line, or 24 or newer (Node 20 is not supported: the resume PDF library `unpdf` declares Node 22 or newer; see #31), and PostgreSQL. Prisma owns the checked-in schema and migrations; application repositories use the PostgreSQL driver. Resume bytes remain in private filesystem storage while PostgreSQL stores ownership, metadata, immutable version references and application relations.
 
 ## First run
 
