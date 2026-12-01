@@ -1,0 +1,4 @@
+(node:19972) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/David%20Ungureanu/Desktop/School/zFall%202026/SOEN%20341/SOEN341-Randoms/eslint.config.js?mtime=1796001652483 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\Users\David Ungureanu\Desktop\School\zFall 2026\SOEN 341\SOEN341-Randoms\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

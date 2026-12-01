@@ -12,6 +12,7 @@ import { createMatchSuggestionsRouter, type MatchGenerator } from "./routes/matc
 import { createApplicationsRouter } from "./routes/applications.js";
 import { createNotificationsRouter } from "./routes/notifications.js";
 import { profileRouter } from "./routes/profile.js";
+import { recruiterProfileRouter } from "./routes/recruiterProfile.js";
 import { createResumeFeedbackRouter, type FeedbackGenerator } from "./routes/resumeFeedback.js";
 import { resumesRouter } from "./routes/resumes.js";
 import { createUserStore } from "./store.js";
@@ -165,6 +166,15 @@ export const createApp = (options: AppOptions = {}) => {
       .set("Cache-Control", "private, no-store")
       .send(stored.content);
   });
+  // Sprint 4 (Haroune): recruiter accounts edit their own professional profile; job seekers cannot reach it.
+  const recruiterOnly: RequestHandler = (_request, response, next) => {
+    if (response.locals.account.role !== "recruiter") {
+      response.status(403).json({ error: "Recruiter access is required." });
+      return;
+    }
+    next();
+  };
+  app.use("/api/recruiter/profile", recruiterOnly, recruiterProfileRouter);
   app.use("/api/profile", jobSeekerOnly, profileRouter);
   app.use("/api/resumes", jobSeekerOnly, createResumeFeedbackRouter(options.resumeFeedback, options.now ? () => options.now!().getTime() : undefined));
   app.use("/api/resumes", jobSeekerOnly, resumesRouter);
@@ -172,7 +182,13 @@ export const createApp = (options: AppOptions = {}) => {
   app.use("/api", createNotificationsRouter(db, jobs));
   app.use("/api/recruiter", createRecruiterRouter(jobs, applicationTracking));
 
-  const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
+  const errorHandler: ErrorRequestHandler = (error, _request, response, next) => {
+    // Express needs all four arguments to treat this as an error handler. If a reply has already
+    // started, hand the error back to Express's default handler, which closes the connection (#114).
+    if (response.headersSent) {
+      next(error);
+      return;
+    }
     if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
       response.status(413).json({ error: "Resume must be 5 MB or smaller." });
       return;

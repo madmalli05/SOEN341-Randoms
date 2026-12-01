@@ -1,8 +1,10 @@
 // Regenerates the synthetic resume fixtures used by test/resume-feedback.test.ts (US-13). All content is made up.
-// Run from the repository root: NODE_PATH=node_modules node server/test/fixtures/make-resume-fixtures.cjs server/test/fixtures
-const { writeFileSync, mkdirSync } = require("node:fs");
-const { join } = require("node:path");
-const JSZip = require("jszip");
+// Run from the repository root: node server/test/fixtures/make-resume-fixtures.mjs server/test/fixtures
+import { Buffer } from "node:buffer";
+import { writeFileSync, mkdirSync } from "node:fs";
+import process from "node:process";
+import { join } from "node:path";
+import JSZip from "jszip";
 
 const out = process.argv[2];
 mkdirSync(out, { recursive: true });

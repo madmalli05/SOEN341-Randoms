@@ -52,7 +52,32 @@ const parse = async <T,>(response: Response): Promise<T> => {
   return body as T;
 };
 
+/** Sprint 4: the recruiter's own profile. `companyName` comes from the account and is read-only. */
+export type RecruiterProfileData = { fullName: string; headline: string; location: string; companyName: string | null };
+export type RecruiterProfileInput = Pick<RecruiterProfileData, "fullName" | "headline" | "location">;
+
+/** A 400 from PUT /api/recruiter/profile; `details` holds the server's validation messages. */
+export class ProfileValidationError extends Error {
+  constructor(message: string, readonly details: string[]) {
+    super(message);
+  }
+}
+
 export const recruiterApi = {
+  getProfile: () => fetch("/api/recruiter/profile").then(response => parse<RecruiterProfileData>(response)),
+  // Only the three editable fields are ever sent; the server rejects `companyName`.
+  updateProfile: async (profile: RecruiterProfileInput) => {
+    const response = await fetch("/api/recruiter/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fullName: profile.fullName, headline: profile.headline, location: profile.location })
+    });
+    if (response.status === 400) {
+      const body = await response.json().catch(() => ({}));
+      throw new ProfileValidationError(body.error ?? "Please correct the profile fields.", Array.isArray(body.details) ? body.details.map(String) : []);
+    }
+    return parse<RecruiterProfileData>(response);
+  },
   listJobs: () => fetch("/api/recruiter/jobs").then(response => parse<JobPosting[]>(response)),
   createJob: (job: JobInput) => fetch("/api/recruiter/jobs", {
     method: "POST",

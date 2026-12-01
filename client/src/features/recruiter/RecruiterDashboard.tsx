@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEventHandler } from "react";
 import type { UserRole } from "../../api";
 import { APPLICATION_STATUSES, formatDeadline, noApplicantFilters, recruiterApi, resumeContentUrl, type Applicant, type ApplicantFilters, type ApplicationStatus, type JobInput, type JobPosting } from "./api";
-// @ts-ignore CSS is bundled by the build system
 import "./recruiter.css";
 
 const emptyJob: JobInput = {
@@ -40,7 +39,7 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
   const filtersActive = Boolean(filters.status || filters.from || filters.to);
   // Latest posting and filters, read after an async status change so a reply never edits a list the user left.
   const view = useRef({ selectedJob, filters });
-  view.current = { selectedJob, filters };
+  useEffect(() => { view.current = { selectedJob, filters }; }, [selectedJob, filters]);
   const [updatingApplicationId, setUpdatingApplicationId] = useState<string | null>(null);
   const [statusError, setStatusError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -48,6 +47,17 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const companyUnavailable = !companyName?.trim();
+
+  // #114: clear the applicant list while rendering when the query changes, instead of in the effect below.
+  const [shownQuery, setShownQuery] = useState({ selectedJob, filters, applicantsReload });
+  if (shownQuery.selectedJob !== selectedJob || shownQuery.filters !== filters || shownQuery.applicantsReload !== applicantsReload) {
+    setShownQuery({ selectedJob, filters, applicantsReload });
+    if (selectedJob) {
+      setApplicants([]);
+      setApplicantsError("");
+      setApplicantsLoading(true);
+    }
+  }
 
   useEffect(() => {
     if (role !== "recruiter") return;
@@ -61,9 +71,6 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
   useEffect(() => {
     if (!selectedJob) return;
     let current = true;
-    setApplicants([]);
-    setApplicantsError("");
-    setApplicantsLoading(true);
     recruiterApi.listApplicants(selectedJob, filters)
       .then(result => {
         if (!current) return;
@@ -82,6 +89,12 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
     const timeout = window.setTimeout(() => setNotice(""), 4000);
     return () => window.clearTimeout(timeout);
   }, [notice]);
+
+  const closeEditor = () => {
+    setModalOpen(false);
+    setEditingId(null);
+    setJob(emptyJob);
+  };
 
   useEffect(() => {
     if (!modalOpen && !deletingPosting) return;
@@ -110,11 +123,6 @@ export function RecruiterDashboard({ role, companyName }: { role: UserRole; comp
     setModalOpen(true);
   };
 
-  const closeEditor = () => {
-    setModalOpen(false);
-    setEditingId(null);
-    setJob(emptyJob);
-  };
 
   const submit: FormEventHandler<HTMLFormElement> = async (event) => {
     event.preventDefault();

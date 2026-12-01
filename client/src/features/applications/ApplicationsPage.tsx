@@ -6,6 +6,9 @@ import "./applications.css";
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
+/** Everything the page lists: my applications, open jobs and my resumes. */
+const fetchLists = () => Promise.all([applicationsApi.list(), applicationsApi.openJobs(), api.listResumes()]);
+
 const statusClass = (status: string) => `status-badge status-${status.toLowerCase().replace(/\s+/g, "-")}`;
 
 /** Apply form + "My applications" view (#42).
@@ -23,7 +26,7 @@ export function ApplicationsPage({ jobId }: { jobId?: string } = {}) {
   const [confirmation, setConfirmation] = useState("");
 
   const load = async () => {
-    const [mine, open, owned] = await Promise.all([applicationsApi.list(), applicationsApi.openJobs(), api.listResumes()]);
+    const [mine, open, owned] = await fetchLists();
     setApplications(mine);
     setJobs(open);
     setResumes(owned);
@@ -31,7 +34,9 @@ export function ApplicationsPage({ jobId }: { jobId?: string } = {}) {
 
   useEffect(() => {
     let active = true;
-    load().catch((problem) => { if (active) setError(problem instanceof Error ? problem.message : "Could not load applications."); })
+    fetchLists()
+      .then(([mine, open, owned]) => { setApplications(mine); setJobs(open); setResumes(owned); })
+      .catch((problem) => { if (active) setError(problem instanceof Error ? problem.message : "Could not load applications."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);

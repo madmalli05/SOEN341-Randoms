@@ -1,6 +1,6 @@
 # Continuous integration for CareerConnect (Issue #23, TASK-08; Sprint 3 #95)
 # Runs on every pull request and on every push to main.
-# Clean checkout -> install -> real Prisma migrations + seed (with a drift check) -> server and client
+# Clean checkout -> install -> lint (ESLint, 0 errors; Sprint 4 #114) -> real Prisma migrations + seed (with a drift check) -> server and client
 # tests -> build of both workspaces. Uses synthetic data only; no personal secrets and no live AI provider.
 # Until the application scaffold (root package.json) is merged, the job passes
 # with a notice so documentation-only PRs are not blocked.
@@ -81,6 +81,11 @@ jobs:
         if: steps.app.outputs.present == 'true'
         run: npm ci
 
+      - name: Lint (ESLint, 0 errors required)
+        id: lint
+        if: steps.app.outputs.present == 'true'
+        run: npm run lint
+
       - name: Generate Prisma client
         if: steps.app.outputs.present == 'true'
         run: npm run db:generate
@@ -118,6 +123,7 @@ jobs:
             echo "|---|---|"
             echo "| Commit | \`${GITHUB_SHA}\` |"
             echo "| Node | $(node --version) |"
+            echo "| \`npm run lint\` | ${{ steps.lint.outcome }} |"
             echo "| \`db:deploy\` + \`db:seed\` + drift check | ${{ steps.deploy.outcome }} |"
             echo "| \`npm test\` | ${{ steps.tests.outcome }} |"
             echo "| \`npm run build\` | ${{ steps.build.outcome }} |"

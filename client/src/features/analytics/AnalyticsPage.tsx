@@ -17,7 +17,6 @@ export function AnalyticsPage() {
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true); setData(null); setError("");
     analyticsApi.get(range, status, page, controller.signal).then(result => {
       if (!controller.signal.aborted) setData(result);
     }).catch(problem => {
@@ -26,22 +25,28 @@ export function AnalyticsPage() {
     return () => controller.abort();
   }, [range, status, page, retry]);
 
+  const resetResults = () => { setLoading(true); setData(null); setError(""); };
+  const changeQuery = (nextRange: Range, nextStatus: ApplicationStatus | "", nextPage: number) => {
+    if (nextRange === range && nextStatus === status && nextPage === page) return;
+    resetResults(); setRange(nextRange); setStatus(nextStatus); setPage(nextPage);
+  };
+
   return <main className="analytics-page">
     <header className="hero"><div><span className="eyebrow">YOUR SEARCH, IN PERSPECTIVE</span><h1>Application analytics</h1>
       <p>Explore your application history and how your search has developed over time.</p></div></header>
     <section className="card analytics-filters" aria-label="Analytics filters">
-      <label>Date range<select value={range} onChange={event => { setRange(event.target.value as Range); setPage(1); }}>
+      <label>Date range<select value={range} onChange={event => { changeQuery(event.target.value as Range, status, 1); }}>
         {ranges.map(value => <option key={value} value={value}>{rangeLabels[value]}</option>)}
       </select></label>
-      <label>Current status<select value={status} onChange={event => { setStatus(event.target.value as ApplicationStatus | ""); setPage(1); }}>
+      <label>Current status<select value={status} onChange={event => { changeQuery(range, event.target.value as ApplicationStatus | "", 1); }}>
         <option value="">All statuses</option>{APPLICATION_STATUSES.map(value => <option key={value}>{value}</option>)}
       </select></label>
-      <button type="button" onClick={() => { setRange("all"); setStatus(""); setPage(1); }}>Clear filters — show all</button>
+      <button type="button" onClick={() => { changeQuery("all", "", 1); }}>Clear filters — show all</button>
     </section>
     <p className="analytics-definition">Dates and buckets use UTC. Filters apply to every total, timeline bucket and history entry. Status counts describe current status; the timeline counts submissions.</p>
     <section aria-label="Analytics results" aria-busy={loading}>
       {loading && <p role="status">Loading application analytics…</p>}
-      {error && <div className="card" role="alert"><p>{error}</p><button type="button" onClick={() => setRetry(value => value + 1)}>Retry analytics</button></div>}
+      {error && <div className="card" role="alert"><p>{error}</p><button type="button" onClick={() => { resetResults(); setRetry(value => value + 1); }}>Retry analytics</button></div>}
       {data && <>
         <section className="card analytics-total" aria-label="Filtered application total">
           <div><h2>Total applications</h2><p>Within the selected date range and current status</p></div>
@@ -73,9 +78,9 @@ export function AnalyticsPage() {
           </li>)}</ul>
           {data.total > 0 && data.history.applications.length === 0 && <p>No entries on this page. Return to a previous page.</p>}
           {data.history.totalPages > 1 && <nav aria-label="Application history pages">
-            <button type="button" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous history page</button>
+            <button type="button" disabled={page <= 1} onClick={() => changeQuery(range, status, page - 1)}>Previous history page</button>
             <span role="status">Page {page} of {data.history.totalPages}</span>
-            <button type="button" disabled={page >= data.history.totalPages} onClick={() => setPage(value => value + 1)}>Next history page</button>
+            <button type="button" disabled={page >= data.history.totalPages} onClick={() => changeQuery(range, status, page + 1)}>Next history page</button>
           </nav>}
         </section>
         <p className="analytics-definition">Snapshot as of {dateLabel(data.asOf)} UTC. Last {range === "all" ? "all time" : range.slice(0, -1) + " UTC calendar days"}; today is included. Future submissions are excluded.</p>

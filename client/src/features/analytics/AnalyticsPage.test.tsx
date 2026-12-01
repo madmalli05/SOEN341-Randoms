@@ -78,3 +78,18 @@ it("ignores an obsolete response when filters change and aborts on unmount",asyn
   expect(screen.queryByText(/No applications match/)).not.toBeInTheDocument();
   const lastSignal=get.mock.calls.at(-1)![3];view.unmount();expect(lastSignal.aborted).toBe(true);
 });
+
+
+it("hides old metrics while loading and clearing an already clear query remains usable",async()=>{
+  render(<AnalyticsPage/>);await screen.findByText("Synthetic Labs");
+  let resolveNext!:(value:AnalyticsResponse)=>void;
+  get.mockImplementationOnce(()=>new Promise(resolve=>{resolveNext=resolve;}));
+  fireEvent.click(screen.getByRole("button",{name:"Clear filters — show all"}));
+  expect(screen.getByRole("status")).toHaveTextContent("Loading application analytics");
+  expect(screen.queryByText("Synthetic Labs")).not.toBeInTheDocument();
+  await act(async()=>resolveNext(response()));
+  const calls=get.mock.calls.length;
+  fireEvent.click(screen.getByRole("button",{name:"Clear filters — show all"}));
+  expect(screen.getByText("Synthetic Labs")).toBeInTheDocument();
+  expect(get).toHaveBeenCalledTimes(calls);
+});

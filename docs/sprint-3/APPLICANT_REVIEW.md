@@ -19,6 +19,8 @@ Owner: Maliheh (#94). Extends the Sprint 2 recruiter workflow (#43) on the exist
 
 Authorization is unchanged and covered again by tests: unrelated recruiters and other job seekers get 404 for applicant lists, application details and submitted resume files; the candidate gets 403 for recruiter-only actions.
 
+In the brief, "archive" means closing a posting: closed postings leave public search while their applications and history remain available to the owning recruiter.
+
 No migration. Status changes still go through `ApplicationTracking.updateStatus`, so in-app notifications (#93, Soudabeh) can hook into that single path.
 
 ## Tests
