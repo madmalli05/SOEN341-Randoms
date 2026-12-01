@@ -26,7 +26,7 @@ Job seekers often spread resumes, saved postings, application records, deadlines
 
 ## Run the current app
 
-Requires Node.js 20.19 or newer in the 20.x line, 22.12 or newer in the 22.x line, or 24 or newer (the minimum shared by Prisma 7 and Vite 7; see #31). Check with `node -v`. Tested on Node.js 24.22.1 and 24.14.1. Docker Desktop must be installed and running for the Compose commands below.
+Requires Node.js 22.12 or newer in the 22.x line, or 24 or newer. Node 20 is not supported: the resume PDF library (`unpdf`) declares Node 22 or newer, and Prisma 7 and Vite 7 also need 22.12 or newer on the 22.x line (see #31). Node 23 is not supported by Prisma 7. Check with `node -v`. CI runs on Node 22. Tested locally on Node.js 24.22.1 and 24.14.1. Docker Desktop must be installed and running for the Compose commands below.
 
 PostgreSQL is required for the Sprint 2 foundation (Docker Desktop is the simplest way to run it). Copy `.env.example` to `.env` (`cp .env.example .env` on macOS/Linux, `Copy-Item .env.example .env` in Windows PowerShell), replace the local placeholder passwords on any shared machine, and run:
 

@@ -4,7 +4,7 @@ Updated for Sprint 2 on October 25, 2026. The old Lab 2 branch instructions with
 
 ## First run
 
-1. Use Node.js 22.12+ (22.x) or 24+; 20.19+ in the 20.x line also works. Node 23 is not supported by Prisma 7 (see #31). Open a new Terminal after installation.
+1. Use Node.js 22.12+ (22.x) or 24+. Node 20 is not supported: the resume PDF library needs Node 22 or newer. Node 23 is not supported by Prisma 7 (see #31). Open a new Terminal after installation.
 2. Use current main or the specific PR revision being reviewed. Open Terminal in the folder containing the root `package.json`, `client` and `server`.
 3. Install and open Docker Desktop before using Docker commands. `docker: command not found` means Docker is unavailable; `open -a Docker` cannot install it. Alternatively configure an existing PostgreSQL service using the repository's schema/migration setup.
 4. Copy `.env.example` to `.env` without overwriting an existing configuration: `cp -n .env.example .env`. Set the database URLs and matching local PostgreSQL credentials. Keep an existing resume storage directory consistent; see [storage paths](../sprint-2/PROFILE_RESUME_STORAGE.md).
