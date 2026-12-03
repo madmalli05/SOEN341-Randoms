@@ -52,7 +52,8 @@ export async function generateMatchSuggestions(input: MatchInput, fetcher: typeo
   // Reject anything the model invented: skills must be saved profile skills, requirements must be quoted from the job,
   // and evidence must be quoted from the resume text.
   const skills = new Set(input.profile.skills);
-  const inJob = (phrase: string) => phrase.length > 0 && input.job.description.includes(phrase);
+  // Requirements are compared like evidence: ignoring case and spacing, so "Automated tests" matches "automated tests".
+  const inJob = (phrase: string) => phrase.trim().length > 0 && normalise(input.job.description).includes(normalise(phrase));
   const inResume = (phrase: string) => phrase.length > 0 && normalise(input.resume.text).includes(normalise(phrase));
   const invented = parsed.data.matches.some(item => !skills.has(item.skill) || !inJob(item.requirement) || !inResume(item.evidence))
     || parsed.data.gaps.some(item => !inJob(item.requirement));

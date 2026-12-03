@@ -31,8 +31,8 @@ await upsertUser({ id: recruiterId, email: "recruiter@example.com", fullName: "S
 await upsertUser({ id: "10000000-0000-4000-8000-000000000002", email: "jobseeker@example.com", fullName: "Synthetic Job Seeker", role: "job_seeker" });
 
 const jobs = [
-  ["20000000-0000-4000-8000-000000000001", "Junior TypeScript Developer", "Montreal, QC", "Software", "Build accessible web features with a collaborative product team.", "Hybrid", "active", "2026-10-20T12:00:00Z"],
-  ["20000000-0000-4000-8000-000000000002", "Quality Assurance Intern", "Toronto, ON", "Quality Assurance", "Create reliable automated tests for candidate workflows.", "Remote", "active", "2026-10-19T12:00:00Z"],
+  ["20000000-0000-4000-8000-000000000001", "Junior TypeScript Developer", "Montreal, QC", "Software", "Build accessible web features in TypeScript and React with a collaborative product team. Write automated tests, store data in PostgreSQL and use Git for code review. Experience with Docker is a plus.", "Hybrid", "active", "2026-10-20T12:00:00Z"],
+  ["20000000-0000-4000-8000-000000000002", "Quality Assurance Intern", "Toronto, ON", "Quality Assurance", "Create reliable automated tests for candidate workflows. Report defects clearly, check accessibility, and use Git and TypeScript test tools. Experience with Jest or Playwright is a plus.", "Remote", "active", "2026-10-19T12:00:00Z"],
   ["20000000-0000-4000-8000-000000000003", "Archived Demo Role", "Montreal, QC", "Software", "A closed posting used to verify public visibility rules.", "On-site", "closed", "2026-10-18T12:00:00Z"]
 ] as const;
 // #91: demo deadlines are relative to the day the seed runs (Montreal calendar dates) so they never go stale.

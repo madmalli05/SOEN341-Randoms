@@ -53,6 +53,12 @@ describe("generateMatchSuggestions provider adapter", () => {
       .resolves.toEqual(output);
   });
 
+  it("accepts a requirement that differs from the job description only in case and spacing", async () => {
+    const output = { ...valid, gaps: [{ requirement: "Maintain   POSTGRESQL databases" }] };
+    await expect(generateMatchSuggestions(input, jest.fn().mockResolvedValue(reply(200, envelope(JSON.stringify(output))))))
+      .resolves.toEqual(output);
+  });
+
   // Sprint 4: a gap must not repeat something a saved skill already covers.
   it("removes a gap that a saved skill already covers and keeps one that no saved skill covers", async () => {
     const output = { matches: [], gaps: [{ requirement: "Build TypeScript services" }, { requirement: "maintain PostgreSQL databases" }] };
